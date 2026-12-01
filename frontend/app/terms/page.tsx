@@ -206,6 +206,10 @@ export default function TermsPage() {
             with your own judgement, and not as the only reason to reject
             someone; and
           </li>
+          <li>
+            applicants who are signed in are told when you first open their
+            application and when you shortlist, turn them down or hire them;
+          </li>
           <li>we may remove a job or suspend an employer account that breaks these terms; and</li>
           <li>
             you will cover our reasonable costs and losses (including legal

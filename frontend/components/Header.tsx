@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountButton, WhenSignedIn } from "@/components/AuthSection";
 import { Wordmark } from "@/components/Wordmark";
+import { NotificationBell } from "@/components/NotificationBell";
 
 const NAV = [
   { href: "/jobs", label: "Jobs", signedInOnly: false },
   { href: "/analyze", label: "Check my CV", signedInOnly: false },
+  { href: "/applications", label: "My applications", signedInOnly: true },
   { href: "/employers", label: "For employers", signedInOnly: false },
   { href: "/dashboard", label: "My certificates", signedInOnly: true },
 ];
@@ -48,7 +50,8 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center pl-1 md:ml-2">
+        <div className="ml-auto flex items-center gap-1 pl-1 md:ml-2">
+          <NotificationBell />
           <AccountButton />
         </div>
       </div>

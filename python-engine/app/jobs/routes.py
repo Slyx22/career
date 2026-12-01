@@ -56,6 +56,10 @@ class StatusIn(BaseModel):
     status: str
 
 
+class EmployerIn(BaseModel):
+    employer_user_id: str
+
+
 @router.get("/meta")
 def meta():
     return {
@@ -103,6 +107,26 @@ def my_job(employer_user_id: str, job_id: str, store: JobsStore = Depends(_jobs)
 @router.post("/applications/{application_id}/status")
 def status(application_id: str, body: StatusIn, store: JobsStore = Depends(_jobs)):
     return _run(service.set_status, store, application_id, body.employer_user_id, body.status)
+
+
+@router.post("/applications/{application_id}/viewed")
+def viewed(application_id: str, body: EmployerIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.mark_viewed, store, application_id, body.employer_user_id)
+
+
+@router.get("/seeker/{user_id}/notifications")
+def notifications(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.notifications_for, store, user_id)
+
+
+@router.post("/seeker/{user_id}/notifications/read")
+def notifications_read(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.read_all, store, user_id)
+
+
+@router.get("/seeker/{user_id}/applications")
+def seeker_applications(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.my_applications, store, user_id)
 
 
 @router.get("/{job_id}")

@@ -29,6 +29,11 @@ JOB_COLUMNS = [
 APP_COLUMNS = [
     "id", "job_id", "analysis_id", "applicant_user_id", "first_name", "surname",
     "email", "phone", "score", "breakdown", "cv_text", "source", "status", "created_at",
+    "viewed_at",
+]
+NOTE_COLUMNS = [
+    "id", "user_id", "application_id", "kind", "source", "company", "job_title",
+    "read_at", "created_at",
 ]
 
 
@@ -63,6 +68,21 @@ class JobsStore(ABC):
     @abstractmethod
     def certification_counts(self, family: str) -> Dict[str, Any]: ...
 
+    @abstractmethod
+    def mark_viewed(self, application_id: str, when: str) -> None: ...
+
+    @abstractmethod
+    def list_applications_for_user(self, user_id: str) -> List[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def save_notification(self, note: Dict[str, Any]) -> None: ...
+
+    @abstractmethod
+    def list_notifications(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def mark_notifications_read(self, user_id: str, when: str) -> None: ...
+
 
 # --- SQLite (local development) ---------------------------------------
 
@@ -79,7 +99,13 @@ CREATE TABLE IF NOT EXISTS applications (
     applicant_user_id TEXT, first_name TEXT NOT NULL, surname TEXT NOT NULL,
     email TEXT NOT NULL, phone TEXT, score INTEGER NOT NULL, breakdown TEXT NOT NULL,
     cv_text TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,
+    viewed_at TEXT,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
+);
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, application_id TEXT NOT NULL,
+    kind TEXT NOT NULL, source TEXT NOT NULL, company TEXT NOT NULL, job_title TEXT NOT NULL,
+    read_at TEXT, created_at TEXT NOT NULL
 );
 """
 
@@ -97,6 +123,9 @@ class LocalJobsStore(JobsStore):
         self._lock = threading.Lock()
         with self._connect() as conn:
             conn.executescript(_SCHEMA)
+            cols = [r[1] for r in conn.execute("PRAGMA table_info(applications)").fetchall()]
+            if "viewed_at" not in cols:
+                conn.execute("ALTER TABLE applications ADD COLUMN viewed_at TEXT")
 
     def _connect(self):
         conn = sqlite3.connect(self.db_path)
@@ -147,6 +176,28 @@ class LocalJobsStore(JobsStore):
         rows = self._rows("SELECT employer_user_id, certifications FROM jobs WHERE family = ?", (family,), JOB_JSON_FIELDS)
         return _count_certs(rows)
 
+    def mark_viewed(self, application_id, when):
+        with self._lock, self._connect() as conn:
+            conn.execute("UPDATE applications SET viewed_at = ? WHERE id = ? AND viewed_at IS NULL", (when, application_id))
+
+    def list_applications_for_user(self, user_id):
+        return self._rows(
+            "SELECT a.id, a.job_id, a.analysis_id, a.score, a.source, a.status, a.created_at, a.viewed_at, "
+            "j.title AS job_title, j.company, j.location, j.status AS job_status "
+            "FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.applicant_user_id = ? ORDER BY a.created_at DESC",
+            (user_id,),
+        )
+
+    def save_notification(self, note):
+        self._insert("notifications", NOTE_COLUMNS, note, ())
+
+    def list_notifications(self, user_id, limit=50):
+        return self._rows("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ?", (user_id, limit))
+
+    def mark_notifications_read(self, user_id, when):
+        with self._lock, self._connect() as conn:
+            conn.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (when, user_id))
+
 
 def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Share of employers (not jobs) in a family who trust each provider."""
@@ -164,6 +215,7 @@ def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 JOBS_TABLE = "engine_jobs"
 APPS_TABLE = "engine_applications"
+NOTES_TABLE = "engine_notifications"
 
 
 class StorageError(Exception):
@@ -237,6 +289,31 @@ class SupabaseJobsStore(JobsStore):
         if r.status_code != 200:
             raise StorageError(f"Reading {JOBS_TABLE} failed ({r.status_code})")
         return _count_certs(r.json())
+
+    def mark_viewed(self, application_id, when):
+        self._patch(APPS_TABLE, f"id={self._eq(application_id)}&viewed_at=is.null", {"viewed_at": when})
+
+    def list_applications_for_user(self, user_id):
+        url = (f"{self.base}/{APPS_TABLE}?select=id,job_id,analysis_id,score,source,status,created_at,viewed_at,"
+               f"job:{JOBS_TABLE}(title,company,location,status)&applicant_user_id={self._eq(user_id)}&order=created_at.desc")
+        r = self.session.get(url, headers=self.headers, timeout=self.timeout)
+        if r.status_code != 200:
+            raise StorageError(f"Reading {APPS_TABLE} failed ({r.status_code}): {r.text[:200]}")
+        out = []
+        for row in r.json():
+            job = row.pop("job", None) or {}
+            out.append(row | {"job_title": job.get("title", ""), "company": job.get("company", ""),
+                              "location": job.get("location", ""), "job_status": job.get("status", "")})
+        return out
+
+    def save_notification(self, note):
+        self._insert(NOTES_TABLE, {c: note.get(c) for c in NOTE_COLUMNS})
+
+    def list_notifications(self, user_id, limit=50):
+        return self._select(NOTES_TABLE, f"user_id={self._eq(user_id)}&limit={int(limit)}", "created_at.desc")
+
+    def mark_notifications_read(self, user_id, when):
+        self._patch(NOTES_TABLE, f"user_id={self._eq(user_id)}&read_at=is.null", {"read_at": when})
 
 
 _instance: Optional[JobsStore] = None

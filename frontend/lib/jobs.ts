@@ -58,3 +58,60 @@ export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   not_a_fit: "Not a fit",
   hired: "Hired",
 };
+
+export type NoteKind = "applied" | "auto_applied" | "viewed" | "shortlisted" | "not_a_fit" | "hired";
+
+export type Notification = {
+  id: string;
+  application_id: string;
+  kind: NoteKind;
+  source: "manual" | "auto";
+  company: string;
+  job_title: string;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type MyApplication = {
+  id: string;
+  job_id: string;
+  analysis_id: string;
+  score: number;
+  source: "manual" | "auto";
+  status: ApplicationStatus;
+  created_at: string;
+  viewed_at: string | null;
+  job_title: string;
+  company: string;
+  location: string;
+  job_status: string;
+};
+
+/** Indeed-style wording for each update. */
+export function noteText(n: Pick<Notification, "kind" | "company" | "job_title">): string {
+  switch (n.kind) {
+    case "applied":
+      return `You applied for ${n.job_title} at ${n.company}`;
+    case "auto_applied":
+      return `Auto-apply sent your CV for ${n.job_title} at ${n.company}`;
+    case "viewed":
+      return `${n.company} reviewed your application for ${n.job_title}`;
+    case "shortlisted":
+      return `${n.company} shortlisted you for ${n.job_title}`;
+    case "not_a_fit":
+      return `${n.company} went with other applicants for ${n.job_title}. See how to get closer next time.`;
+    case "hired":
+      return `${n.company} hired you for ${n.job_title}. Congratulations!`;
+  }
+}
+
+export function timeAgo(iso: string): string {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? "yesterday" : `${d} days ago`;
+}

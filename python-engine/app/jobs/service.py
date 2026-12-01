@@ -54,6 +54,77 @@ def _clean(value: Optional[str], limit: int) -> str:
     return (value or "").strip()[:limit]
 
 
+# --- notifications ------------------------------------------------------
+
+# What each update says, Indeed-style. The company name is added in front.
+NOTE_KINDS = {
+    "applied": "You applied",
+    "auto_applied": "Auto-applied for you",
+    "viewed": "reviewed your application",
+    "shortlisted": "shortlisted you",
+    "not_a_fit": "went with other applicants",
+    "hired": "hired you",
+}
+
+
+def _notify(store: JobsStore, app: Dict[str, Any], job: Dict[str, Any], kind: str) -> None:
+    """Adds an update to the applicant's notification box. Only signed-in
+    applicants have a box; others are skipped."""
+    user = app.get("applicant_user_id")
+    if not user:
+        return
+    store.save_notification({
+        "id": str(uuid.uuid4()),
+        "user_id": user,
+        "application_id": app["id"],
+        "kind": kind,
+        "source": app["source"],
+        "company": job["company"],
+        "job_title": job["title"],
+        "read_at": None,
+        "created_at": _now(),
+    })
+
+
+def notifications_for(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in to see your notifications.", 401)
+    notes = store.list_notifications(user_id)
+    return {
+        "notifications": notes,
+        "unread": {
+            "auto": sum(1 for n in notes if not n.get("read_at") and n["source"] == "auto"),
+            "manual": sum(1 for n in notes if not n.get("read_at") and n["source"] == "manual"),
+        },
+    }
+
+
+def read_all(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    store.mark_notifications_read(user_id, _now())
+    return {"ok": True}
+
+
+def my_applications(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in to see your applications.", 401)
+    return {"applications": store.list_applications_for_user(user_id)}
+
+
+def mark_viewed(store: JobsStore, application_id: str, employer_user_id: str) -> Dict[str, Any]:
+    """The first time an employer opens an application, the applicant is
+    told it was reviewed."""
+    app = store.get_application(application_id)
+    if not app:
+        raise JobError("Application not found.", 404)
+    job = _owned_job(store, app["job_id"], employer_user_id)
+    if not app.get("viewed_at"):
+        store.mark_viewed(application_id, _now())
+        _notify(store, app, job, "viewed")
+    return {"id": application_id, "viewed": True}
+
+
 # --- jobs ---------------------------------------------------------------
 
 def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -190,7 +261,13 @@ def set_status(store: JobsStore, application_id: str, employer_user_id: str, sta
     if not app:
         raise JobError("Application not found.", 404)
     job = _owned_job(store, app["job_id"], employer_user_id)
+    if status == app["status"]:
+        return {"id": application_id, "status": status}
     store.set_application_status(application_id, status)
+    if not app.get("viewed_at"):
+        store.mark_viewed(application_id, _now())
+    if status != "new":
+        _notify(store, app, job, status)
     if status == "hired":
         store.set_job_status(job["id"], "filled")
     return {"id": application_id, "status": status}
@@ -271,8 +348,10 @@ def apply_to_job(
         "source": source,
         "status": "new",
         "created_at": _now(),
+        "viewed_at": None,
     }
     store.save_application(application)
+    _notify(store, application, job, "auto_applied" if source == "auto" else "applied")
     return {"applied": True, "application_id": application["id"], "analysis_id": result.analysis_id}
 
 

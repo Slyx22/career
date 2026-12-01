@@ -127,3 +127,35 @@ def test_certificate_share_hidden_until_enough_employers(tmp_path):
     r = client.get("/api/jobs/certifications", params={"family": "Data and analytics"}).json()
     assert [c["key"] for c in r["top"]] == ["google", "microsoft", "aws"]
     assert r["share_by_key"] == {}
+
+
+def test_notifications_follow_the_application_and_split_by_source(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    manual = _apply(job["id"], STRONG, user="seeker").json()["application_id"]
+    job2 = _post_job(title="Data analyst intern", job_type="internship", auto_apply_bar=0)
+    assert _apply(job2["id"], STRONG, source="auto", user="seeker").json()["applied"] is True
+
+    def notes():
+        return client.get("/api/jobs/seeker/seeker/notifications").json()
+
+    n = notes()
+    assert [x["kind"] for x in n["notifications"]] == ["auto_applied", "applied"]
+    assert n["unread"] == {"auto": 1, "manual": 1}
+
+    # Opening the application once tells the applicant it was reviewed.
+    for _ in range(2):
+        assert client.post(f"/api/jobs/applications/{manual}/viewed", json={"employer_user_id": "emp_1"}).status_code == 200
+    client.post(f"/api/jobs/applications/{manual}/status", json={"employer_user_id": "emp_1", "status": "shortlisted"})
+    kinds = [x["kind"] for x in notes()["notifications"] if x["source"] == "manual"]
+    assert kinds.count("viewed") == 1 and kinds[0] == "shortlisted"
+
+    # Another employer can't trigger updates.
+    assert client.post(f"/api/jobs/applications/{manual}/viewed", json={"employer_user_id": "x"}).status_code == 404
+
+    client.post("/api/jobs/seeker/seeker/notifications/read")
+    assert notes()["unread"] == {"auto": 0, "manual": 0}
+
+    apps = client.get("/api/jobs/seeker/seeker/applications").json()["applications"]
+    assert {a["source"] for a in apps} == {"manual", "auto"}
+    assert all("cv_text" not in a for a in apps)

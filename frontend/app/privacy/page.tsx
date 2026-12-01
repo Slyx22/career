@@ -80,6 +80,12 @@ export default function PrivacyPage() {
             for that job, and the text of your CV (see section 5).
           </li>
           <li>
+            <strong>Updates about your applications</strong>, if you apply
+            while signed in: when the employer opens your application, when they
+            shortlist, turn down or hire you, and each job auto-apply sends your
+            CV to. These appear only in your own notification box.
+          </li>
+          <li>
             <strong>Employer details</strong>, if you post jobs: your account,
             your company name, the jobs you post, the online certifications you
             say you trust, your auto-apply bar, and what you mark applicants as
@@ -260,7 +266,7 @@ export default function PrivacyPage() {
             certificate is valid (12 months) so it can be verified, then
             deleted 24 months after it expires.
           </li>
-          <li>Job applications, including the CV text: deleted 12 months after you apply.</li>
+          <li>Job applications, including the CV text and the updates about them: deleted 12 months after you apply.</li>
           <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
           <li>Usage statistics: deleted after 12 months.</li>
           <li>Account details: kept until you delete your account with our sign-in provider.</li>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STATUS_LABEL, type Application, type ApplicationStatus } from "@/lib/jobs";
 
 function bandColour(score: number) {
@@ -15,6 +15,14 @@ export function Applicants({ initial }: { initial: Application[] }) {
   const [cvOpen, setCvOpen] = useState<string | null>(null);
   const [contactOpen, setContactOpen] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const seen = useRef(new Set<string>());
+
+  // Opening an applicant tells them their application was reviewed.
+  useEffect(() => {
+    if (!openId || seen.current.has(openId)) return;
+    seen.current.add(openId);
+    fetch(`/api/employer/applications/${openId}/viewed`, { method: "POST" }).catch(() => {});
+  }, [openId]);
 
   async function setStatus(id: string, status: ApplicationStatus) {
     setError("");

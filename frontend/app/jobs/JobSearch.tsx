@@ -178,6 +178,10 @@ function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ApplyResult | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/me/notifications").then((r) => setSignedIn(r.ok)).catch(() => setSignedIn(null));
+  }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -205,7 +209,8 @@ function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) 
       <div className="mt-5 rounded-2xl bg-emerald-500/15 p-5">
         <p className="font-display text-lg font-semibold text-emerald-200">Application sent</p>
         <p className="mt-1 text-sm text-emerald-200">
-          {job.company} now has your CV and its readiness score for this job. You&apos;ll hear from them directly.
+          {job.company} now has your CV and its readiness score for this job.{" "}
+          {signedIn ? "Updates from them will appear in your notifications." : "You'll hear from them directly."}
         </p>
         {result.analysis_id && (
           <Link href={`/results/${result.analysis_id}`} className="mt-3 inline-block text-sm font-medium underline">
@@ -229,6 +234,12 @@ function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) 
         <span className="mb-1 block font-medium">Your CV</span>
         <input name="file" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" className="text-sm" />
       </label>
+      {signedIn === false && (
+        <p className="rounded-2xl bg-white/[0.06] p-3 text-sm text-slate">
+          <span className="font-medium text-ink">Sign in first to get updates.</span> Signed-in applicants are told when the
+          employer reviews, shortlists or hires them. Use the account button at the top right.
+        </p>
+      )}
       <label className="flex items-start gap-2 text-sm text-slate">
         <input type="checkbox" name="consent" value="yes" required className="mt-1" />
         <span>

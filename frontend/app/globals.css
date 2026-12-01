@@ -649,3 +649,9 @@ main {
   color: rgb(var(--c-ink));
   color-scheme: light;
 }
+
+/* Pop-up panels (notification box) sit over busy pages, so they need a
+   more solid glass than reading panels to keep text clear. */
+.glass-popover {
+  background: linear-gradient(180deg, rgba(30, 33, 60, 0.99), rgba(20, 23, 44, 0.99)) !important;
+}
