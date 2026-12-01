@@ -180,6 +180,13 @@ export default function TermsPage() {
             job is genuine. Never pay anyone to get a job, and report a job that
             looks wrong to <ContactEmail />.
           </li>
+          <li>
+            Employers are independent of {SITE_NAME}. We are not part of any
+            hiring decision, interview or employment contract, and we are not
+            responsible for what an employer says or does. Before you share
+            anything beyond your application (such as ID or bank details),
+            check that the employer is genuine.
+          </li>
         </ul>
 
         <h2 className={h2}>8. Employers</h2>
@@ -199,7 +206,13 @@ export default function TermsPage() {
             with your own judgement, and not as the only reason to reject
             someone; and
           </li>
-          <li>we may remove a job or suspend an employer account that breaks these terms.</li>
+          <li>we may remove a job or suspend an employer account that breaks these terms; and</li>
+          <li>
+            you will cover our reasonable costs and losses (including legal
+            costs) if someone makes a claim against us because of your job
+            posts, how you used applicants&apos; information, or how you
+            treated an applicant.
+          </li>
         </ul>
         <p className="mt-2">
           <strong>Price.</strong> Posting jobs and receiving ranked applicants
