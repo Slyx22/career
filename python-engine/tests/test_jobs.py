@@ -1,0 +1,129 @@
+import io
+import os
+import tempfile
+
+os.environ.setdefault("LOCAL_DB_PATH", os.path.join(tempfile.gettempdir(), "test_local_dev.db"))
+
+from docx import Document
+from fastapi.testclient import TestClient
+
+from app.jobs import store as jobs_store_module
+from app.jobs.store import LocalJobsStore
+from app.main import app
+
+client = TestClient(app)
+
+
+def _fresh_store(tmp_path):
+    jobs_store_module._instance = LocalJobsStore(str(tmp_path / "jobs.db"))
+
+
+def _docx(text: str) -> bytes:
+    doc = Document()
+    for line in text.splitlines():
+        doc.add_paragraph(line)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+STRONG = """
+EXPERIENCE
+Data analyst. Wrote SQL queries and Python scripts, built Excel models and
+Tableau dashboards, ran statistics and machine learning on sales data.
+SKILLS
+Python, SQL, Excel, Tableau, statistics, machine learning, mathematics
+"""
+WEAK = "Waiter at a restaurant. Served customers and handled cash."
+
+
+def _post_job(employer="emp_1", **extra):
+    slug = client.get("/api/jobs/suggest", params={"title": "Data analyst"}).json()["suggestions"][0]["slug"]
+    body = {
+        "employer_user_id": employer,
+        "company": "Kopano Logistics",
+        "title": "Junior data analyst",
+        "description": "Analyse delivery data.",
+        "location": "Johannesburg",
+        "job_type": "graduate",
+        "career_slug": slug,
+        "certifications": ["google", "not-a-provider"],
+    } | extra
+    r = client.post("/api/jobs", json=body)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _apply(job_id, text, source="manual", user=None, name="Thandi"):
+    return client.post(
+        f"/api/jobs/{job_id}/apply",
+        data={"first_name": name, "surname": "M", "email": "t@example.com", "source": source, **({"applicant_user_id": user} if user else {})},
+        files={"file": ("cv.docx", _docx(text), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
+    )
+
+
+def test_suggest_files_data_jobs_under_data_and_analytics():
+    s = client.get("/api/jobs/suggest", params={"title": "Junior data analyst"}).json()["suggestions"]
+    assert s and s[0]["family"] == "Data and analytics"
+
+
+def test_create_job_uses_recommended_bar_and_hides_it_from_job_seekers(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    assert job["family"] == "Data and analytics"
+    assert "auto_apply_bar" not in job
+    full = jobs_store_module._instance.get_job(job["id"])
+    assert full["auto_apply_bar"] == 50  # graduate starting point
+    assert full["certifications"] == ["google"]  # unknown providers dropped
+    listed = client.get("/api/jobs", params={"family": "Data and analytics"}).json()["jobs"]
+    assert [j["id"] for j in listed] == [job["id"]]
+
+
+def test_manual_applications_always_reach_employer_ranked(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    assert _apply(job["id"], WEAK, name="Sipho").json()["applied"] is True
+    assert _apply(job["id"], STRONG, name="Lerato").json()["applied"] is True
+    detail = client.get(f"/api/jobs/employer/emp_1/{job['id']}").json()
+    apps = detail["applications"]
+    assert [a["first_name"] for a in apps] == ["Lerato", "Sipho"]
+    assert apps[0]["score"] >= apps[1]["score"]
+    assert apps[0]["breakdown"] and apps[0]["cv_text"]
+
+
+def test_auto_apply_below_bar_is_not_sent_but_gets_steps(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job(auto_apply_bar=90)
+    r = _apply(job["id"], WEAK, source="auto").json()
+    assert r["applied"] is False and r["reason"] == "below_bar" and r["next_steps"]
+    assert client.get(f"/api/jobs/employer/emp_1/{job['id']}").json()["applications"] == []
+
+
+def test_other_employers_cannot_see_applicants(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    assert client.get(f"/api/jobs/employer/someone_else/{job['id']}").status_code == 404
+
+
+def test_hired_closes_the_job(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    app_id = _apply(job["id"], STRONG).json()["application_id"]
+    r = client.post(f"/api/jobs/applications/{app_id}/status", json={"employer_user_id": "emp_1", "status": "hired"})
+    assert r.status_code == 200
+    assert client.get("/api/jobs").json()["jobs"] == []
+
+
+def test_same_user_cannot_apply_twice(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    assert _apply(job["id"], STRONG, user="u1").status_code == 200
+    assert _apply(job["id"], STRONG, user="u1").status_code == 409
+
+
+def test_certificate_share_hidden_until_enough_employers(tmp_path):
+    _fresh_store(tmp_path)
+    _post_job()
+    r = client.get("/api/jobs/certifications", params={"family": "Data and analytics"}).json()
+    assert [c["key"] for c in r["top"]] == ["google", "microsoft", "aws"]
+    assert r["share_by_key"] == {}

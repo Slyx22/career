@@ -575,3 +575,36 @@ main {
     background: #fff;
   }
 }
+
+/* Sirius wordmark (components/Wordmark.tsx). */
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+.wordmark-fold {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 1.2em;
+  opacity: 1;
+  transition: max-width 0.45s ease, opacity 0.3s ease, margin 0.45s ease;
+}
+.wordmark-slash {
+  display: inline-flex;
+  align-items: flex-end;
+  height: 0.72em;
+  margin-right: 0.08em;
+}
+.wordmark-fold.is-folded {
+  max-width: 0;
+  opacity: 0;
+  margin-right: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-fold {
+    transition: none;
+  }
+}

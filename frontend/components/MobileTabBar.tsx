@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
-import { BadgeIcon, HomeIcon, ScanIcon } from "@/components/Icons";
+import { BadgeIcon, BriefcaseIcon, HomeIcon, ScanIcon } from "@/components/Icons";
 
 const TABS = [
   { href: "/", label: "Home", Icon: HomeIcon, match: (p: string) => p === "/" },
+  { href: "/jobs", label: "Jobs", Icon: BriefcaseIcon, match: (p: string) => p.startsWith("/jobs") },
   { href: "/analyze", label: "Check my CV", Icon: ScanIcon, match: (p: string) => p.startsWith("/analyze") || p.startsWith("/results") },
   {
     href: "/dashboard",
