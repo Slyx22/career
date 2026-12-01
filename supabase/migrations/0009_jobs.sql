@@ -58,7 +58,7 @@ alter table engine_applications enable row level security;
 -- and are deleted 12 months after they were made; job posts are deleted
 -- 12 months after posting, with their applications (the cascade above also
 -- removes them when their analysis is purged). Replaces the function from
--- 0007 with the same rules plus this one.
+-- 0007/0008 with the same rules plus these two.
 create or replace function public.purge_expired_data()
 returns void
 language plpgsql
@@ -73,6 +73,7 @@ begin
    where a.created_at < now() - interval '12 months'
      and not exists (select 1 from engine_certificates c where c.analysis_id = a.id);
   delete from feature_interest where created_at < now() - interval '24 months';
+  delete from usage_events where created_at < now() - interval '12 months';
 end;
 $$;
 
