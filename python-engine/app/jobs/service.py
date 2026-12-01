@@ -125,6 +125,105 @@ def mark_viewed(store: JobsStore, application_id: str, employer_user_id: str) ->
     return {"id": application_id, "viewed": True}
 
 
+# --- messages -------------------------------------------------------------
+
+MAX_MESSAGE = 2000
+
+
+def _conversation(store: JobsStore, application_id: str, user_id: str):
+    """The application, its job, and this user's side of the conversation.
+    Only the job's employer and the applicant are part of it."""
+    if not user_id:
+        raise JobError("Sign in to see messages.", 401)
+    app = store.get_application(application_id)
+    if not app:
+        raise JobError("Conversation not found.", 404)
+    job = store.get_job(app["job_id"])
+    if not job:
+        raise JobError("Conversation not found.", 404)
+    if job["employer_user_id"] == user_id:
+        role = "employer"
+    elif app.get("applicant_user_id") and app["applicant_user_id"] == user_id:
+        role = "applicant"
+    else:
+        raise JobError("Conversation not found.", 404)
+    return app, job, role
+
+
+def thread(store: JobsStore, application_id: str, user_id: str) -> Dict[str, Any]:
+    app, job, role = _conversation(store, application_id, user_id)
+    other = "applicant" if role == "employer" else "employer"
+    store.mark_messages_read(application_id, other, _now())
+    messages = store.list_messages(application_id)
+    can_send = role == "employer" and bool(app.get("applicant_user_id")) or (role == "applicant" and bool(messages))
+    return {
+        "application_id": application_id,
+        "role": role,
+        "company": job["company"],
+        "job_title": job["title"],
+        "applicant_name": f"{app['first_name']} {app['surname']}",
+        "can_send": can_send,
+        # Applicants who weren't signed in when they applied have no inbox.
+        "reason": None if can_send else ("applicant_signed_out" if role == "employer" else "employer_first"),
+        "messages": [
+            {"id": m["id"], "mine": m["sender_role"] == role, "body": m["body"], "created_at": m["created_at"], "read_at": m.get("read_at")}
+            for m in messages
+        ],
+    }
+
+
+def send_message(store: JobsStore, application_id: str, user_id: str, body: str) -> Dict[str, Any]:
+    app, job, role = _conversation(store, application_id, user_id)
+    body = (body or "").strip()
+    if not body:
+        raise JobError("Write a message first.")
+    if len(body) > MAX_MESSAGE:
+        raise JobError(f"Messages can be up to {MAX_MESSAGE} characters.")
+    if not app.get("applicant_user_id"):
+        raise JobError("This applicant wasn't signed in when they applied, so they can't get messages on Sirius. Use their email or phone.", 409)
+    if role == "applicant" and not store.list_messages(application_id):
+        raise JobError("You can reply once the employer has messaged you.", 403)
+    msg = {
+        "id": str(uuid.uuid4()),
+        "application_id": application_id,
+        "employer_user_id": job["employer_user_id"],
+        "applicant_user_id": app["applicant_user_id"],
+        "sender_role": role,
+        "body": body,
+        "company": job["company"],
+        "job_title": job["title"],
+        "applicant_name": f"{app['first_name']} {app['surname']}",
+        "read_at": None,
+        "created_at": _now(),
+    }
+    store.save_message(msg)
+    return {"id": msg["id"], "created_at": msg["created_at"]}
+
+
+def inbox(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in to see messages.", 401)
+    convos: Dict[str, Dict[str, Any]] = {}
+    for m in store.messages_for_user(user_id):  # newest first
+        role = "employer" if m["employer_user_id"] == user_id else "applicant"
+        c = convos.get(m["application_id"])
+        if c is None:
+            c = convos[m["application_id"]] = {
+                "application_id": m["application_id"],
+                "role": role,
+                "title": m["applicant_name"] if role == "employer" else m["company"],
+                "job_title": m["job_title"],
+                "last_message": m["body"][:140],
+                "last_from_me": m["sender_role"] == role,
+                "last_at": m["created_at"],
+                "unread": 0,
+            }
+        if m["sender_role"] != c["role"] and not m.get("read_at"):
+            c["unread"] += 1
+    items = list(convos.values())
+    return {"conversations": items, "unread": sum(c["unread"] for c in items)}
+
+
 # --- jobs ---------------------------------------------------------------
 
 def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:

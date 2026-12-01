@@ -115,3 +115,25 @@ export function timeAgo(iso: string): string {
   const d = Math.floor(h / 24);
   return d === 1 ? "yesterday" : `${d} days ago`;
 }
+
+export type Conversation = {
+  application_id: string;
+  role: "employer" | "applicant";
+  title: string; // the other side: applicant's name, or the company
+  job_title: string;
+  last_message: string;
+  last_from_me: boolean;
+  last_at: string;
+  unread: number;
+};
+
+export type Thread = {
+  application_id: string;
+  role: "employer" | "applicant";
+  company: string;
+  job_title: string;
+  applicant_name: string;
+  can_send: boolean;
+  reason: "applicant_signed_out" | "employer_first" | null;
+  messages: { id: string; mine: boolean; body: string; created_at: string; read_at: string | null }[];
+};

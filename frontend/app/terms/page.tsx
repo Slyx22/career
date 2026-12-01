@@ -187,6 +187,11 @@ export default function TermsPage() {
             anything beyond your application (such as ID or bank details),
             check that the employer is genuine.
           </li>
+          <li>
+            Employers can message you on {SITE_NAME} about a job you applied
+            for while signed in, and you can reply. Be respectful; we may
+            suspend accounts that send abusive messages.
+          </li>
         </ul>
 
         <h2 className={h2}>8. Employers</h2>
@@ -209,6 +214,11 @@ export default function TermsPage() {
           <li>
             applicants who are signed in are told when you first open their
             application and when you shortlist, turn them down or hire them;
+          </li>
+          <li>
+            you will use Sirius messages only to talk to applicants about the
+            job they applied for: no advertising, no requests for money, and
+            nothing abusive;
           </li>
           <li>we may remove a job or suspend an employer account that breaks these terms; and</li>
           <li>

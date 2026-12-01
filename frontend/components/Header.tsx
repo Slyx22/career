@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AccountButton, WhenSignedIn } from "@/components/AuthSection";
 import { Wordmark } from "@/components/Wordmark";
 import { NotificationBell } from "@/components/NotificationBell";
+import { InboxIcon } from "@/components/InboxIcon";
 
 const NAV = [
   { href: "/jobs", label: "Jobs", signedInOnly: false },
@@ -51,6 +52,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 pl-1 md:ml-2">
+          <InboxIcon />
           <NotificationBell />
           <AccountButton />
         </div>

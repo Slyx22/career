@@ -86,6 +86,12 @@ export default function PrivacyPage() {
             CV to. These appear only in your own notification box.
           </li>
           <li>
+            <strong>Messages</strong> between you and an employer about a job
+            you applied for, and when each was read. Only you and that employer
+            can see them. We don&apos;t read them, except to investigate a
+            report of abuse or a fake job, or when the law requires it.
+          </li>
+          <li>
             <strong>Employer details</strong>, if you post jobs: your account,
             your company name, the jobs you post, the online certifications you
             say you trust, your auto-apply bar, and what you mark applicants as
@@ -266,7 +272,7 @@ export default function PrivacyPage() {
             certificate is valid (12 months) so it can be verified, then
             deleted 24 months after it expires.
           </li>
-          <li>Job applications, including the CV text and the updates about them: deleted 12 months after you apply.</li>
+          <li>Job applications, including the CV text, the updates and the messages about them: deleted 12 months after you apply.</li>
           <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
           <li>Usage statistics: deleted after 12 months.</li>
           <li>Account details: kept until you delete your account with our sign-in provider.</li>

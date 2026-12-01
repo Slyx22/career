@@ -60,6 +60,11 @@ class EmployerIn(BaseModel):
     employer_user_id: str
 
 
+class MessageIn(BaseModel):
+    user_id: str
+    body: str
+
+
 @router.get("/meta")
 def meta():
     return {
@@ -127,6 +132,21 @@ def notifications_read(user_id: str, store: JobsStore = Depends(_jobs)):
 @router.get("/seeker/{user_id}/applications")
 def seeker_applications(user_id: str, store: JobsStore = Depends(_jobs)):
     return _run(service.my_applications, store, user_id)
+
+
+@router.get("/inbox/{user_id}")
+def inbox_route(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.inbox, store, user_id)
+
+
+@router.get("/messages/{application_id}")
+def thread_route(application_id: str, user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.thread, store, application_id, user_id)
+
+
+@router.post("/messages/{application_id}")
+def send_route(application_id: str, body: MessageIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.send_message, store, application_id, body.user_id, body.body)
 
 
 @router.get("/{job_id}")

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { STATUS_LABEL, type Application, type ApplicationStatus } from "@/lib/jobs";
 
@@ -87,7 +88,8 @@ export function Applicants({ initial }: { initial: Application[] }) {
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button type="button" className="btn-glass glass" onClick={() => setStatus(a.id, "shortlisted")} disabled={a.status === "shortlisted"}>Shortlist</button>
-                  <button type="button" className="btn-glass glass" onClick={() => setContactOpen(contactOpen === a.id ? null : a.id)}>Contact</button>
+                  <Link href={`/messages?c=${a.id}`} className="btn-glass glass">Message</Link>
+                  <button type="button" className="btn-glass glass" onClick={() => setContactOpen(contactOpen === a.id ? null : a.id)}>Contact details</button>
                   <button type="button" className="btn-glass glass" onClick={() => setStatus(a.id, "not_a_fit")} disabled={a.status === "not_a_fit"}>Not a fit</button>
                   <button type="button" className="btn-primary" onClick={() => setStatus(a.id, "hired")} disabled={a.status === "hired"}>Hired</button>
                   <button type="button" className="btn-glass" onClick={() => setCvOpen(cvOpen === a.id ? null : a.id)}>{cvOpen === a.id ? "Hide CV" : "View CV"}</button>
@@ -97,7 +99,6 @@ export function Applicants({ initial }: { initial: Application[] }) {
                   <p className="mt-3 rounded-2xl bg-ink/[0.04] p-4 text-sm">
                     <a className="underline" href={`mailto:${a.email}`}>{a.email}</a>
                     {a.phone && <> · <a className="underline" href={`tel:${a.phone}`}>{a.phone}</a></>}
-                    <span className="mt-1 block text-slate">Messaging inside Sirius is coming next.</span>
                   </p>
                 )}
                 {cvOpen === a.id && (

@@ -31,6 +31,10 @@ APP_COLUMNS = [
     "email", "phone", "score", "breakdown", "cv_text", "source", "status", "created_at",
     "viewed_at",
 ]
+MSG_COLUMNS = [
+    "id", "application_id", "employer_user_id", "applicant_user_id", "sender_role",
+    "body", "company", "job_title", "applicant_name", "read_at", "created_at",
+]
 NOTE_COLUMNS = [
     "id", "user_id", "application_id", "kind", "source", "company", "job_title",
     "read_at", "created_at",
@@ -83,6 +87,20 @@ class JobsStore(ABC):
     @abstractmethod
     def mark_notifications_read(self, user_id: str, when: str) -> None: ...
 
+    @abstractmethod
+    def save_message(self, msg: Dict[str, Any]) -> None: ...
+
+    @abstractmethod
+    def list_messages(self, application_id: str) -> List[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def mark_messages_read(self, application_id: str, sender_role: str, when: str) -> None:
+        """Marks messages sent by `sender_role` as read (by the other side)."""
+
+    @abstractmethod
+    def messages_for_user(self, user_id: str) -> List[Dict[str, Any]]:
+        """Every message in conversations this user is part of, newest first."""
+
 
 # --- SQLite (local development) ---------------------------------------
 
@@ -101,6 +119,12 @@ CREATE TABLE IF NOT EXISTS applications (
     cv_text TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,
     viewed_at TEXT,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
+);
+CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY, application_id TEXT NOT NULL, employer_user_id TEXT NOT NULL,
+    applicant_user_id TEXT NOT NULL, sender_role TEXT NOT NULL, body TEXT NOT NULL,
+    company TEXT NOT NULL, job_title TEXT NOT NULL, applicant_name TEXT NOT NULL,
+    read_at TEXT, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS notifications (
     id TEXT PRIMARY KEY, user_id TEXT NOT NULL, application_id TEXT NOT NULL,
@@ -198,6 +222,21 @@ class LocalJobsStore(JobsStore):
         with self._lock, self._connect() as conn:
             conn.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (when, user_id))
 
+    def save_message(self, msg):
+        self._insert("messages", MSG_COLUMNS, msg, ())
+
+    def list_messages(self, application_id):
+        return self._rows("SELECT * FROM messages WHERE application_id = ? ORDER BY created_at", (application_id,))
+
+    def mark_messages_read(self, application_id, sender_role, when):
+        with self._lock, self._connect() as conn:
+            conn.execute("UPDATE messages SET read_at = ? WHERE application_id = ? AND sender_role = ? AND read_at IS NULL",
+                         (when, application_id, sender_role))
+
+    def messages_for_user(self, user_id):
+        return self._rows("SELECT * FROM messages WHERE employer_user_id = ? OR applicant_user_id = ? ORDER BY created_at DESC",
+                          (user_id, user_id))
+
 
 def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Share of employers (not jobs) in a family who trust each provider."""
@@ -216,6 +255,7 @@ def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 JOBS_TABLE = "engine_jobs"
 APPS_TABLE = "engine_applications"
 NOTES_TABLE = "engine_notifications"
+MSGS_TABLE = "engine_messages"
 
 
 class StorageError(Exception):
@@ -314,6 +354,20 @@ class SupabaseJobsStore(JobsStore):
 
     def mark_notifications_read(self, user_id, when):
         self._patch(NOTES_TABLE, f"user_id={self._eq(user_id)}&read_at=is.null", {"read_at": when})
+
+    def save_message(self, msg):
+        self._insert(MSGS_TABLE, {c: msg.get(c) for c in MSG_COLUMNS})
+
+    def list_messages(self, application_id):
+        return self._select(MSGS_TABLE, f"application_id={self._eq(application_id)}", "created_at.asc")
+
+    def mark_messages_read(self, application_id, sender_role, when):
+        self._patch(MSGS_TABLE, f"application_id={self._eq(application_id)}&sender_role={self._eq(sender_role)}&read_at=is.null",
+                    {"read_at": when})
+
+    def messages_for_user(self, user_id):
+        u = quote(str(user_id), safe="")
+        return self._select(MSGS_TABLE, f"or=(employer_user_id.eq.{u},applicant_user_id.eq.{u})&limit=1000", "created_at.desc")
 
 
 _instance: Optional[JobsStore] = None

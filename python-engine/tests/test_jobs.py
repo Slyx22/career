@@ -54,7 +54,7 @@ def _post_job(employer="emp_1", **extra):
     return r.json()
 
 
-def _apply(job_id, text, source="manual", user=None, name="Thandi"):
+def _apply(job_id, text, source="manual", user=None, name="Pearl"):
     return client.post(
         f"/api/jobs/{job_id}/apply",
         data={"first_name": name, "surname": "M", "email": "t@example.com", "source": source, **({"applicant_user_id": user} if user else {})},
@@ -159,3 +159,30 @@ def test_notifications_follow_the_application_and_split_by_source(tmp_path):
     apps = client.get("/api/jobs/seeker/seeker/applications").json()["applications"]
     assert {a["source"] for a in apps} == {"manual", "auto"}
     assert all("cv_text" not in a for a in apps)
+
+
+def test_messages_employer_starts_applicant_replies(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job()
+    app_id = _apply(job["id"], STRONG, user="seeker").json()["application_id"]
+    anon_id = _apply(job["id"], WEAK, name="Sipho").json()["application_id"]
+    send = lambda user, body, a=app_id: client.post(f"/api/jobs/messages/{a}", json={"user_id": user, "body": body})
+
+    # The applicant can't message first; strangers can't at all.
+    assert send("seeker", "Hi").status_code == 403
+    assert send("stranger", "Hi").status_code == 404
+    # Applicants who weren't signed in can't be messaged on Sirius.
+    assert send("emp_1", "Hi", anon_id).status_code == 409
+
+    assert send("emp_1", "Hi Pearl, can you interview on Friday?").status_code == 200
+    inbox = client.get("/api/jobs/inbox/seeker").json()
+    assert inbox["unread"] == 1 and inbox["conversations"][0]["title"] == "Kopano Logistics"
+
+    t = client.get(f"/api/jobs/messages/{app_id}", params={"user_id": "seeker"}).json()
+    assert t["can_send"] and t["messages"][0]["mine"] is False
+    assert client.get("/api/jobs/inbox/seeker").json()["unread"] == 0  # opening the thread reads it
+
+    assert send("seeker", "Yes, Friday works.").status_code == 200
+    emp = client.get("/api/jobs/inbox/emp_1").json()
+    assert emp["unread"] == 1 and emp["conversations"][0]["title"].startswith("Pearl")
+    assert send("emp_1", "x" * 2001).status_code == 400
