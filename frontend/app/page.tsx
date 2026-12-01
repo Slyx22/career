@@ -72,7 +72,7 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 rounded-2xl bg-white/60 px-3.5 py-2.5 text-sm">
+            <p className="mt-5 rounded-2xl bg-white/[0.08] px-3.5 py-2.5 text-sm">
               Next step: list customer service under Skills.
             </p>
           </div>
@@ -83,7 +83,7 @@ export default function HomePage() {
           <ol className="glass-sheet mt-4 grid divide-y divide-ink/[0.07] md:grid-cols-3 md:divide-x md:divide-y-0">
             {STEPS.map((s, i) => (
               <li key={s.t} className="p-6">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm font-semibold text-[#12152a]">
                   {i + 1}
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{s.t}</h3>

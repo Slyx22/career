@@ -18,7 +18,7 @@ export function SkillBar({ item }: { item: SkillBreakdownItem }) {
             <span
               className={`ml-2 whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-[11px] font-medium ${
                 item.importance_level === "essential"
-                  ? "bg-ink text-white"
+                  ? "bg-ink text-[#12152a]"
                   : item.importance_level === "important"
                   ? "bg-jacaranda/15 text-jacaranda-dark"
                   : "bg-ink/[0.06] text-slate"

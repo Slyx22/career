@@ -43,7 +43,7 @@ export function Applicants({ initial }: { initial: Application[] }) {
   return (
     <div className="mt-6 space-y-3">
       <p className="text-sm text-slate">{apps.length} applicants · best match first</p>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       {apps.map((a, i) => {
         const open = openId === a.id;
         return (
@@ -93,7 +93,7 @@ export function Applicants({ initial }: { initial: Application[] }) {
                   </p>
                 )}
                 {cvOpen === a.id && (
-                  <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-2xl bg-white/70 p-4 font-body text-sm">{a.cv_text || "The CV text couldn't be read."}</pre>
+                  <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-2xl bg-white/[0.08] p-4 font-body text-sm">{a.cv_text || "The CV text couldn't be read."}</pre>
                 )}
               </div>
             )}

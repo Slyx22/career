@@ -178,7 +178,7 @@ export function PostJobForm() {
                 <p className="text-sm text-slate">No close match for &ldquo;{title}&rdquo;. Go back and try a more common job title.</p>
               )}
               {suggestions.map((c) => (
-                <label key={c.slug} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${careerSlug === c.slug ? "border-jacaranda bg-white/70" : "border-line"}`}>
+                <label key={c.slug} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${careerSlug === c.slug ? "border-jacaranda bg-white/[0.08]" : "border-line"}`}>
                   <input type="radio" name="career" checked={careerSlug === c.slug} onChange={() => pickCareer(c)} />
                   <span className="font-medium">{c.name}</span>
                   <span className="ml-auto text-xs text-slate">{c.family}</span>
@@ -189,7 +189,7 @@ export function PostJobForm() {
 
           {careerSlug && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full bg-emerald-600/10 px-3 py-1 font-medium text-emerald-800">Filed under: {family}</span>
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-medium text-emerald-300">Filed under: {family}</span>
               {!editingFamily ? (
                 <button type="button" className="text-slate underline" onClick={() => setEditingFamily(true)}>Change</button>
               ) : (
@@ -254,7 +254,7 @@ export function PostJobForm() {
               <span className="font-medium">Manual applications</span>
               <span className="text-slate"> · everyone who applies themselves reaches you, ranked by score. No bar.</span>
             </div>
-            <div className="rounded-2xl bg-emerald-600/10 p-4 text-emerald-900">
+            <div className="rounded-2xl bg-emerald-500/15 p-4 text-emerald-200">
               <span className="font-medium">Auto-apply</span>
               <span> · only evaluated candidates above your bar, at most {meta?.auto_apply_cap ?? 20} per job.</span>
             </div>
@@ -272,7 +272,7 @@ export function PostJobForm() {
             {open === "what" && (
               <div className="mt-3 rounded-2xl bg-ink/[0.04] p-4 text-sm text-slate">
                 <p>The bar is the lowest readiness score an auto-applicant needs to reach you. Every CV is scored out of 100 against this job.</p>
-                <p className="mt-2">Example: Thandi scored <span className="font-medium text-ink">72%</span>. With a {bar}% bar, she {72 >= bar ? "reaches you" : "doesn't reach you, and gets steps to improve instead"}.</p>
+                <p className="mt-2">Example: Pearl scored <span className="font-medium text-ink">72%</span>. With a {bar}% bar, she {72 >= bar ? "reaches you" : "doesn't reach you, and gets steps to improve instead"}.</p>
                 <div className="relative mt-3 h-6">
                   <div className="absolute inset-x-0 top-2.5 h-1.5 rounded-full bg-ink/10" />
                   <div className="absolute top-0 h-6 border-l-2 border-dashed border-red-500" style={{ left: `${bar}%` }} />
@@ -307,7 +307,7 @@ export function PostJobForm() {
         </div>
       )}
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
 
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 1 ? (

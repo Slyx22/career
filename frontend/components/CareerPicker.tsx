@@ -200,7 +200,7 @@ export function CareerPicker({ id, careers, saTitles, value, onChange, loading }
           tabIndex={-1}
           aria-label={open ? "Close career list" : "Show all careers"}
           onClick={() => setOpen((o) => !o)}
-          className="absolute right-2 top-1/2 mt-[3px] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate hover:bg-white/70 hover:text-ink"
+          className="absolute right-2 top-1/2 mt-[3px] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate hover:bg-white/[0.08] hover:text-ink"
         >
           <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" />
@@ -209,7 +209,7 @@ export function CareerPicker({ id, careers, saTitles, value, onChange, loading }
       </div>
 
       {open && !loading && (
-        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-[20px] border border-white/70 bg-white/90 shadow-[0_20px_40px_-16px_rgba(48,36,110,0.45)] backdrop-blur-2xl">
+        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-[20px] border border-white/15 bg-white/[0.08] shadow-[0_20px_40px_-16px_rgba(48,36,110,0.45)] backdrop-blur-2xl">
           {results.items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-slate">
               No career matches &ldquo;{query}&rdquo;. Try a shorter word, like &ldquo;nurse&rdquo; or &ldquo;clerk&rdquo;.

@@ -52,7 +52,7 @@ export default async function CertificatePage({ params }: { params: { certificat
         <section className="mx-auto max-w-3xl px-4 sm:px-6">
           <div
             id="certificate"
-            className="rounded-[22px] bg-[#FBF8F1] p-3 shadow-[0_30px_60px_-28px_rgba(48,36,110,0.55)] print:rounded-none print:shadow-none sm:p-4"
+            className="paper-light rounded-[22px] bg-[#FBF8F1] p-3 shadow-[0_30px_60px_-28px_rgba(0,0,0,0.7)] print:rounded-none print:shadow-none sm:p-4"
           >
             <div className="rounded-[14px] border-[5px] border-brass px-6 py-8 print:rounded-none sm:px-10 sm:py-10">
               <p className="text-center text-xs font-semibold tracking-[0.3em] text-brass-dark sm:text-left">
@@ -62,15 +62,15 @@ export default async function CertificatePage({ params }: { params: { certificat
 
               <div className="mt-8 flex flex-col items-center gap-8 sm:flex-row sm:justify-between">
                 <div className="text-center sm:text-left">
-                  <p className="text-sm italic text-slate-600">This certifies that</p>
+                  <p className="text-sm italic text-slate">This certifies that</p>
                   <h1 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-4xl">{fullName(cert)}</h1>
-                  <p className="mt-3 text-sm text-slate-600">has been assessed for career readiness as</p>
+                  <p className="mt-3 text-sm text-slate">has been assessed for career readiness as</p>
                   <p className="mt-1 font-display text-xl text-brass-dark">{cert.career}</p>
                 </div>
                 <ScoreRing score={cert.score ?? 0} size={140} id="cert" />
               </div>
 
-              <div className="mt-10 grid grid-cols-2 gap-4 border-t border-line pt-5 text-xs text-slate-600 sm:grid-cols-4">
+              <div className="mt-10 grid grid-cols-2 gap-4 border-t border-line pt-5 text-xs text-slate sm:grid-cols-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-wide">Issued</p>
                   <p className="text-ink">{formatCertDate(cert.issued_at)}</p>
@@ -89,10 +89,10 @@ export default async function CertificatePage({ params }: { params: { certificat
                 </div>
               </div>
 
-              <p className="mt-5 break-all text-xs text-slate-600">
+              <p className="mt-5 break-all text-xs text-slate">
                 Verify: <span className="text-ink">{verifyUrl(cert.certificate_id ?? "")}</span>
               </p>
-              <p className="mt-4 text-[10px] italic leading-relaxed text-slate-500">
+              <p className="mt-4 text-[10px] italic leading-relaxed text-slate">
                 Issued by {cert.issuer ?? SITE_NAME}
                 {cert.method_version ? ` · method ${cert.method_version}` : ""}. Automated skills assessment of the CV
                 supplied by the holder; name as entered by the holder. Not a qualification or professional

@@ -23,7 +23,7 @@ _ID_ALPHABET = string.ascii_uppercase + string.digits
 # Shown on certificates and the verify page. Keep these generic: no
 # personal names. Bump METHOD_VERSION whenever the scoring method or the
 # career data changes, so old and new certificates can be told apart.
-ISSUER_NAME = os.environ.get("CERTIFICATE_ISSUER_NAME", "Career Readiness Analyzer")
+ISSUER_NAME = os.environ.get("CERTIFICATE_ISSUER_NAME", "Sirius")
 METHOD_VERSION = "2.1"
 CERTIFICATE_VALID_DAYS = 365
 

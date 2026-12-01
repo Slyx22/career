@@ -11,7 +11,7 @@ from app.api.routes import router
 from app.jobs.routes import router as jobs_router
 
 app = FastAPI(
-    title="Career Readiness Analyzer - Python Engine",
+    title="Sirius - Python Engine",
     description=(
         "CV parsing, evidence-aware skill extraction, explainable scoring, "
         "recommendations, and certificate generation for the Career "

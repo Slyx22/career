@@ -196,7 +196,7 @@ export default function AnalyzePage() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 className="glass-field mt-1.5 px-4 py-3 text-base placeholder:text-slate-light"
-                placeholder="Thandi"
+                placeholder="Pearl"
               />
             </div>
             <div>
@@ -239,8 +239,8 @@ export default function AnalyzePage() {
             </span>
             <label
               htmlFor="cv"
-              className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed px-4 py-7 text-center transition-colors focus-within:border-jacaranda focus-within:bg-white/70 ${
-                file ? "border-jacaranda/60 bg-white/70" : "border-ink/15 bg-white/40 hover:border-jacaranda/50"
+              className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-dashed px-4 py-7 text-center transition-colors focus-within:border-jacaranda focus-within:bg-white/[0.08] ${
+                file ? "border-jacaranda/60 bg-white/[0.08]" : "border-ink/15 bg-white/[0.08] hover:border-jacaranda/50"
               }`}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -265,7 +265,7 @@ export default function AnalyzePage() {
             </label>
           </div>
 
-          <div className="flex items-start gap-3 rounded-2xl bg-white/50 p-4">
+          <div className="flex items-start gap-3 rounded-2xl bg-white/[0.08] p-4">
             <input
               id="consent"
               type="checkbox"

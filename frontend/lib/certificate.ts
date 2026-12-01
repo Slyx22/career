@@ -39,7 +39,7 @@ export function linkedInAddToProfileUrl(cert: CertificateVerification) {
   const expires = cert.valid_until ? new Date(cert.valid_until) : null;
   const params = new URLSearchParams({
     startTask: "CERTIFICATION_NAME",
-    name: `Career Readiness Certificate - ${cert.career} (${cert.score}/100)`,
+    name: `Sirius Readiness Certificate - ${cert.career} (${cert.score}/100)`,
     organizationName: SITE_NAME,
     certUrl: verifyUrl(cert.certificate_id ?? ""),
     certId: cert.certificate_id ?? "",

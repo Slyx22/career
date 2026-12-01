@@ -92,6 +92,10 @@ export default async function ResultsPage({
             </div>
           </div>
           <div className="mt-6 border-t border-ink/[0.07] pt-6">
+            <p className="mb-3 text-sm text-slate">
+              Get your certificate and post it on LinkedIn and other sites. Employers who hire through Sirius search
+              there too, so you can be found even when you&apos;re not on Sirius.
+            </p>
             <GenerateCertificateButton
               analysisId={analysis.analysis_id}
               firstName={analysis.first_name}
@@ -107,8 +111,8 @@ export default async function ResultsPage({
           <p className="mt-1 text-sm text-slate">Most valuable first. Each one is something to add or change on your CV.</p>
           <ol className="mt-5 space-y-3">
             {analysis.recommendations.map((rec, i) => (
-              <li key={i} className="flex gap-3 rounded-2xl bg-white/55 p-3.5 text-sm leading-relaxed">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">
+              <li key={i} className="flex gap-3 rounded-2xl bg-white/[0.08] p-3.5 text-sm leading-relaxed">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-[#12152a]">
                   {i + 1}
                 </span>
                 <span>{rec}</span>

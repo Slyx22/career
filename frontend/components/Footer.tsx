@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="page-bottom mx-auto mt-16 max-w-5xl px-4 print:hidden sm:px-6">
       <div className="flex flex-col gap-3 px-2 text-sm text-slate sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-xl space-y-1">
-          <p>Career Readiness Analyzer is a skills-based readiness assessment, not a professional accreditation.</p>
+          <p>Sirius is a skills-based readiness assessment, not a professional accreditation.</p>
           <p className="text-xs">
             Includes data from the{" "}
             <a

@@ -122,7 +122,7 @@ export function FeatureInterestSurvey({ analysisId }: Props) {
               ${
                 selected.has(feature.key)
                   ? "border-jacaranda/50 bg-jacaranda/10"
-                  : "border-white/70 bg-white/50 hover:bg-white/75"
+                  : "border-white/15 bg-white/[0.08] hover:bg-white/[0.08]"
               }
             `}
           >

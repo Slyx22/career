@@ -25,8 +25,8 @@ const PRESS_STIFFNESS = 520;
 const PRESS_DAMPING = 26;
 
 // Text/icon colours we blend between as the lens passes over a tab.
-const IDLE = [75, 84, 104]; // slate
-const ACTIVE = [86, 70, 184]; // jacaranda-dark
+const IDLE = [167, 174, 196]; // slate on dark
+const ACTIVE = [196, 185, 255]; // jacaranda-dark on dark
 
 function mix(a: number[], b: number[], t: number) {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;

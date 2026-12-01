@@ -55,7 +55,8 @@ alter table engine_jobs enable row level security;
 alter table engine_applications enable row level security;
 
 -- Retention: applications hold CV text, so they follow the analyses rule
--- and are deleted 12 months after they were made (the cascade above also
+-- and are deleted 12 months after they were made; job posts are deleted
+-- 12 months after posting, with their applications (the cascade above also
 -- removes them when their analysis is purged). Replaces the function from
 -- 0007 with the same rules plus this one.
 create or replace function public.purge_expired_data()
@@ -66,6 +67,7 @@ set search_path = public
 as $$
 begin
   delete from engine_applications where created_at < now() - interval '12 months';
+  delete from engine_jobs where created_at < now() - interval '12 months';
   delete from engine_certificates where issued_at < now() - interval '36 months';
   delete from engine_analyses a
    where a.created_at < now() - interval '12 months'

@@ -88,7 +88,7 @@ export function JobSearch() {
         ))}
       </div>
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
       {jobs && <p className="mt-5 text-sm text-slate">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>}
 
       {jobs && jobs.length === 0 && !error && (
@@ -120,7 +120,7 @@ export function JobSearch() {
                   <span className="mt-1 block font-display text-[17px] font-semibold leading-snug">{j.title}</span>
                   <span className="mt-1 block text-sm text-slate">{j.location}</span>
                   <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                    {closesLabel(j.closes_on) && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-sky-800">{closesLabel(j.closes_on)}</span>}
+                    {closesLabel(j.closes_on) && <span className="rounded-full bg-sky-400/15 px-2.5 py-1 text-sky-200">{closesLabel(j.closes_on)}</span>}
                     <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-slate">{j.job_type_label}</span>
                   </span>
                 </button>
@@ -202,9 +202,9 @@ function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) 
 
   if (result?.applied) {
     return (
-      <div className="mt-5 rounded-2xl bg-emerald-600/10 p-5">
-        <p className="font-display text-lg font-semibold text-emerald-900">Application sent</p>
-        <p className="mt-1 text-sm text-emerald-900">
+      <div className="mt-5 rounded-2xl bg-emerald-500/15 p-5">
+        <p className="font-display text-lg font-semibold text-emerald-200">Application sent</p>
+        <p className="mt-1 text-sm text-emerald-200">
           {job.company} now has your CV and its readiness score for this job. You&apos;ll hear from them directly.
         </p>
         {result.analysis_id && (
@@ -235,7 +235,7 @@ function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) 
           Share my CV, readiness score and contact details with {job.company}. See the <Link href="/privacy" className="underline">Privacy Policy</Link>.
         </span>
       </label>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" className="btn-primary" disabled={busy}>{busy ? "Scoring and sending…" : "Send application"}</button>
         <button type="button" className="btn-glass" onClick={onCancel} disabled={busy}>Cancel</button>

@@ -13,13 +13,21 @@
    ------------------------------------------------------------------ */
 
 :root {
-  --ink: #141a2e;
+  /* Dark "night sky": light text on deep navy, colour glows behind
+     dark frosted glass. */
+  --c-ink: 236 238 248;
+  --c-slate: 167 174 196;
+  --c-slate-light: 126 134 157;
+  --c-brass-dark: 240 194 122;
+  --c-jacaranda-dark: 196 185 255;
+  --c-line: 255 255 255;
+  --ink: rgb(var(--c-ink));
   --glass-tint: 255, 255, 255;
-  --glass-a: 0.52;
-  --sheet-a: 0.64;
-  --blur: 22px;
-  --rim: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 12px 32px -14px rgba(48, 36, 110, 0.32), 0 1px 2px rgba(20, 26, 46, 0.06);
+  --glass-a: 0.055;
+  --sheet-a: 0.06;
+  --blur: 24px;
+  --rim: rgba(255, 255, 255, 0.34);
+  --glass-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.35);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
@@ -31,8 +39,9 @@ html {
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: #eef0f7;
+  background-color: #0b0d1a;
   color: var(--ink);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -46,15 +55,16 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(38vmax 34vmax at 12% 8%, rgba(124, 107, 224, 0.7), transparent 70%),
-    radial-gradient(34vmax 30vmax at 88% 14%, rgba(242, 180, 90, 0.66), transparent 70%),
-    radial-gradient(42vmax 36vmax at 78% 82%, rgba(127, 196, 232, 0.66), transparent 70%),
-    radial-gradient(30vmax 26vmax at 18% 88%, rgba(243, 167, 181, 0.55), transparent 70%),
-    linear-gradient(180deg, #f3f1fb 0%, #eef3f8 100%);
+    radial-gradient(40vmax 34vmax at 10% 6%, rgba(124, 107, 224, 0.42), transparent 70%),
+    radial-gradient(32vmax 28vmax at 90% 12%, rgba(242, 170, 80, 0.2), transparent 70%),
+    radial-gradient(44vmax 38vmax at 80% 84%, rgba(64, 140, 210, 0.3), transparent 70%),
+    radial-gradient(32vmax 28vmax at 16% 90%, rgba(214, 96, 150, 0.2), transparent 70%),
+    radial-gradient(60vmax 40vmax at 50% 50%, rgba(40, 34, 90, 0.35), transparent 75%),
+    linear-gradient(180deg, #0e1022 0%, #0a0c19 100%);
 }
 
 ::selection {
-  background: rgba(124, 107, 224, 0.28);
+  background: rgba(139, 123, 240, 0.4);
   color: var(--ink);
 }
 
@@ -66,8 +76,8 @@ body::before {
     -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     backdrop-filter: blur(var(--blur)) saturate(180%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
       var(--glass-shadow);
   }
   /* Fixed bars (header, tab bar) get their own compositor layer so the
@@ -106,9 +116,9 @@ body::before {
     background: linear-gradient(
       140deg,
       var(--rim),
-      rgba(255, 255, 255, 0.18) 32%,
+      rgba(255, 255, 255, 0.06) 32%,
       rgba(255, 255, 255, 0) 58%,
-      rgba(255, 255, 255, 0.55)
+      rgba(255, 255, 255, 0.16)
     );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -119,10 +129,10 @@ body::before {
 
   /* Selected item inside a glass bar: a brighter lens. */
   .lens {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      0 4px 14px -6px rgba(48, 36, 110, 0.35);
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 4px 14px -6px rgba(0, 0, 0, 0.5);
   }
 
   /* Liquid tab bar (phones). Its own GPU layer so the blur never has to
@@ -152,32 +162,32 @@ body::before {
     transform-origin: 50% 50%;
     will-change: transform, width;
     background:
-      radial-gradient(120% 90% at 30% 15%, rgba(255, 255, 255, calc(0.95 - var(--lift) * 0.5)), transparent 60%),
-      rgba(255, 255, 255, calc(0.72 - var(--lift) * 0.38));
+      radial-gradient(120% 90% at 30% 15%, rgba(255, 255, 255, calc(0.24 - var(--lift) * 0.1)), transparent 60%),
+      rgba(255, 255, 255, calc(0.13 - var(--lift) * 0.05));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 1px rgba(255, 255, 255, calc(0.4 + var(--lift) * 0.5)),
-      inset 0 0 0 calc(var(--lift) * 1px) rgba(255, 255, 255, 0.9),
-      0 calc(4px + var(--lift) * 8px) calc(14px + var(--lift) * 14px) -6px rgba(48, 36, 110, calc(0.32 + var(--lift) * 0.12));
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 1px rgba(255, 255, 255, calc(0.08 + var(--lift) * 0.2)),
+      inset 0 0 0 calc(var(--lift) * 1px) rgba(255, 255, 255, 0.4),
+      0 calc(4px + var(--lift) * 8px) calc(14px + var(--lift) * 14px) -6px rgba(0, 0, 0, calc(0.45 + var(--lift) * 0.15));
   }
 
   .glass-field {
     width: 100%;
     border-radius: 14px;
-    border: 1px solid rgba(20, 26, 46, 0.1);
-    background: rgba(255, 255, 255, 0.6);
-    box-shadow: inset 0 1px 2px rgba(20, 26, 46, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
     color: var(--ink);
     transition: border-color 0.15s, background-color 0.15s;
   }
   .glass-field:hover {
-    border-color: rgba(124, 107, 224, 0.45);
+    border-color: rgba(139, 123, 240, 0.6);
   }
   .glass-field:focus {
     outline: none;
-    background: rgba(255, 255, 255, 0.85);
-    border-color: #7c6be0;
-    box-shadow: 0 0 0 4px rgba(124, 107, 224, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #8b7bf0;
+    box-shadow: 0 0 0 4px rgba(139, 123, 240, 0.25);
   }
 
   /* Solid primary action: ink with a soft glass sheen on top. */
@@ -189,21 +199,21 @@ body::before {
     min-height: 44px;
     border-radius: 999px;
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(180deg, #2a3150 0%, #141a2e 55%);
-    color: #fff;
+    background: linear-gradient(180deg, #ffffff 0%, #e4e0fb 100%);
+    color: #12152a;
     font-weight: 600;
     font-size: 0.9375rem;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 10px 24px -10px rgba(20, 26, 46, 0.55);
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 10px 26px -10px rgba(139, 123, 240, 0.55);
     transition:
       transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
       box-shadow 0.15s ease;
   }
   .btn-primary:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 14px 28px -10px rgba(20, 26, 46, 0.6);
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 14px 30px -10px rgba(139, 123, 240, 0.7);
   }
   .btn-primary:active {
     transform: scale(0.97);
@@ -242,7 +252,7 @@ body::before {
   .focus-ring:focus-visible,
   .btn-primary:focus-visible,
   .btn-glass:focus-visible {
-    outline: 3px solid rgba(124, 107, 224, 0.6);
+    outline: 3px solid rgba(160, 145, 255, 0.75);
     outline-offset: 2px;
   }
 
@@ -263,7 +273,8 @@ body::before {
 /* Browsers without backdrop-filter: make glass opaque so text stays readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --glass-a: 0.9;
+    --glass-tint: 26, 29, 52;
+    --glass-a: 0.92;
     --sheet-a: 0.95;
   }
 }
@@ -271,6 +282,7 @@ body::before {
 /* People who ask their device for less transparency get solid panels. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --glass-tint: 26, 29, 52;
     --glass-a: 0.96;
     --sheet-a: 0.98;
     --blur: 0px;
@@ -298,7 +310,7 @@ main {
 }
 .skeleton {
   border-radius: 12px;
-  background: rgba(20, 26, 46, 0.08);
+  background: rgba(255, 255, 255, 0.08);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
@@ -311,8 +323,9 @@ main {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 48px -28px rgba(48, 36, 110, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 24px 48px -28px rgba(0, 0, 0, 0.6);
   padding: 1.25rem 1.25rem 1.5rem;
 }
 @media (min-width: 640px) {
@@ -387,25 +400,25 @@ main {
   border-radius: 999px;
   padding: 0.3rem 0.7rem;
   font-size: 0.75rem;
-  color: #4b5468;
-  background: rgba(20, 26, 46, 0.05);
+  color: #a7aec4;
+  background: rgba(255, 255, 255, 0.06);
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 .annotated-pill b {
   font-family: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
-  color: #141a2e;
+  color: #eceef8;
 }
 .is-playing .pill-found,
 .is-done .pill-found {
   background: rgba(124, 107, 224, 0.13);
-  color: #5646b8;
+  color: #c4b9ff;
 }
 .is-playing .pill-check,
 .is-done .pill-check {
   background: rgba(227, 169, 74, 0.18);
-  color: #8f6317;
+  color: #f0c27a;
 }
 
 /* Lines and notes */
@@ -458,7 +471,7 @@ main {
   align-items: flex-start;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: #4b5468;
+  color: #a7aec4;
 }
 .annotated-note > * {
   opacity: 0;
@@ -477,7 +490,7 @@ main {
   font-size: 0.6875rem;
   font-weight: 600;
   background: rgba(124, 107, 224, 0.15);
-  color: #5646b8;
+  color: #c4b9ff;
 }
 .annotated-note > .annotated-icon {
   transform: scale(0.3);
@@ -487,7 +500,7 @@ main {
 .mark-fix .annotated-icon,
 .mark-private .annotated-icon {
   background: rgba(227, 169, 74, 0.2);
-  color: #8f6317;
+  color: #f0c27a;
 }
 /* The connector that draws from the line out to its note (wide screens). */
 @media (min-width: 768px) {
@@ -568,11 +581,26 @@ main {
 }
 
 @media print {
+  /* Paper: dark text on white, whatever the screen theme. */
+  :root {
+    --c-ink: 20 26 46;
+    --c-slate: 75 84 104;
+    --c-slate-light: 125 133 152;
+    --c-brass-dark: 143 99 23;
+    --c-jacaranda-dark: 86 70 184;
+    --c-line: 20 26 46;
+  }
   body::before {
     display: none;
   }
   body {
     background: #fff;
+    color-scheme: light;
+  }
+  .glass,
+  .glass-sheet {
+    background: #fff !important;
+    box-shadow: none !important;
   }
 }
 
@@ -607,4 +635,17 @@ main {
   .wordmark-fold {
     transition: none;
   }
+}
+
+/* Printed-paper surfaces (the certificate) keep dark ink on cream,
+   whatever the screen theme. */
+.paper-light {
+  --c-ink: 20 26 46;
+  --c-slate: 75 84 104;
+  --c-slate-light: 125 133 152;
+  --c-brass-dark: 143 99 23;
+  --c-jacaranda-dark: 86 70 184;
+  --c-line: 20 26 46;
+  color: rgb(var(--c-ink));
+  color-scheme: light;
 }

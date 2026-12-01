@@ -15,7 +15,7 @@ import {
 import { track } from "@/lib/track";
 
 const btn =
-  "focus-ring inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-white/80";
+  "focus-ring inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-white/[0.14]";
 const primary = "btn-primary";
 
 export function ShareCertificate({ cert }: { cert: CertificateVerification }) {
@@ -52,11 +52,24 @@ export function ShareCertificate({ cert }: { cert: CertificateVerification }) {
 
   return (
     <div className="glass-sheet p-6 sm:p-8">
-      <h2 className="font-display text-xl font-semibold tracking-tight">Share your certificate</h2>
+      <h2 className="font-display text-xl font-semibold tracking-tight">Get found, even when you&apos;re not on Sirius</h2>
       <p className="mt-1 text-sm text-slate">
-        Anyone with the link can check it&apos;s genuine. It shows your name, the career, your score and the dates,
-        never your CV.
+        Put your certificate where employers already look. The more places it sits, the more chances you have of being
+        found.
       </p>
+
+      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[
+          ["Employers search everywhere", "Recruiters look for people on LinkedIn and other sites, not only on job boards."],
+          ["They know Sirius", "Employers who hire through Sirius search other platforms too. A Sirius certificate tells them what you can do."],
+          ["Proof in one click", "Anyone can check it’s genuine from the link. It shows your name, career, score and dates, never your CV."],
+        ].map(([t, d]) => (
+          <li key={t} className="rounded-2xl bg-white/[0.06] p-4">
+            <p className="text-sm font-semibold">{t}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate">{d}</p>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <a className={primary} href={linkedInAddToProfileUrl(cert)} onClick={shared("linkedin_profile")} target="_blank" rel="noopener noreferrer">

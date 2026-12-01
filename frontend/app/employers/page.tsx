@@ -10,7 +10,7 @@ export const metadata = {
 
 // The demo candidate. Example data, labelled as such on the page.
 const DEMO = {
-  name: "Thandi M.",
+  name: "Pearl M.",
   job: "Junior data analyst",
   score: 72,
   skills: [

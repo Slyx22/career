@@ -17,13 +17,13 @@ import { isClerkConfigured } from "@/lib/clerk";
 const localization = {
   signIn: {
     start: {
-      title: "Sign in to srmaps",
+      title: "Sign in to Sirius",
       subtitle: "Welcome back! Sign in to see your certificates.",
     },
   },
   signUp: {
     start: {
-      title: "Create your srmaps account",
+      title: "Create your Sirius account",
       subtitle: "Free, and it keeps your certificates in one place.",
     },
   },

@@ -38,10 +38,10 @@ export default async function MyJobsPage() {
         <ul className="space-y-3">
           {jobs?.map((j) => (
             <li key={j.id}>
-              <Link href={`/employers/jobs/${j.id}`} className="glass-sheet focus-ring block p-5 hover:bg-white/40">
+              <Link href={`/employers/jobs/${j.id}`} className="glass-sheet focus-ring block p-5 hover:bg-white/[0.08]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-display text-lg font-semibold">{j.title}</span>
-                  <span className={`rounded-full px-3 py-0.5 text-xs font-medium ${j.status === "open" ? "bg-emerald-600/10 text-emerald-800" : "bg-ink/[0.06] text-slate"}`}>
+                  <span className={`rounded-full px-3 py-0.5 text-xs font-medium ${j.status === "open" ? "bg-emerald-500/15 text-emerald-300" : "bg-ink/[0.06] text-slate"}`}>
                     {j.status === "open" ? "Open" : j.status === "filled" ? "Filled" : "Closed"}
                   </span>
                 </div>

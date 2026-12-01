@@ -32,9 +32,10 @@ export default function TermsPage() {
           You upload a CV (as a PDF, Word, OpenDocument, RTF or plain text
           file) and choose a career. The service compares the skills
           your CV shows with the skills that matter for that career and gives
-          you a Career Readiness Score out of 100, a skills breakdown and
-          suggestions. You can also create a Career Readiness Certificate.
-          The service is free for job seekers.
+          you a readiness score out of 100, a skills breakdown and
+          suggestions. You can also create a {SITE_NAME} Readiness Certificate.
+          Employers can post jobs, and job seekers can apply for them on{" "}
+          {SITE_NAME}; each application is scored against the job.
         </p>
         <p className="mt-2">
           The service can only read typed text. A photo or scan of a CV, or a
@@ -65,7 +66,7 @@ export default function TermsPage() {
             that, the verification page shows them as expired.
           </li>
           <li>
-            Career skills data comes from the O*NET Database (see section 8),
+            Career skills data comes from the O*NET Database (see section 10),
             which describes occupations in the United States. Local job
             requirements in South Africa or elsewhere may differ.
           </li>
@@ -116,8 +117,9 @@ export default function TermsPage() {
         <p className="mt-2">
           You must be {MINIMUM_AGE} or older, or have permission from a parent
           or guardian who accepts these terms for you. You don&apos;t need an
-          account to get a score. You need a free account to create a
-          certificate, and you must keep your sign-in details safe.
+          account to get a score or apply for a job. You need a free account
+          to create a certificate or post jobs, and you must keep your sign-in
+          details safe.
         </p>
 
         <h2 className={h2}>4. Your responsibilities</h2>
@@ -148,7 +150,8 @@ export default function TermsPage() {
         <h2 className={h2}>6. Your content</h2>
         <p className="mt-2">
           Your CV stays yours. You let us process it only to give you your
-          results and certificate, as described in the Privacy Policy.
+          results and certificate and, when you apply for a job, to send it to
+          that employer, as described in the Privacy Policy.
         </p>
         <p className="mt-2">
           We also record anonymous usage statistics, such as which careers are
@@ -158,7 +161,54 @@ export default function TermsPage() {
           what is recorded and how long it is kept.
         </p>
 
-        <h2 className={h2}>7. Our content</h2>
+        <h2 className={h2}>7. Applying for jobs</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>
+            When you apply, we score your CV against the job and send your
+            application, CV text, score, skill breakdown and contact details to
+            the employer who posted it. You confirm this by ticking the box on
+            the application form.
+          </li>
+          <li>
+            Every application you send yourself reaches the employer, ranked by
+            score. The employer, not {SITE_NAME}, decides whether to contact,
+            interview or hire you. We don&apos;t guarantee a reply, an interview
+            or a job.
+          </li>
+          <li>
+            We check that employers have an account, but we can&apos;t check every
+            job is genuine. Never pay anyone to get a job, and report a job that
+            looks wrong to <ContactEmail />.
+          </li>
+        </ul>
+
+        <h2 className={h2}>8. Employers</h2>
+        <p className="mt-2">If you post jobs, you also agree that:</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>your jobs are real, open positions that you are allowed to fill, and the details are accurate;</li>
+          <li>you will not ask applicants for money, or post adverts that discriminate unfairly, contrary to the Employment Equity Act, 1998;</li>
+          <li>
+            you become the responsible party under POPIA for the applications
+            you receive. You will use them only to consider people for the job
+            they applied for, keep them secure, not pass them to anyone else,
+            and delete them when you no longer need them;
+          </li>
+          <li>
+            the readiness score and ranking are an automated estimate based on
+            the text of each CV (section 2). Use them as one input, together
+            with your own judgement, and not as the only reason to reject
+            someone; and
+          </li>
+          <li>we may remove a job or suspend an employer account that breaks these terms.</li>
+        </ul>
+        <p className="mt-2">
+          <strong>Price.</strong> Posting jobs and receiving ranked applicants
+          is free while {SITE_NAME} launches. If we start charging for any
+          feature, we will tell you at least 30 days before, and you will never
+          be charged without agreeing first.
+        </p>
+
+        <h2 className={h2}>9. Our content</h2>
         <p className="mt-2">
           The website design, scoring method, text and certificate layout
           belong to us. You may share your own results and certificate, but
@@ -174,7 +224,7 @@ export default function TermsPage() {
           you share.
         </p>
 
-        <h2 className={h2}>8. O*NET data</h2>
+        <h2 className={h2}>10. O*NET data</h2>
         <p className="mt-2">
           This site uses information from the{" "}
           <a
@@ -200,7 +250,7 @@ export default function TermsPage() {
           a trademark of USDOL/ETA.
         </p>
 
-        <h2 className={h2}>9. Availability</h2>
+        <h2 className={h2}>11. Availability</h2>
         <p className="mt-2">
           We try to keep the service running but can&apos;t promise it will
           always be available, fast or error-free. The analysis engine may take
@@ -208,9 +258,9 @@ export default function TermsPage() {
           stop the service, or parts of it, at any time.
         </p>
 
-        <h2 className={h2}>10. Limitation of liability</h2>
+        <h2 className={h2}>12. Limitation of liability</h2>
         <p className="mt-2">
-          The service is provided free and &quot;as is&quot;. To the extent the law
+          The service is provided &quot;as is&quot;. To the extent the law
           allows, we are not liable for any loss arising from your use of the
           service or reliance on a score or certificate, including lost job
           opportunities, income or data. Nothing in these terms limits rights
@@ -218,14 +268,14 @@ export default function TermsPage() {
           that cannot be excluded, or our liability for gross negligence.
         </p>
 
-        <h2 className={h2}>11. Changes to these terms</h2>
+        <h2 className={h2}>13. Changes to these terms</h2>
         <p className="mt-2">
           We may update these terms. We will change the date at the top, and
           for important changes we will show a notice on the site. If you keep
           using the service after a change, the new terms apply.
         </p>
 
-        <h2 className={h2}>12. Law and contact</h2>
+        <h2 className={h2}>14. Law and contact</h2>
         <p className="mt-2">
           These terms are governed by the laws of the Republic of South
           Africa. Questions or complaints: <ContactEmail />. We will try to

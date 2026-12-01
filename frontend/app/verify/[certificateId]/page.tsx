@@ -55,7 +55,7 @@ export default async function VerifyPage({
                   : "✓ Certificate Verified"}
               </p>
               <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight">
-                Career Readiness Assessment
+                Sirius Readiness Assessment
               </h1>
 
               <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">

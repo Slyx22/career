@@ -29,7 +29,7 @@ export default async function JobApplicantsPage({ params, searchParams }: { para
       {data ? (
         <div className="mx-auto max-w-3xl">
           {searchParams.posted && (
-            <p className="mb-4 rounded-2xl bg-emerald-600/10 px-4 py-3 text-sm text-emerald-900">
+            <p className="mb-4 rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
               Your job is live. Applicants will appear here, best match first.
             </p>
           )}

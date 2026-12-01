@@ -3,12 +3,12 @@
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 
 /**
- * Shown on "My certificates" when signed out. Opens the same srmaps
+ * Shown on "My certificates" when signed out. Opens the same Sirius
  * sign-in card as the header's "Sign in" button, and comes back here.
  */
 export function SignInPrompt({
   title = "Sign in to see your certificates",
-  text = "Your certificates are saved to your free srmaps account.",
+  text = "Your certificates are saved to your free Sirius account.",
   redirect = "/dashboard",
 }: { title?: string; text?: string; redirect?: string } = {}) {
   return (
