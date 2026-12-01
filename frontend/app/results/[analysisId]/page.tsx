@@ -4,7 +4,6 @@ import { Footer } from "@/components/Footer";
 import { ScoreRing } from "@/components/ScoreRing";
 import { SkillBar } from "@/components/SkillBar";
 import { GenerateCertificateButton } from "@/components/GenerateCertificateButton";
-import { FeatureInterestSurvey } from "@/components/FeatureInterestSurvey";
 import { TrackView } from "@/components/TrackView";
 import { CvBasicsCard, PrivacyNotice, SaChecklist } from "@/components/ResultsGuidance";
 import { fetchAnalysis } from "@/lib/serverApi";
@@ -187,7 +186,6 @@ export default async function ResultsPage({
           </div>
         </section>
 
-        <FeatureInterestSurvey analysisId={analysis.analysis_id} />
 
         <p className="px-2 text-xs leading-relaxed text-slate">{analysis.benchmark_disclaimer}</p>
       </main>

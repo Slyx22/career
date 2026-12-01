@@ -86,10 +86,6 @@ export default function PrivacyPage() {
             (shortlisted, not a fit or hired).
           </li>
           <li>
-            <strong>Feedback you choose to give</strong>, such as which future
-            features interest you.
-          </li>
-          <li>
             <strong>Usage statistics</strong>: which steps of the site are used,
             for example opening the check page, picking a career, choosing a file,
             getting a score, tapping &ldquo;Get my certificate&rdquo; or a share
@@ -241,7 +237,7 @@ export default function PrivacyPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li><strong>Vercel</strong>: hosts the website (United States, with servers worldwide).</li>
           <li><strong>Render</strong>: runs the analysis engine that reads your CV (United States).</li>
-          <li><strong>Supabase</strong>: our database, which stores analysis results, certificates, jobs, applications, feedback and usage statistics (Ireland, EU).</li>
+          <li><strong>Supabase</strong>: our database, which stores analysis results, certificates, jobs, applications and usage statistics (Ireland, EU).</li>
           <li><strong>Clerk</strong>: sign-in and accounts (United States).</li>
         </ul>
         <p className="mt-2">
@@ -266,7 +262,6 @@ export default function PrivacyPage() {
           </li>
           <li>Job applications, including the CV text: deleted 12 months after you apply.</li>
           <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
-          <li>Feedback about future features: deleted after 24 months.</li>
           <li>Usage statistics: deleted after 12 months.</li>
           <li>Account details: kept until you delete your account with our sign-in provider.</li>
         </ul>
