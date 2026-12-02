@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { SignInAction } from "@/components/AuthButtons";
 import { isClerkConfigured } from "@/lib/clerk";
 import { UserIcon } from "@/components/Icons";
 
@@ -35,9 +36,7 @@ export function AccountButton() {
   return (
     <div className="flex h-9 items-center">
       <SignedOut>
-        <SignInButton mode="modal" forceRedirectUrl="/welcome" signUpForceRedirectUrl="/welcome">
-          <button className="glass btn-glass min-h-0 h-9 px-4 text-sm">Sign in</button>
-        </SignInButton>
+        <SignInAction redirect="/welcome" className="glass btn-glass min-h-0 h-9 px-4 text-sm" />
       </SignedOut>
       <SignedIn>
         <UserButton afterSignOutUrl="/" appearance={userButtonAppearance}>
