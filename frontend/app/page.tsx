@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AnnotatedCv } from "@/components/AnnotatedCv";
-import { StarField } from "@/components/home/StarField";
+import { LivingCards } from "@/components/home/LivingCards";
 import { StoryScroll } from "@/components/home/StoryScroll";
 import { BothSides } from "@/components/home/BothSides";
 
@@ -11,12 +11,11 @@ export default function HomePage() {
     <div className="min-h-screen">
       <Header />
       <main>
-        {/* Hero: the star map behind, the promise in front. Enters once. */}
-        <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-16 pt-32 sm:pt-28">
-          <StarField className="absolute inset-0 h-full w-full" />
-          <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
-            <div className="max-w-2xl" data-enter>
-              <h1 className="font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl md:text-7xl">
+        {/* Hero: the promise, and the product living beside it. Enters once. */}
+        <section className="relative flex min-h-[100svh] items-center bg-gradient-to-b from-[#05060c] via-[#06070e] to-transparent pb-16 pt-32 sm:pt-28">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <div data-enter>
+              <h1 className="font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
                 Find work you&apos;re ready for.
                 <span className="block text-slate">Hire people who are.</span>
               </h1>
@@ -34,20 +33,8 @@ export default function HomePage() {
               </div>
               <p className="mt-6 text-sm text-slate-light">Free to start. Your CV file is never stored.</p>
             </div>
-
-            {/* The product, beside the star it points to. */}
-            <div
-              className="glass-sheet absolute right-6 top-[58%] hidden w-64 p-4 lg:block"
-              data-enter
-              style={{ animationDelay: "500ms" }}
-              aria-label="Example result"
-            >
-              <p className="text-xs text-slate-light">Example</p>
-              <p className="mt-1 font-display font-semibold">Pearl M.</p>
-              <p className="text-sm text-slate">72% ready · Junior data analyst</p>
-              <div className="mt-3 h-1.5 rounded-full bg-white/10">
-                <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-jacaranda to-brass-light" />
-              </div>
+            <div data-enter style={{ animationDelay: "350ms" }}>
+              <LivingCards />
             </div>
           </div>
         </section>
