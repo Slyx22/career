@@ -186,3 +186,19 @@ def test_messages_employer_starts_applicant_replies(tmp_path):
     emp = client.get("/api/jobs/inbox/emp_1").json()
     assert emp["unread"] == 1 and emp["conversations"][0]["title"].startswith("Pearl")
     assert send("emp_1", "x" * 2001).status_code == 400
+
+
+def test_profile_remembers_role_and_cv_check(tmp_path):
+    _fresh_store(tmp_path)
+    p = client.get("/api/jobs/profile/u9").json()
+    assert p["role"] is None and p["cv_checked"] is False
+    assert client.post("/api/jobs/profile/u9/role", json={"role": "boss"}).status_code == 400
+    assert client.post("/api/jobs/profile/u9/role", json={"role": "seeker"}).json()["role"] == "seeker"
+
+    assert client.post("/api/jobs/profile/u9/cv-check", json={"analysis_id": "nope"}).status_code == 404
+    job = _post_job()
+    analysis_id = _apply(job["id"], STRONG).json()["analysis_id"]
+    p = client.post("/api/jobs/profile/u9/cv-check", json={"analysis_id": analysis_id}).json()
+    assert p["cv_checked"] and p["role"] == "seeker" and p["last_score"] is not None
+    # Changing role keeps the CV check.
+    assert client.post("/api/jobs/profile/u9/role", json={"role": "employer"}).json()["cv_checked"] is True

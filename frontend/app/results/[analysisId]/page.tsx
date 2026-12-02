@@ -102,6 +102,10 @@ export default async function ResultsPage({
               careerSlug={analysis.career_slug}
               careerLabel={analysis.career}
             />
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-ink/[0.07] pt-5">
+              <p className="flex-1 text-sm text-slate">Shared it? Now find jobs where your score counts.</p>
+              <Link href="/jobs" className="btn-glass glass">Find jobs →</Link>
+            </div>
           </div>
         </section>
 

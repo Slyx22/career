@@ -28,6 +28,7 @@ export function JobSearch() {
   const [jobs, setJobs] = useState<PublicJob[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/jobs/lookup?kind=meta").then((r) => r.json()).then((d) => setFamilies(d.families || [])).catch(() => {});
@@ -35,6 +36,7 @@ export function JobSearch() {
 
   const search = useCallback(async () => {
     setError("");
+    setLoading(true);
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (family) p.set("family", family);
@@ -48,7 +50,8 @@ export function JobSearch() {
       setSelected((s) => (d.jobs.some((j: PublicJob) => j.id === s) ? s : d.jobs[0]?.id ?? null));
     } catch {
       setError("Couldn't load jobs. Try again in a moment.");
-      setJobs([]);
+    } finally {
+      setLoading(false);
     }
   }, [q, family, jobType, location]);
 
@@ -89,18 +92,39 @@ export function JobSearch() {
       </div>
 
       {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
-      {jobs && <p className="mt-5 text-sm text-slate">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>}
+      <p className="mt-5 h-5 text-sm text-slate" aria-live="polite">
+        {jobs === null ? "Loading jobs…" : loading ? "Updating…" : `${jobs.length} job${jobs.length === 1 ? "" : "s"}`}
+      </p>
 
-      {jobs && jobs.length === 0 && !error && (
+      {jobs === null && !error && (
+        <div className="mt-3 grid gap-4 md:grid-cols-[300px_minmax(0,1fr)]" aria-hidden="true">
+          <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-28" />)}</div>
+          <div className="skeleton hidden h-80 md:block" />
+        </div>
+      )}
+
+      {jobs && jobs.length === 0 && !loading && !error && (
         <div className="glass-sheet mt-3 p-6 text-center">
-          <p className="font-display text-lg font-semibold">No jobs match yet</p>
-          <p className="mt-1 text-sm text-slate">New jobs are added every week. Meanwhile, check your CV so you&apos;re ready.</p>
-          <Link href="/analyze" className="btn-primary mt-4">Check my CV</Link>
+          <p className="font-display text-lg font-semibold">
+            {q || family || jobType || location ? "No jobs match these filters" : "No jobs posted yet"}
+          </p>
+          <p className="mt-1 text-sm text-slate">
+            {q || family || jobType || location
+              ? "Try another filter, or clear them to see every job."
+              : "New jobs are added as employers join. Meanwhile, share your certificate so employers can find you."}
+          </p>
+          {(q || family || jobType || location) ? (
+            <button type="button" className="btn-glass glass mt-4" onClick={() => { setQ(""); setFamily(""); setJobType(""); setLocation(""); }}>
+              Clear filters
+            </button>
+          ) : (
+            <Link href="/dashboard" className="btn-glass glass mt-4">My certificates</Link>
+          )}
         </div>
       )}
 
       {jobs && jobs.length > 0 && (
-        <div className="mt-3 grid gap-4 md:grid-cols-[300px_minmax(0,1fr)]">
+        <div className={`mt-3 grid gap-4 transition-opacity md:grid-cols-[300px_minmax(0,1fr)] ${loading ? "opacity-60" : ""}`}>
           <ul className="space-y-3">
             {jobs.map((j) => (
               <li key={j.id}>

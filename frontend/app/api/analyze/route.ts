@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { engineFetch } from "@/lib/config";
+import { verifiedUserId } from "@/lib/jobsServer";
 
 export const runtime = "nodejs";
 
@@ -35,6 +36,16 @@ export async function POST(req: NextRequest) {
         { error: data?.detail || "Analysis failed. Please try again." },
         { status: res.status }
       );
+    }
+
+    // Remember the check on the user's profile, so the jobs section opens.
+    const userId = await verifiedUserId();
+    if (userId && data?.analysis_id) {
+      await engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}/cv-check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ analysis_id: data.analysis_id }),
+      }).catch(() => null);
     }
 
     return NextResponse.json(data);
