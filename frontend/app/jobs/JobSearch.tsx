@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { JobType, PublicJob } from "@/lib/jobs";
+import { PROVINCES, placeLabel } from "@/lib/locations";
 
 const TYPE_CHIPS: { key: JobType; label: string }[] = [
   { key: "learnership", label: "Learnership" },
@@ -78,7 +79,17 @@ export function JobSearch() {
         </label>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input className="glass-field w-40 rounded-full px-4 py-1.5 text-sm" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" aria-label="Location" />
+        <select
+          className="glass-field w-auto rounded-full py-1.5 pl-4 pr-8 text-sm"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          aria-label="Province"
+        >
+          <option value="">All provinces</option>
+          {PROVINCES.map((p) => (
+            <option key={p}>{p}</option>
+          ))}
+        </select>
         {TYPE_CHIPS.map((c) => (
           <button
             key={c.key}
@@ -142,7 +153,7 @@ export function JobSearch() {
                 >
                   <span className="block text-xs text-slate">{j.company}</span>
                   <span className="mt-1 block font-display text-[17px] font-semibold leading-snug">{j.title}</span>
-                  <span className="mt-1 block text-sm text-slate">{j.location}</span>
+                  <span className="mt-1 block text-sm text-slate">{placeLabel(j.location)}</span>
                   <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
                     {closesLabel(j.closes_on) && <span className="rounded-full bg-sky-400/15 px-2.5 py-1 text-sky-200">{closesLabel(j.closes_on)}</span>}
                     <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-slate">{j.job_type_label}</span>
@@ -166,7 +177,7 @@ function JobDetail({ job }: { job: PublicJob }) {
       <p className="text-sm text-slate">{job.company}</p>
       <h2 className="mt-1 font-display text-2xl font-semibold">{job.title}</h2>
       <p className="mt-1 text-sm text-slate">
-        {job.location} · {job.job_type_label} · {job.family}
+        {placeLabel(job.location)} · {job.job_type_label} · {job.family}
         {job.salary && <> · {job.salary}</>}
       </p>
       {!applying && (

@@ -3,6 +3,7 @@ import { EmployerShell } from "@/components/EmployerShell";
 import { engineFetch } from "@/lib/config";
 import { verifiedUserId } from "@/lib/jobsServer";
 import type { EmployerJob } from "@/lib/jobs";
+import { placeLabel } from "@/lib/locations";
 
 export const metadata = { title: "My jobs · Sirius" };
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export default async function MyJobsPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-slate">
-                  {j.location} · {j.job_type_label} · {j.family}
+                  {placeLabel(j.location)} · {j.job_type_label} · {j.family}
                 </p>
                 <p className="mt-2 text-sm">
                   <span className="font-medium">{j.applicant_count ?? 0}</span> applicants
