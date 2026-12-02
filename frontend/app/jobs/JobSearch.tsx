@@ -277,7 +277,7 @@ function JobDetail({
   const types = [...(job.employment_types || []), job.job_type_label].filter(Boolean);
   const place = job.work_setting === "remote" ? (job.location ? `Remote · ${job.location}` : "Remote") : placeLabel(job.location);
   return (
-    <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto">
+    <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto md:overscroll-contain">
       <h2 className="font-display text-2xl font-semibold leading-tight">{job.title}</h2>
       <p className="mt-1 text-sm text-slate">
         {job.company}

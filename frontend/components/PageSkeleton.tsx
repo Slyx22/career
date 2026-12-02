@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 
 /**
  * Shown the instant someone taps a link to a page that has to fetch data
@@ -15,9 +14,8 @@ export function PageSkeleton({
   message?: string;
 }) {
   return (
-    <div className="min-h-screen">
-      <Header />
-      <main className={`page-top page-bottom mx-auto ${width} space-y-5 px-4 sm:px-6`} aria-busy="true">
+    <div>
+      <main className={`page-top mx-auto ${width} space-y-5 px-4 sm:px-6`} aria-busy="true">
         <div className="space-y-3 px-1">
           <div className="skeleton h-8 w-2/3" />
           <div className="skeleton h-4 w-1/2" />

@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { AnnotatedCv } from "@/components/AnnotatedCv";
 import { LivingCards } from "@/components/home/LivingCards";
 import { AutoApplyFilter } from "@/components/home/AutoApplyFilter";
@@ -9,8 +7,7 @@ import { BothSides } from "@/components/home/BothSides";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main>
         {/* Hero: the promise, and the product living beside it. Enters once. */}
         <section className="relative flex min-h-[100svh] items-center bg-gradient-to-b from-[#05060c] via-[#06070e] to-transparent pb-16 pt-32 sm:pt-28">
@@ -79,7 +76,6 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

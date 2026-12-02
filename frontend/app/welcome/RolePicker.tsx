@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { smoothNavigate } from "@/lib/navigate";
 
 type Role = "seeker" | "employer" | "cv_only";
 
@@ -53,7 +54,7 @@ export function RolePicker({ next, changing, userId }: { next: string | null; ch
       body: JSON.stringify({ role }),
       keepalive: true,
     }).catch(() => {});
-    router.push(destFor(role));
+    smoothNavigate(router, destFor(role));
   }
 
   return (

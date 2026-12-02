@@ -1,5 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // Hover effects only on devices that can hover. On iPhones a tap would
+  // otherwise leave cards lifted and buttons lit after you've moved on.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -29,8 +34,9 @@ module.exports = {
         panel: "rgba(255, 255, 255, 0.06)",
       },
       fontFamily: {
-        display: ["Bricolage Grotesque Variable", "Bricolage Grotesque", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
-        body: ["Instrument Sans", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        // Set by next/font in app/fonts.ts (includes a size-matched stand-in).
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+        body: ["var(--font-body)", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       borderRadius: {
         DEFAULT: "12px",

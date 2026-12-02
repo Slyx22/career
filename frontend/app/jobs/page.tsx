@@ -1,7 +1,4 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { StepGate } from "@/components/StepGate";
-import { Suspense } from "react";
 import { JobSearch } from "./JobSearch";
 
 export const metadata = {
@@ -13,16 +10,12 @@ export const dynamic = "force-dynamic";
 
 export default function JobsPage() {
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top mx-auto max-w-6xl px-4 sm:px-6">
         <StepGate next="/jobs" needCv title="Sign in to see jobs" text="It's free. Check your CV once, then apply for jobs with your readiness score attached.">
-          <Suspense fallback={null}>
-            <JobSearch />
-          </Suspense>
+          <JobSearch />
         </StepGate>
       </main>
-      <Footer />
     </div>
   );
 }

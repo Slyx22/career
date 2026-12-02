@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RETURN_KEY } from "@/lib/returnPath";
+import { smoothBack, smoothNavigate } from "@/lib/navigate";
 
 
 /**
@@ -33,8 +34,8 @@ export function BackToApplication({ from }: { from: string }) {
   }, [from]);
 
   function goBack() {
-    if (direct && window.history.length > 1) router.back();
-    else router.push(from);
+    if (direct && window.history.length > 1) smoothBack(router);
+    else smoothNavigate(router, from);
   }
 
   return (

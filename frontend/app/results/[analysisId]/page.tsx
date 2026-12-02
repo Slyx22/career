@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { ScoreRing } from "@/components/ScoreRing";
 import { SkillBar } from "@/components/SkillBar";
 import { GenerateCertificateButton } from "@/components/GenerateCertificateButton";
@@ -49,8 +47,7 @@ export default async function ResultsPage({
 
   if (!analysis) {
     return (
-      <div className="min-h-screen">
-        <Header />
+      <div>
         <main className="page-top mx-auto max-w-xl px-4">
           <section className="glass-sheet p-8 text-center">
             <h1 className="font-display text-2xl text-ink">
@@ -64,7 +61,6 @@ export default async function ResultsPage({
             </Link>
           </section>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -86,8 +82,7 @@ export default async function ResultsPage({
   const reqs = analysis.sa_requirements ?? [];
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top mx-auto max-w-3xl space-y-5 px-4 sm:px-6">
         {returnTo && <BackToApplication from={returnTo} />}
         <TrackView
@@ -219,7 +214,6 @@ export default async function ResultsPage({
 
         <p className="px-2 text-xs leading-relaxed text-slate">{analysis.benchmark_disclaimer}</p>
       </main>
-      <Footer />
     </div>
   );
 }

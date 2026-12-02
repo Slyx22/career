@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { engineFetch } from "@/lib/config";
-import { verifiedUserId } from "@/lib/jobsServer";
+import { HINT_COOKIE, verifiedUserId } from "@/lib/jobsServer";
 
 export const runtime = "nodejs";
 
@@ -59,7 +59,11 @@ export async function POST(req: NextRequest) {
       }).catch(() => null);
     }
 
-    return NextResponse.json(data);
+    const out = NextResponse.json(data);
+    // Remember in this browser that they've checked their CV, so the jobs
+    // pages open straight away next time (routing hint only).
+    if (userId && data?.analysis_id) out.cookies.set(`sr_cv_${userId}`, "1", HINT_COOKIE);
+    return out;
   } catch {
     return NextResponse.json(
       {

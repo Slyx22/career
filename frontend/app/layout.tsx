@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/instrument-sans/400.css";
-import "@fontsource/instrument-sans/500.css";
-import "@fontsource/instrument-sans/600.css";
 import "./globals.css";
+import { bodyFont, displayFont, markFont } from "./fonts";
 import AuthProvider from "@/components/AuthProvider";
+import { Suspense } from "react";
 import { MobileTabBar } from "@/components/MobileTabBar";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { NavigationTransitions } from "@/components/NavigationTransitions";
 
-// Fonts are self-hosted via @fontsource (no request to Google, works offline).
+// Fonts: see app/fonts.ts (self-hosted, preloaded, no layout jump).
 
 export const metadata: Metadata = {
   // Makes share-preview image links absolute (needed by LinkedIn/WhatsApp).
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} ${markFont.variable}`}>
       <head>
         {/* Impact.com site ownership verification — keep exactly as given. */}
         <meta
@@ -42,8 +42,19 @@ export default function RootLayout({
       </head>
       <body className="font-body text-ink antialiased">
         <AuthProvider>
-          {children}
+          {/* The frame (header, footer, tab bar) is built once and stays put
+              while pages change underneath it, so it never flickers. The
+              first screen is always full height, so content loading in
+              never pushes a visible footer around. */}
+          <div className="min-h-dvh">
+            <Header />
+            {children}
+          </div>
+          <Footer />
           <MobileTabBar />
+          <Suspense fallback={null}>
+            <NavigationTransitions />
+          </Suspense>
         </AuthProvider>
       </body>
     </html>

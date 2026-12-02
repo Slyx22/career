@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { fetchVerification } from "@/lib/serverApi";
 import { shareTitle, verifyUrl } from "@/lib/certificate";
 import { SITE_NAME } from "@/lib/site";
@@ -43,8 +41,7 @@ export default async function VerifyPage({
   const cert = await fetchVerification(params.certificateId);
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top">
         <section className="mx-auto max-w-xl px-4 sm:px-6">
           {cert.verified ? (
@@ -147,7 +144,6 @@ export default async function VerifyPage({
           )}
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

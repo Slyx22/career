@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { SignInAction, SignUpAction } from "@/components/AuthButtons";
 import { isClerkConfigured } from "@/lib/clerk";
 import { track } from "@/lib/track";
+import { smoothNavigate } from "@/lib/navigate";
 
 // Remembers "this person was about to get a certificate" across the
 // sign-up step, including sign-ups that leave the page (e.g. Google).
@@ -91,7 +92,7 @@ export function GenerateCertificateButton({
         return;
       }
       writePending(null);
-      router.push(`/certificate/${data.certificate_id}`);
+      smoothNavigate(router, `/certificate/${data.certificate_id}`);
     } catch {
       setError("Something went wrong reaching the certificate service.");
       setLoading(false);

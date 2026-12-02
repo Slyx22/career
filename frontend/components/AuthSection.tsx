@@ -51,7 +51,8 @@ export function AccountButton() {
 
 /** Only renders its children for signed-in users (when accounts are on). */
 export function WhenSignedIn({ children }: { children: React.ReactNode }) {
-  if (!isClerkConfigured) return null;
+  // Local development without Clerk uses DEV_USER_ID, so show it there.
+  if (!isClerkConfigured) return process.env.NODE_ENV === "production" ? null : <>{children}</>;
   return <SignedIn>{children}</SignedIn>;
 }
 

@@ -93,7 +93,7 @@ export function LocationPicker({
           autoComplete="off"
         />
         {focused && suggestions.length > 0 && (
-          <ul className="glass-popover absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-[18px] border border-white/15 p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.75)]">
+          <ul className="glass-popover absolute z-30 mt-2 max-h-64 w-full overflow-y-auto overscroll-contain rounded-[18px] border border-white/15 p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.75)]">
             {suggestions.map((s) => (
               <li key={`${s.province}-${s.town}`}>
                 <button

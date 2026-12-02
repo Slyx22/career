@@ -11,7 +11,9 @@ import { useEffect, useState } from "react";
 let lastUnread: number | null = null;
 
 export function InboxIcon() {
-  const [unread, setUnreadState] = useState<number | null>(lastUnread);
+  // Shown straight away (it's only rendered for signed-in people); the
+  // count fills in when it arrives.
+  const [unread, setUnreadState] = useState<number | null>(lastUnread ?? 0);
   const setUnread = (n: number | null) => {
     lastUnread = n;
     setUnreadState(n);

@@ -2,8 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { isClerkConfigured } from "@/lib/clerk";
 import { engineFetch } from "@/lib/config";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { SignInPrompt } from "@/components/SignInPrompt";
 
 type Certificate = {
@@ -26,8 +24,7 @@ type Certificate = {
 export default async function DashboardPage() {
   if (!isClerkConfigured) {
     return (
-      <div className="min-h-screen">
-        <Header />
+      <div>
         <main className="page-top mx-auto max-w-2xl px-4 sm:px-6">
           {/* Developers: accounts turn on when the Clerk keys are set (see README, "Integrating Clerk"). */}
           <div className="glass-sheet p-6 text-center sm:p-8">
@@ -38,7 +35,6 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -47,8 +43,7 @@ export default async function DashboardPage() {
   const user = await currentUser();
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top mx-auto max-w-2xl px-4 sm:px-6">
         <h1 className="px-1 font-display text-3xl font-semibold tracking-tight">
           {user ? `Welcome${user.firstName ? `, ${user.firstName}` : ""}` : "My certificates"}
@@ -65,7 +60,6 @@ export default async function DashboardPage() {
           </Suspense>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

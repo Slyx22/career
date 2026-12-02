@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { ContactEmail } from "@/components/ContactEmail";
 import { LEGAL_LAST_UPDATED, MINIMUM_AGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -10,8 +8,7 @@ const h2 = "mt-9 font-display text-xl font-semibold tracking-tight";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top mx-auto max-w-3xl px-4 sm:px-6">
         <article className="glass-sheet p-6 text-[15px] leading-relaxed sm:p-10">
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Terms of Service</h1>
@@ -322,7 +319,6 @@ export default function TermsPage() {
         </p>
         </article>
       </main>
-      <Footer />
     </div>
   );
 }
