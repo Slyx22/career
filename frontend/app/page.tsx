@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AnnotatedCv } from "@/components/AnnotatedCv";
 import { LivingCards } from "@/components/home/LivingCards";
+import { AutoApplyFilter } from "@/components/home/AutoApplyFilter";
 import { StoryScroll } from "@/components/home/StoryScroll";
 import { BothSides } from "@/components/home/BothSides";
 
@@ -38,6 +39,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <AutoApplyFilter />
 
         <StoryScroll />
 

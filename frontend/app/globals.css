@@ -702,3 +702,24 @@ main {
     animation: none;
   }
 }
+
+/* Auto-apply filter (components/home/AutoApplyFilter.tsx). */
+@keyframes aa-pass {
+  0% { left: -12%; opacity: 0; }
+  12% { opacity: 1; }
+  55% { left: 34%; }
+  70% { left: 48%; opacity: 1; }
+  80% { left: 54%; opacity: 0; }
+  100% { left: 54%; opacity: 0; }
+}
+@keyframes aa-bounce {
+  0% { left: -12%; opacity: 0; }
+  12% { opacity: 1; }
+  52% { left: 31%; }
+  60% { left: 33%; }
+  100% { left: 12%; opacity: 0; }
+}
+@keyframes aa-note {
+  0%, 55% { opacity: 0; max-height: 0; }
+  65%, 100% { opacity: 1; max-height: 1rem; }
+}
