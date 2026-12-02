@@ -42,7 +42,14 @@ export type Profile = {
  * reached, so callers can let people through rather than block them. */
 export async function getProfile(userId: string): Promise<Profile | null> {
   try {
-    const res = await engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}`, { cache: "no-store" });
+    // The engine sleeps when idle (Render free plan) and can take ~50s to
+    // wake. This runs on the page people land on right after signing in, so
+    // give up after a few seconds and let them through rather than leave
+    // them on a spinner that ends in a timeout error.
+    const res = await engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
     if (!res.ok) return null;
     return await res.json();
   } catch {

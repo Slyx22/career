@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 
 /**
@@ -11,6 +12,11 @@ export function SignInPrompt({
   text = "Your certificates are saved to your free Sirius account.",
   redirect = "/dashboard",
 }: { title?: string; text?: string; redirect?: string } = {}) {
+  // Wake the engine while they sign in, so the next page loads fast.
+  useEffect(() => {
+    fetch("/api/wake", { cache: "no-store" }).catch(() => {});
+  }, []);
+
   return (
     <div className="glass-sheet p-6 text-center sm:p-8">
       <p className="font-display text-lg font-semibold">{title}</p>
