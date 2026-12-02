@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { isClerkConfigured } from "@/lib/clerk";
-import { getProfile, homeFor, verifiedUserId } from "@/lib/jobsServer";
+import { getProfile, homeFor, resolveRole, verifiedUserId } from "@/lib/jobsServer";
 import { RolePicker } from "./RolePicker";
 
 export const metadata = { title: "Welcome · Sirius" };
@@ -19,8 +19,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: { ne
   const userId = await verifiedUserId();
 
   if (userId) {
-    const profile = await getProfile(userId);
-    if (profile?.role && !searchParams.change) redirect(next || homeFor(profile.role));
+    const role = await resolveRole(userId, await getProfile(userId));
+    if (role && !searchParams.change) redirect(next || homeFor(role));
   }
 
   return (
@@ -28,7 +28,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { ne
       <Header />
       <main className="page-top mx-auto max-w-4xl px-4 sm:px-6">
         {userId ? (
-          <RolePicker next={next} changing={Boolean(searchParams.change)} />
+          <RolePicker next={next} changing={Boolean(searchParams.change)} userId={userId} />
         ) : isClerkConfigured ? (
           <div className="mx-auto max-w-xl">
             <SignInPrompt

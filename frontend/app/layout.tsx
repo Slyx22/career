@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets the glass tab bar sit above the iPhone home indicator
-  themeColor: "#0b0d1a",
+  themeColor: "#05060c",
 };
 
 export default function RootLayout({

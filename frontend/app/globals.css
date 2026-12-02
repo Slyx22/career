@@ -34,12 +34,15 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Always leave room for the scrollbar, so moving between a long page and
+     a short one doesn't shift everything sideways. */
+  scrollbar-gutter: stable;
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: #0b0d1a;
+  background-color: #05060c;
   color: var(--ink);
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
@@ -54,13 +57,13 @@ body::before {
   inset: -10vmax;
   z-index: -1;
   pointer-events: none;
+  /* Midnight: near-black at the top easing into deep navy, with two soft
+     blue glows. Matches the home page hero on every page. */
   background:
-    radial-gradient(40vmax 34vmax at 10% 6%, rgba(124, 107, 224, 0.42), transparent 70%),
-    radial-gradient(32vmax 28vmax at 90% 12%, rgba(242, 170, 80, 0.2), transparent 70%),
-    radial-gradient(44vmax 38vmax at 80% 84%, rgba(64, 140, 210, 0.3), transparent 70%),
-    radial-gradient(32vmax 28vmax at 16% 90%, rgba(214, 96, 150, 0.2), transparent 70%),
-    radial-gradient(60vmax 40vmax at 50% 50%, rgba(40, 34, 90, 0.35), transparent 75%),
-    linear-gradient(180deg, #0e1022 0%, #0a0c19 100%);
+    radial-gradient(48vmax 36vmax at 88% 4%, rgba(46, 78, 170, 0.2), transparent 70%),
+    radial-gradient(44vmax 36vmax at 6% 96%, rgba(34, 56, 140, 0.16), transparent 70%),
+    radial-gradient(60vmax 40vmax at 50% 60%, rgba(18, 24, 64, 0.3), transparent 75%),
+    linear-gradient(180deg, #05060c 0%, #070914 45%, #0a0e21 100%);
 }
 
 ::selection {
@@ -292,14 +295,15 @@ body::before {
 /* Page change: each page's content eases in instead of cutting in hard.
    Only opacity and a small lift on <main>, so the fixed header and tab bar
    stay perfectly still. */
+/* A soft fade between pages. No sliding: movement on every click reads
+   as a jump. */
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
 }
 main {
-  animation: page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-in 0.22s ease-out both;
 }
 
 /* Placeholder blocks shown while a page's data loads. */
@@ -653,7 +657,7 @@ main {
 /* Pop-up panels (notification box) sit over busy pages, so they need a
    more solid glass than reading panels to keep text clear. */
 .glass-popover {
-  background: linear-gradient(180deg, rgba(30, 33, 60, 0.99), rgba(20, 23, 44, 0.99)) !important;
+  background: linear-gradient(180deg, rgba(17, 20, 38, 0.99), rgba(10, 12, 26, 0.99)) !important;
 }
 
 /* Hero entrance: once, on load. Rests under reduced motion. */
