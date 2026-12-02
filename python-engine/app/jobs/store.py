@@ -370,6 +370,120 @@ class SupabaseJobsStore(JobsStore):
         return self._select(MSGS_TABLE, f"or=(employer_user_id.eq.{u},applicant_user_id.eq.{u})&limit=1000", "created_at.desc")
 
 
+# --- Postgres (production, direct connection) ---------------------------
+# Used when DATABASE_URL is set, the same way get_store() picks
+# PostgresStore. Connects as the low-privilege engine_store role; see
+# supabase/migrations/0013_engine_store_jobs_access.sql for its access.
+
+def _pg_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    from datetime import date as _date, datetime as _dt
+
+    out = {}
+    for k, v in row.items():
+        if isinstance(v, _dt):
+            v = v.isoformat()
+        elif isinstance(v, _date):
+            v = v.isoformat()
+        out[k] = v
+    return out
+
+
+class PostgresJobsStore(JobsStore):
+    def __init__(self, dsn: str, connect_timeout: int = 15):
+        self.dsn = dsn
+        self.connect_timeout = connect_timeout
+
+    def _connect(self):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(self.dsn, connect_timeout=self.connect_timeout, row_factory=dict_row, prepare_threshold=None)
+
+    def _rows(self, sql: str, args=()) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            return [_pg_row(r) for r in conn.execute(sql, args).fetchall()]
+
+    def _exec(self, sql: str, args=()) -> None:
+        with self._connect() as conn:
+            conn.execute(sql, args)
+
+    def _insert(self, table: str, cols: List[str], row: Dict[str, Any], json_fields=()) -> None:
+        values = [json.dumps(row.get(c)) if c in json_fields else row.get(c) for c in cols]
+        marks = ",".join("%s::jsonb" if c in json_fields else "%s" for c in cols)
+        self._exec(f"insert into {table} ({','.join(cols)}) values ({marks})", values)
+
+    def save_job(self, job):
+        self._insert(JOBS_TABLE, JOB_COLUMNS, job, JOB_JSON_FIELDS)
+
+    def get_job(self, job_id):
+        rows = self._rows(f"select * from {JOBS_TABLE} where id = %s", (job_id,))
+        return rows[0] if rows else None
+
+    def list_open_jobs(self):
+        return self._rows(f"select * from {JOBS_TABLE} where status = 'open' order by created_at desc")
+
+    def list_jobs_for_employer(self, employer_user_id):
+        return self._rows(f"select * from {JOBS_TABLE} where employer_user_id = %s order by created_at desc", (employer_user_id,))
+
+    def save_application(self, app):
+        self._insert(APPS_TABLE, APP_COLUMNS, app, APP_JSON_FIELDS)
+
+    def list_applications(self, job_id):
+        return self._rows(f"select * from {APPS_TABLE} where job_id = %s order by score desc, created_at", (job_id,))
+
+    def get_application(self, application_id):
+        rows = self._rows(f"select * from {APPS_TABLE} where id = %s", (application_id,))
+        return rows[0] if rows else None
+
+    def set_application_status(self, application_id, status):
+        self._exec(f"update {APPS_TABLE} set status = %s where id = %s", (status, application_id))
+
+    def set_job_status(self, job_id, status):
+        self._exec(f"update {JOBS_TABLE} set status = %s where id = %s", (status, job_id))
+
+    def certification_counts(self, family):
+        return _count_certs(self._rows(f"select employer_user_id, certifications from {JOBS_TABLE} where family = %s", (family,)))
+
+    def mark_viewed(self, application_id, when):
+        self._exec(f"update {APPS_TABLE} set viewed_at = %s where id = %s and viewed_at is null", (when, application_id))
+
+    def list_applications_for_user(self, user_id):
+        return self._rows(
+            f"select a.id, a.job_id, a.analysis_id, a.score, a.source, a.status, a.created_at, a.viewed_at, "
+            f"j.title as job_title, j.company, j.location, j.status as job_status "
+            f"from {APPS_TABLE} a join {JOBS_TABLE} j on j.id = a.job_id "
+            f"where a.applicant_user_id = %s order by a.created_at desc",
+            (user_id,),
+        )
+
+    def save_notification(self, note):
+        self._insert(NOTES_TABLE, NOTE_COLUMNS, note)
+
+    def list_notifications(self, user_id, limit=50):
+        return self._rows(f"select * from {NOTES_TABLE} where user_id = %s order by created_at desc limit %s", (user_id, int(limit)))
+
+    def mark_notifications_read(self, user_id, when):
+        self._exec(f"update {NOTES_TABLE} set read_at = %s where user_id = %s and read_at is null", (when, user_id))
+
+    def save_message(self, msg):
+        self._insert(MSGS_TABLE, MSG_COLUMNS, msg)
+
+    def list_messages(self, application_id):
+        return self._rows(f"select * from {MSGS_TABLE} where application_id = %s order by created_at", (application_id,))
+
+    def mark_messages_read(self, application_id, sender_role, when):
+        self._exec(
+            f"update {MSGS_TABLE} set read_at = %s where application_id = %s and sender_role = %s and read_at is null",
+            (when, application_id, sender_role),
+        )
+
+    def messages_for_user(self, user_id):
+        return self._rows(
+            f"select * from {MSGS_TABLE} where employer_user_id = %s or applicant_user_id = %s order by created_at desc limit 1000",
+            (user_id, user_id),
+        )
+
+
 _instance: Optional[JobsStore] = None
 
 
@@ -380,7 +494,11 @@ def get_jobs_store() -> JobsStore:
 
         url = os.environ.get("SUPABASE_URL", "")
         key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE", "")
-        if storage_backend_name() != "local" and url and key:
+        backend = storage_backend_name()
+        # Same choice as get_store(), so jobs live wherever analyses do.
+        if backend == "postgres" and os.environ.get("DATABASE_URL"):
+            _instance = PostgresJobsStore(os.environ["DATABASE_URL"])
+        elif backend == "supabase" and url and key:
             _instance = SupabaseJobsStore(url, key)
         else:
             from app.db.local_store import DB_PATH

@@ -14,7 +14,8 @@ export function InboxIcon() {
     let alive = true;
     const load = () =>
       fetch("/api/messages", { cache: "no-store" })
-        .then(async (r) => alive && setUnread(r.ok ? (await r.json()).unread : null))
+        // Signed out: no icon. Any other problem: keep the icon, no count.
+        .then(async (r) => alive && setUnread(r.status === 401 ? null : r.ok ? (await r.json()).unread : 0))
         .catch(() => {});
     load();
     const t = setInterval(load, 30_000);
