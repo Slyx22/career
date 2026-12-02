@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { SignInButton, SignUpButton, useAuth } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
+import { SignInAction, SignUpAction } from "@/components/AuthButtons";
 import { isClerkConfigured } from "@/lib/clerk";
 import { track } from "@/lib/track";
 
@@ -117,12 +118,8 @@ export function GenerateCertificateButton({
           (so you can find it again later on your dashboard).
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <SignUpButton mode="modal" forceRedirectUrl={pathname} signInForceRedirectUrl={pathname}>
-            <button className="btn-primary">Sign up free</button>
-          </SignUpButton>
-          <SignInButton mode="modal" forceRedirectUrl={pathname} signUpForceRedirectUrl={pathname}>
-            <button className="glass btn-glass">I already have an account</button>
-          </SignInButton>
+          <SignUpAction redirect={pathname} className="btn-primary">Sign up free</SignUpAction>
+          <SignInAction redirect={pathname} className="glass btn-glass">I already have an account</SignInAction>
         </div>
         {loading ? (
           <p className="mt-3 text-sm text-slate" role="status">Creating your certificate&hellip;</p>

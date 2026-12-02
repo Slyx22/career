@@ -19,6 +19,17 @@ if (process.env.VERCEL) {
     `[clerk] publishable key: ${clerkPublishableKey ? (clerkPublishableKey.startsWith("pk_") ? "found" : "found but does not start with pk_") : "MISSING"}; ` +
       `secret key: ${clerkSecretKey ? (clerkSecretKey.startsWith("sk_") ? "found" : "found but does not start with sk_") : "MISSING"}`
   );
+  // Only the key type (live/test) is printed, never the key itself.
+  const kind = (k) => (k.startsWith("pk_live_") || k.startsWith("sk_live_") ? "live" : k.startsWith("pk_test_") || k.startsWith("sk_test_") ? "test" : "?");
+  if (clerkPublishableKey && clerkSecretKey) {
+    const a = kind(clerkPublishableKey);
+    const b = kind(clerkSecretKey);
+    console.log(
+      a === b
+        ? `[clerk] key pair: both ${a}`
+        : `[clerk] WARNING key pair mismatch: publishable is ${a}, secret is ${b}. Sign-in will break; use both keys from the same Clerk instance.`
+    );
+  }
 }
 
 const nextConfig = {
