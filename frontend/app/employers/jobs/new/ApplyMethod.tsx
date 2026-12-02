@@ -35,7 +35,7 @@ export function ApplyMethod({
           <span className="mt-1 block text-sm text-slate">Applicants arrive ranked, with a skill breakdown, plus auto-apply.</span>
         </button>
         <button type="button" role="radio" aria-checked={mode === "external"} onClick={() => setMode("external")} className={card(mode === "external")}>
-          <span className="block font-medium text-ink">On our own site</span>
+          <span className="block font-medium text-ink">On your own site</span>
           <span className="mt-1 block text-sm text-slate">Job seekers see &ldquo;Apply on company site&rdquo; and leave Sirius.</span>
         </button>
       </div>
