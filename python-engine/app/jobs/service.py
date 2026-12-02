@@ -125,6 +125,54 @@ def mark_viewed(store: JobsStore, application_id: str, employer_user_id: str) ->
     return {"id": application_id, "viewed": True}
 
 
+# --- profiles -------------------------------------------------------------
+# What a signed-in user told us once ("who are you?") and their latest CV
+# check, so they're never asked again and jobs open once they've checked.
+
+ROLES = {"employer", "seeker", "cv_only"}
+
+
+def get_profile(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    p = store.get_profile(user_id) or {}
+    return {
+        "user_id": user_id,
+        "role": p.get("role"),
+        "cv_checked": bool(p.get("last_analysis_id")),
+        "last_analysis_id": p.get("last_analysis_id"),
+        "last_score": p.get("last_score"),
+        "last_career": p.get("last_career"),
+    }
+
+
+def set_role(store: JobsStore, user_id: str, role: str) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    if role not in ROLES:
+        raise JobError("Pick employer, job seeker or CV check.")
+    store.upsert_profile({"user_id": user_id, "role": role, "updated_at": _now()})
+    return get_profile(store, user_id)
+
+
+def record_cv_check(store: JobsStore, analyses: Repository, user_id: str, analysis_id: str) -> Dict[str, Any]:
+    """Called after a signed-in user's CV check. The analysis must exist;
+    its score and career are copied so the profile can be shown quickly."""
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    a = analyses.get_analysis(analysis_id)
+    if not a:
+        raise JobError("That CV check wasn't found.", 404)
+    store.upsert_profile({
+        "user_id": user_id,
+        "last_analysis_id": analysis_id,
+        "last_score": a.get("score"),
+        "last_career": a.get("career"),
+        "updated_at": _now(),
+    })
+    return get_profile(store, user_id)
+
+
 # --- messages -------------------------------------------------------------
 
 MAX_MESSAGE = 2000

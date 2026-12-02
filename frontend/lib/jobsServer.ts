@@ -29,3 +29,29 @@ export async function relay(path: string, init: Omit<RequestInit, "next"> = {}, 
     return NextResponse.json({ error: "The Sirius engine is unavailable right now." }, { status: 503 });
   }
 }
+
+export type Profile = {
+  role: "employer" | "seeker" | "cv_only" | null;
+  cv_checked: boolean;
+  last_analysis_id: string | null;
+  last_score: number | null;
+  last_career: string | null;
+};
+
+/** The signed-in user's saved answers. Null if the engine can't be
+ * reached, so callers can let people through rather than block them. */
+export async function getProfile(userId: string): Promise<Profile | null> {
+  try {
+    const res = await engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Where each answer to "who are you?" leads. */
+export function homeFor(role: Profile["role"]): string {
+  if (role === "employer") return "/employers";
+  return "/analyze";
+}

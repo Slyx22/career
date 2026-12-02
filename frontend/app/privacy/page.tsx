@@ -65,9 +65,16 @@ export default function PrivacyPage() {
             not saved and are not shown back to you.
           </li>
           <li>
-            <strong>Account details</strong> (such as your email address), only
-            if you create a free account to get a certificate. Accounts are run
-            by our sign-in provider, Clerk.
+            <strong>Account details</strong> (such as your email address). You
+            need a free account to check your CV, look for jobs or hire.
+            Accounts are run by our sign-in provider, Clerk.
+          </li>
+          <li>
+            <strong>Your profile</strong>: your answer to &ldquo;employer, job
+            seeker or just a CV check?&rdquo;, and which of your CV checks is
+            the latest, with its score and career. We keep it so we don&apos;t
+            ask again and can open the jobs section once you&apos;ve checked
+            your CV. We delete it if you ask us to.
           </li>
           <li>
             <strong>Certificate details</strong>: name, career, score, issue and

@@ -116,10 +116,10 @@ export default function TermsPage() {
         <h2 className={h2}>3. Who can use it</h2>
         <p className="mt-2">
           You must be {MINIMUM_AGE} or older, or have permission from a parent
-          or guardian who accepts these terms for you. You don&apos;t need an
-          account to get a score or apply for a job. You need a free account
-          to create a certificate or post jobs, and you must keep your sign-in
-          details safe.
+          or guardian who accepts these terms for you. You need a free account
+          to check your CV, look for or apply for jobs, or post jobs, and you
+          must keep your sign-in details safe. Job seekers check their CV
+          before the jobs section opens.
         </p>
 
         <h2 className={h2}>4. Your responsibilities</h2>

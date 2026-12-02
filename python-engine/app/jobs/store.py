@@ -35,6 +35,7 @@ MSG_COLUMNS = [
     "id", "application_id", "employer_user_id", "applicant_user_id", "sender_role",
     "body", "company", "job_title", "applicant_name", "read_at", "created_at",
 ]
+PROFILE_COLUMNS = ["user_id", "role", "last_analysis_id", "last_score", "last_career", "updated_at"]
 NOTE_COLUMNS = [
     "id", "user_id", "application_id", "kind", "source", "company", "job_title",
     "read_at", "created_at",
@@ -88,6 +89,13 @@ class JobsStore(ABC):
     def mark_notifications_read(self, user_id: str, when: str) -> None: ...
 
     @abstractmethod
+    def get_profile(self, user_id: str) -> Optional[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def upsert_profile(self, profile: Dict[str, Any]) -> None:
+        """Insert or update; only the keys given are changed."""
+
+    @abstractmethod
     def save_message(self, msg: Dict[str, Any]) -> None: ...
 
     @abstractmethod
@@ -119,6 +127,10 @@ CREATE TABLE IF NOT EXISTS applications (
     cv_text TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,
     viewed_at TEXT,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
+);
+CREATE TABLE IF NOT EXISTS profiles (
+    user_id TEXT PRIMARY KEY, role TEXT, last_analysis_id TEXT, last_score INTEGER,
+    last_career TEXT, updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, application_id TEXT NOT NULL, employer_user_id TEXT NOT NULL,
@@ -222,6 +234,20 @@ class LocalJobsStore(JobsStore):
         with self._lock, self._connect() as conn:
             conn.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (when, user_id))
 
+    def get_profile(self, user_id):
+        rows = self._rows("SELECT * FROM profiles WHERE user_id = ?", (user_id,))
+        return rows[0] if rows else None
+
+    def upsert_profile(self, profile):
+        cols = [c for c in PROFILE_COLUMNS if c in profile]
+        sets = ",".join(f"{c}=excluded.{c}" for c in cols if c != "user_id")
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                f"INSERT INTO profiles ({','.join(cols)}) VALUES ({','.join('?' * len(cols))}) "
+                f"ON CONFLICT(user_id) DO UPDATE SET {sets}",
+                [profile[c] for c in cols],
+            )
+
     def save_message(self, msg):
         self._insert("messages", MSG_COLUMNS, msg, ())
 
@@ -256,6 +282,7 @@ JOBS_TABLE = "engine_jobs"
 APPS_TABLE = "engine_applications"
 NOTES_TABLE = "engine_notifications"
 MSGS_TABLE = "engine_messages"
+PROFILES_TABLE = "engine_profiles"
 
 
 class StorageError(Exception):
@@ -354,6 +381,20 @@ class SupabaseJobsStore(JobsStore):
 
     def mark_notifications_read(self, user_id, when):
         self._patch(NOTES_TABLE, f"user_id={self._eq(user_id)}&read_at=is.null", {"read_at": when})
+
+    def get_profile(self, user_id):
+        rows = self._select(PROFILES_TABLE, f"user_id={self._eq(user_id)}")
+        return rows[0] if rows else None
+
+    def upsert_profile(self, profile):
+        r = self.session.post(
+            f"{self.base}/{PROFILES_TABLE}?on_conflict=user_id",
+            json={c: profile[c] for c in PROFILE_COLUMNS if c in profile},
+            headers={**self.headers, "Prefer": "resolution=merge-duplicates,return=minimal"},
+            timeout=self.timeout,
+        )
+        if r.status_code not in (200, 201, 204):
+            raise StorageError(f"Saving to {PROFILES_TABLE} failed ({r.status_code}): {r.text[:200]}")
 
     def save_message(self, msg):
         self._insert(MSGS_TABLE, {c: msg.get(c) for c in MSG_COLUMNS})
@@ -464,6 +505,19 @@ class PostgresJobsStore(JobsStore):
 
     def mark_notifications_read(self, user_id, when):
         self._exec(f"update {NOTES_TABLE} set read_at = %s where user_id = %s and read_at is null", (when, user_id))
+
+    def get_profile(self, user_id):
+        rows = self._rows(f"select * from {PROFILES_TABLE} where user_id = %s", (user_id,))
+        return rows[0] if rows else None
+
+    def upsert_profile(self, profile):
+        cols = [c for c in PROFILE_COLUMNS if c in profile]
+        sets = ",".join(f"{c}=excluded.{c}" for c in cols if c != "user_id")
+        self._exec(
+            f"insert into {PROFILES_TABLE} ({','.join(cols)}) values ({','.join(['%s'] * len(cols))}) "
+            f"on conflict (user_id) do update set {sets}",
+            [profile[c] for c in cols],
+        )
 
     def save_message(self, msg):
         self._insert(MSGS_TABLE, MSG_COLUMNS, msg)

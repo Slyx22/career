@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ScoreRing } from "@/components/ScoreRing";
+import { StepGate } from "@/components/StepGate";
 
 export const metadata = {
   title: "Sirius for employers",
@@ -22,11 +23,14 @@ const DEMO = {
   ],
 };
 
+export const dynamic = "force-dynamic";
+
 export default function EmployersPage() {
   return (
     <div className="min-h-screen">
       <Header />
       <main className="page-top mx-auto max-w-5xl px-4 sm:px-6">
+        <StepGate next="/employers" title="Sign in to hire on Sirius" text="Posting jobs is free. Your jobs and applicants are saved to your account.">
         <section className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-medium text-jacaranda-dark">For employers</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -94,6 +98,7 @@ export default function EmployersPage() {
             My jobs
           </Link>
         </div>
+        </StepGate>
       </main>
       <Footer />
     </div>

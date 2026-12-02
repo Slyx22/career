@@ -60,6 +60,14 @@ class EmployerIn(BaseModel):
     employer_user_id: str
 
 
+class RoleIn(BaseModel):
+    role: str
+
+
+class CvCheckIn(BaseModel):
+    analysis_id: str
+
+
 class MessageIn(BaseModel):
     user_id: str
     body: str
@@ -132,6 +140,21 @@ def notifications_read(user_id: str, store: JobsStore = Depends(_jobs)):
 @router.get("/seeker/{user_id}/applications")
 def seeker_applications(user_id: str, store: JobsStore = Depends(_jobs)):
     return _run(service.my_applications, store, user_id)
+
+
+@router.get("/profile/{user_id}")
+def profile_route(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.get_profile, store, user_id)
+
+
+@router.post("/profile/{user_id}/role")
+def role_route(user_id: str, body: RoleIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.set_role, store, user_id, body.role)
+
+
+@router.post("/profile/{user_id}/cv-check")
+def cv_check_route(user_id: str, body: CvCheckIn, store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
+    return _run(service.record_cv_check, store, analyses, user_id, body.analysis_id)
 
 
 @router.get("/inbox/{user_id}")

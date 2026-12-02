@@ -655,3 +655,51 @@ main {
 .glass-popover {
   background: linear-gradient(180deg, rgba(30, 33, 60, 0.99), rgba(20, 23, 44, 0.99)) !important;
 }
+
+/* Hero entrance: once, on load. Rests under reduced motion. */
+@keyframes sirius-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+[data-enter] {
+  animation: sirius-enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] {
+    animation: none;
+  }
+}
+
+/* The hero's star (components/home/StarField.tsx). */
+.sirius-star {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 9999px;
+  background: #fff8e8;
+  box-shadow:
+    0 0 6px 2px rgba(255, 248, 232, 0.9),
+    0 0 22px 8px rgba(240, 194, 122, 0.45),
+    0 0 60px 24px rgba(139, 123, 240, 0.28);
+  animation: sirius-breathe 4s ease-in-out infinite;
+}
+@keyframes sirius-breathe {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sirius-star {
+    animation: none;
+  }
+}
