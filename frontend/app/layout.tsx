@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource/space-grotesk/500.css";
 import "@fontsource/instrument-sans/400.css";
 import "@fontsource/instrument-sans/500.css";
 import "@fontsource/instrument-sans/600.css";
@@ -12,16 +13,16 @@ import { MobileTabBar } from "@/components/MobileTabBar";
 export const metadata: Metadata = {
   // Makes share-preview image links absolute (needed by LinkedIn/WhatsApp).
   metadataBase: new URL("https://srmaps.co.za"),
-  title: "Career Readiness Analyzer",
+  title: { default: "Sirius · Maps your way", template: "%s" },
   description:
-    "Upload your CV and discover how closely your skills match the requirements of your target career.",
+    "Find jobs you can actually get. Sirius scores your CV against every job, and shows employers why you fit.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets the glass tab bar sit above the iPhone home indicator
-  themeColor: "#eef0f7",
+  themeColor: "#0b0d1a",
 };
 
 export default function RootLayout({

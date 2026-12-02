@@ -23,7 +23,7 @@ export function ScoreRing({
       aria-label={`Career readiness score: ${clamped} out of 100`}
     >
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(20,26,46,0.08)" strokeWidth="9" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="9" />
         {clamped > 0 && (
           <circle
             className={animate ? "ring-animate" : undefined}

@@ -7,7 +7,7 @@ type Mark = "found" | "fix" | "private";
 // A short, made-up South African CV and the notes a result gives on it.
 // The notes use the same wording style as real results.
 const LINES: { text: string; mark?: Mark; note?: string; className?: string }[] = [
-  { text: "Thandi Mokoena", className: "font-display text-lg font-semibold text-ink" },
+  { text: "Pearl Mokoena", className: "font-display text-lg font-semibold text-ink" },
   { text: "Pretoria", className: "text-xs text-slate" },
   { text: "ID number 9X0X1X 5XXX 08X", mark: "private", note: "Employers don't need your ID number. It's a privacy risk on a CV that gets forwarded." },
   { text: "Experience", className: "mt-3 text-xs font-semibold text-slate" },

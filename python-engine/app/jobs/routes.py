@@ -1,0 +1,184 @@
+"""
+/api/jobs/* endpoints. The website's server calls these; it passes the
+signed-in Clerk user id only after verifying the session itself, the
+same pattern as /api/certificates.
+"""
+from __future__ import annotations
+
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+
+from app.db.interface import Repository
+from app.db.local_store import get_store
+from app.jobs import service
+from app.jobs.catalog import JOB_TYPES, family_names, recommended_bar, suggest_careers
+from app.jobs.store import JobsStore, get_jobs_store
+
+router = APIRouter(prefix="/jobs")
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+def _jobs() -> JobsStore:
+    return get_jobs_store()
+
+
+def _analyses() -> Repository:
+    return get_store()
+
+
+def _run(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except service.JobError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+class JobIn(BaseModel):
+    employer_user_id: str
+    company: str
+    title: str
+    description: str
+    location: str
+    job_type: str = "entry"
+    career_slug: str
+    family: Optional[str] = None
+    skills: List[str] = Field(default_factory=list)
+    certifications: List[str] = Field(default_factory=list)
+    auto_apply_bar: Optional[int] = None
+    salary: Optional[str] = None
+    closes_on: Optional[str] = None
+
+
+class StatusIn(BaseModel):
+    employer_user_id: str
+    status: str
+
+
+class EmployerIn(BaseModel):
+    employer_user_id: str
+
+
+class MessageIn(BaseModel):
+    user_id: str
+    body: str
+
+
+@router.get("/meta")
+def meta():
+    return {
+        "families": family_names(),
+        "job_types": [{"key": k, "label": v["label"], "bar": v["bar"]} for k, v in JOB_TYPES.items()],
+        "auto_apply_cap": service.AUTO_APPLY_CAP,
+    }
+
+
+@router.get("/suggest")
+def suggest(title: str):
+    return {"suggestions": suggest_careers(title)}
+
+
+@router.get("/recommended-bar")
+def bar(job_type: str):
+    return {"bar": recommended_bar(job_type), "basis": "job_type"}
+
+
+@router.get("/certifications")
+def certifications(family: str = "", store: JobsStore = Depends(_jobs)):
+    return service.certification_options(store, family)
+
+
+@router.get("")
+def list_jobs(q: str = "", family: str = "", job_type: str = "", location: str = "", store: JobsStore = Depends(_jobs)):
+    return {"jobs": service.search_jobs(store, q=q, family=family, job_type=job_type, location=location)}
+
+
+@router.post("")
+def create(job: JobIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.create_job, store, job.model_dump())
+
+
+@router.get("/employer/{employer_user_id}")
+def my_jobs(employer_user_id: str, store: JobsStore = Depends(_jobs)):
+    return {"jobs": service.employer_jobs(store, employer_user_id)}
+
+
+@router.get("/employer/{employer_user_id}/{job_id}")
+def my_job(employer_user_id: str, job_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.employer_job_detail, store, job_id, employer_user_id)
+
+
+@router.post("/applications/{application_id}/status")
+def status(application_id: str, body: StatusIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.set_status, store, application_id, body.employer_user_id, body.status)
+
+
+@router.post("/applications/{application_id}/viewed")
+def viewed(application_id: str, body: EmployerIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.mark_viewed, store, application_id, body.employer_user_id)
+
+
+@router.get("/seeker/{user_id}/notifications")
+def notifications(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.notifications_for, store, user_id)
+
+
+@router.post("/seeker/{user_id}/notifications/read")
+def notifications_read(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.read_all, store, user_id)
+
+
+@router.get("/seeker/{user_id}/applications")
+def seeker_applications(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.my_applications, store, user_id)
+
+
+@router.get("/inbox/{user_id}")
+def inbox_route(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.inbox, store, user_id)
+
+
+@router.get("/messages/{application_id}")
+def thread_route(application_id: str, user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.thread, store, application_id, user_id)
+
+
+@router.post("/messages/{application_id}")
+def send_route(application_id: str, body: MessageIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.send_message, store, application_id, body.user_id, body.body)
+
+
+@router.get("/{job_id}")
+def get_job(job_id: str, store: JobsStore = Depends(_jobs)):
+    job = store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    return service.public_job(job)
+
+
+@router.post("/{job_id}/apply")
+async def apply(
+    job_id: str,
+    first_name: str = Form(...),
+    surname: str = Form(...),
+    email: str = Form(...),
+    phone: Optional[str] = Form(None),
+    source: str = Form("manual"),
+    applicant_user_id: Optional[str] = Form(None),
+    file: UploadFile = File(...),
+    store: JobsStore = Depends(_jobs),
+    analyses: Repository = Depends(_analyses),
+):
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="File is too large (10MB limit).")
+    if not data:
+        raise HTTPException(status_code=400, detail="The uploaded file is empty.")
+    return _run(
+        service.apply_to_job,
+        store=store, analyses=analyses, job_id=job_id,
+        first_name=first_name, surname=surname, email=email, phone=phone,
+        filename=file.filename or "", file_bytes=data, source=source,
+        applicant_user_id=applicant_user_id or None,
+    )

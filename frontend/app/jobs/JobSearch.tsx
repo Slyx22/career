@@ -1,0 +1,256 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import type { JobType, PublicJob } from "@/lib/jobs";
+
+const TYPE_CHIPS: { key: JobType; label: string }[] = [
+  { key: "learnership", label: "Learnership" },
+  { key: "internship", label: "Internship" },
+  { key: "graduate", label: "Graduate job" },
+  { key: "entry", label: "Entry-level" },
+  { key: "experienced", label: "Experienced" },
+];
+
+function closesLabel(d: string | null) {
+  if (!d) return null;
+  const days = Math.ceil((new Date(d + "T23:59:59").getTime() - Date.now()) / 864e5);
+  if (days < 0) return null;
+  return days === 0 ? "Closes today" : `Closing in ${days} day${days === 1 ? "" : "s"}`;
+}
+
+export function JobSearch() {
+  const [families, setFamilies] = useState<string[]>([]);
+  const [family, setFamily] = useState("");
+  const [q, setQ] = useState("");
+  const [location, setLocation] = useState("");
+  const [jobType, setJobType] = useState<JobType | "">("");
+  const [jobs, setJobs] = useState<PublicJob[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/jobs/lookup?kind=meta").then((r) => r.json()).then((d) => setFamilies(d.families || [])).catch(() => {});
+  }, []);
+
+  const search = useCallback(async () => {
+    setError("");
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (family) p.set("family", family);
+    if (jobType) p.set("job_type", jobType);
+    if (location) p.set("location", location);
+    try {
+      const r = await fetch(`/api/jobs?${p}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setJobs(d.jobs);
+      setSelected((s) => (d.jobs.some((j: PublicJob) => j.id === s) ? s : d.jobs[0]?.id ?? null));
+    } catch {
+      setError("Couldn't load jobs. Try again in a moment.");
+      setJobs([]);
+    }
+  }, [q, family, jobType, location]);
+
+  useEffect(() => {
+    const t = setTimeout(search, 250);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const job = jobs?.find((j) => j.id === selected) || null;
+
+  return (
+    <div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="glass-field flex items-center gap-3 px-4 py-3">
+          <span className="shrink-0 text-sm font-medium">My field</span>
+          <select className="w-full bg-transparent text-sm text-slate outline-none" value={family} onChange={(e) => setFamily(e.target.value)}>
+            <option value="">All fields</option>
+            {families.map((f) => <option key={f}>{f}</option>)}
+          </select>
+        </label>
+        <label className="glass-field flex items-center gap-3 px-4 py-3">
+          <span className="shrink-0 text-sm font-medium">Looking for</span>
+          <input className="w-full bg-transparent text-sm outline-none" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Job titles or keywords" />
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input className="glass-field w-40 rounded-full px-4 py-1.5 text-sm" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" aria-label="Location" />
+        {TYPE_CHIPS.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            onClick={() => setJobType(jobType === c.key ? "" : c.key)}
+            className={`rounded-full border px-4 py-1.5 text-sm ${jobType === c.key ? "border-jacaranda bg-jacaranda/10 text-jacaranda-dark" : "border-line text-slate"}`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
+      {jobs && <p className="mt-5 text-sm text-slate">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>}
+
+      {jobs && jobs.length === 0 && !error && (
+        <div className="glass-sheet mt-3 p-6 text-center">
+          <p className="font-display text-lg font-semibold">No jobs match yet</p>
+          <p className="mt-1 text-sm text-slate">New jobs are added every week. Meanwhile, check your CV so you&apos;re ready.</p>
+          <Link href="/analyze" className="btn-primary mt-4">Check my CV</Link>
+        </div>
+      )}
+
+      {jobs && jobs.length > 0 && (
+        <div className="mt-3 grid gap-4 md:grid-cols-[300px_minmax(0,1fr)]">
+          <ul className="space-y-3">
+            {jobs.map((j) => (
+              <li key={j.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(j.id);
+                    // Phones: the details sit under the list, so bring them into view.
+                    if (window.matchMedia("(max-width: 767px)").matches) {
+                      setTimeout(() => document.getElementById("job-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                    }
+                  }}
+                  className={`glass-sheet focus-ring block w-full p-4 text-left ${selected === j.id ? "ring-2 ring-ink" : ""}`}
+                  aria-current={selected === j.id}
+                >
+                  <span className="block text-xs text-slate">{j.company}</span>
+                  <span className="mt-1 block font-display text-[17px] font-semibold leading-snug">{j.title}</span>
+                  <span className="mt-1 block text-sm text-slate">{j.location}</span>
+                  <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                    {closesLabel(j.closes_on) && <span className="rounded-full bg-sky-400/15 px-2.5 py-1 text-sky-200">{closesLabel(j.closes_on)}</span>}
+                    <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-slate">{j.job_type_label}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {job && <JobDetail job={job} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function JobDetail({ job }: { job: PublicJob }) {
+  const [applying, setApplying] = useState(false);
+  useEffect(() => setApplying(false), [job.id]);
+  return (
+    <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:self-start">
+      <p className="text-sm text-slate">{job.company}</p>
+      <h2 className="mt-1 font-display text-2xl font-semibold">{job.title}</h2>
+      <p className="mt-1 text-sm text-slate">
+        {job.location} · {job.job_type_label} · {job.family}
+        {job.salary && <> · {job.salary}</>}
+      </p>
+      {!applying && (
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-primary" onClick={() => setApplying(true)}>Apply on Sirius</button>
+        </div>
+      )}
+      {applying ? (
+        <ApplyForm job={job} onCancel={() => setApplying(false)} />
+      ) : (
+        <>
+          {job.skills.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-sm font-medium">Skills this job looks for</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {job.skills.map((s) => <span key={s} className="rounded-full bg-ink/[0.06] px-3 py-1 text-sm">{s}</span>)}
+              </div>
+            </div>
+          )}
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="text-sm font-medium">About the job</h3>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate">{job.description}</p>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+
+type ApplyResult = { applied: boolean; analysis_id?: string; message?: string; next_steps?: string[] };
+
+function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<ApplyResult | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/me/notifications").then((r) => setSignedIn(r.ok)).catch(() => setSignedIn(null));
+  }, []);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    const form = new FormData(e.currentTarget);
+    if (!(form.get("file") as File)?.size) {
+      setError("Add your CV.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/jobs/${job.id}/apply`, { method: "POST", body: form });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setResult(d);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "Couldn't send your application.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result?.applied) {
+    return (
+      <div className="mt-5 rounded-2xl bg-emerald-500/15 p-5">
+        <p className="font-display text-lg font-semibold text-emerald-200">Application sent</p>
+        <p className="mt-1 text-sm text-emerald-200">
+          {job.company} now has your CV and its readiness score for this job.{" "}
+          {signedIn ? "Updates from them will appear in your notifications." : "You'll hear from them directly."}
+        </p>
+        {result.analysis_id && (
+          <Link href={`/results/${result.analysis_id}`} className="mt-3 inline-block text-sm font-medium underline">
+            See how to strengthen your CV for jobs like this
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  const f = "glass-field px-3 py-2.5 text-sm";
+  return (
+    <form onSubmit={submit} className="mt-5 space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input name="first_name" required className={f} placeholder="First name" aria-label="First name" />
+        <input name="surname" required className={f} placeholder="Surname" aria-label="Surname" />
+        <input name="email" type="email" required className={f} placeholder="name@example.com" aria-label="Email" />
+        <input name="phone" className={f} placeholder="Phone (optional)" aria-label="Phone" />
+      </div>
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium">Your CV</span>
+        <input name="file" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" className="text-sm" />
+      </label>
+      {signedIn === false && (
+        <p className="rounded-2xl bg-white/[0.06] p-3 text-sm text-slate">
+          <span className="font-medium text-ink">Sign in first to get updates.</span> Signed-in applicants are told when the
+          employer reviews, shortlists or hires them. Use the account button at the top right.
+        </p>
+      )}
+      <label className="flex items-start gap-2 text-sm text-slate">
+        <input type="checkbox" name="consent" value="yes" required className="mt-1" />
+        <span>
+          Share my CV, readiness score and contact details with {job.company}. See the <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </span>
+      </label>
+      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      <div className="flex gap-2">
+        <button type="submit" className="btn-primary" disabled={busy}>{busy ? "Scoring and sending…" : "Send application"}</button>
+        <button type="button" className="btn-glass" onClick={onCancel} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+}

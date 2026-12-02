@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountButton, WhenSignedIn } from "@/components/AuthSection";
-import { MarkIcon } from "@/components/Icons";
+import { Wordmark } from "@/components/Wordmark";
+import { NotificationBell } from "@/components/NotificationBell";
+import { InboxIcon } from "@/components/InboxIcon";
 
 const NAV = [
+  { href: "/jobs", label: "Jobs", signedInOnly: false },
   { href: "/analyze", label: "Check my CV", signedInOnly: false },
+  { href: "/applications", label: "My applications", signedInOnly: true },
+  { href: "/employers", label: "For employers", signedInOnly: false },
   { href: "/dashboard", label: "My certificates", signedInOnly: true },
 ];
 
@@ -24,8 +29,7 @@ export function Header() {
     >
       <div className="glass mx-auto flex h-14 max-w-5xl items-center gap-2 rounded-full pl-3 pr-2.5 sm:pl-4">
         <Link href="/" className="focus-ring flex shrink-0 items-center gap-2 rounded-full pr-2" aria-label="Home">
-          <MarkIcon />
-          <span className="font-display text-lg font-semibold tracking-tight text-ink">Readiness</span>
+          <Wordmark className="text-xl text-ink" />
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Main">
@@ -47,7 +51,9 @@ export function Header() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center pl-1 md:ml-2">
+        <div className="ml-auto flex items-center gap-1 pl-1 md:ml-2">
+          <InboxIcon />
+          <NotificationBell />
           <AccountButton />
         </div>
       </div>

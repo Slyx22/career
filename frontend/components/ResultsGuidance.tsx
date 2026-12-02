@@ -19,7 +19,7 @@ function ReqList({ items }: { items: SaRequirement[] }) {
   return (
     <ul className="mt-4 space-y-3">
       {items.map((r) => (
-        <li key={r.key} className="rounded-2xl bg-white/55 p-3.5">
+        <li key={r.key} className="rounded-2xl bg-white/[0.08] p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <strong className="text-sm">{r.label}</strong>
             <Status ok={r.found_in_cv} yes="Mentioned in your CV" no="Not found in your CV" />
@@ -70,7 +70,7 @@ export function PrivacyNotice({ warnings, advice }: { warnings: PrivacyWarning[]
       <p className="mt-1 text-sm leading-relaxed text-ink">Your CV includes your:</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {warnings.map((w) => (
-          <li key={w.key} className="rounded-full bg-white/70 px-3 py-1 text-sm font-medium text-brass-dark">
+          <li key={w.key} className="rounded-full bg-white/[0.08] px-3 py-1 text-sm font-medium text-brass-dark">
             {w.label}
           </li>
         ))}
@@ -94,7 +94,7 @@ export function CvBasicsCard({ basics }: { basics: CvBasic[] }) {
       </p>
       <ul className="mt-4 space-y-2.5">
         {basics.map((b) => (
-          <li key={b.key} className="rounded-2xl bg-white/55 p-3.5">
+          <li key={b.key} className="rounded-2xl bg-white/[0.08] p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 aria-hidden

@@ -152,7 +152,7 @@ async function CertificateList({ userId }: { userId: string }) {
           </div>
           <Link
             href={`/certificate/${cert.certificate_id}`}
-            className="btn-glass shrink-0 border border-white/70 bg-white/60 px-4 text-sm"
+            className="btn-glass shrink-0 border border-white/15 bg-white/[0.08] px-4 text-sm"
           >
             View
           </Link>

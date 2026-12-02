@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
-import { BadgeIcon, HomeIcon, ScanIcon } from "@/components/Icons";
+import { BadgeIcon, BriefcaseIcon, HomeIcon, ScanIcon } from "@/components/Icons";
 
 const TABS = [
   { href: "/", label: "Home", Icon: HomeIcon, match: (p: string) => p === "/" },
+  { href: "/jobs", label: "Jobs", Icon: BriefcaseIcon, match: (p: string) => p.startsWith("/jobs") },
   { href: "/analyze", label: "Check my CV", Icon: ScanIcon, match: (p: string) => p.startsWith("/analyze") || p.startsWith("/results") },
   {
     href: "/dashboard",
@@ -24,8 +25,8 @@ const PRESS_STIFFNESS = 520;
 const PRESS_DAMPING = 26;
 
 // Text/icon colours we blend between as the lens passes over a tab.
-const IDLE = [75, 84, 104]; // slate
-const ACTIVE = [86, 70, 184]; // jacaranda-dark
+const IDLE = [167, 174, 196]; // slate on dark
+const ACTIVE = [196, 185, 255]; // jacaranda-dark on dark
 
 function mix(a: number[], b: number[], t: number) {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;

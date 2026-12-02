@@ -8,9 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import router
+from app.jobs.routes import router as jobs_router
 
 app = FastAPI(
-    title="Career Readiness Analyzer - Python Engine",
+    title="Sirius - Python Engine",
     description=(
         "CV parsing, evidence-aware skill extraction, explainable scoring, "
         "recommendations, and certificate generation for the Career "
@@ -64,3 +65,4 @@ def health():
 
 
 app.include_router(router, prefix="/api")
+app.include_router(jobs_router, prefix="/api")

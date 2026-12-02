@@ -52,7 +52,7 @@ export function UserIcon({ className }: P) {
 export function MarkIcon({ className }: P) {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" className={className} aria-hidden="true">
-      <circle cx="14" cy="14" r="10.5" fill="none" stroke="rgba(20,26,46,0.14)" strokeWidth="4" />
+      <circle cx="14" cy="14" r="10.5" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="4" />
       <circle
         cx="14"
         cy="14"
@@ -70,6 +70,15 @@ export function MarkIcon({ className }: P) {
           <stop offset="1" stopColor="#E3A94A" />
         </linearGradient>
       </defs>
+    </svg>
+  );
+}
+
+export function BriefcaseIcon({ className }: P) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" />
     </svg>
   );
 }

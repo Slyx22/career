@@ -74,8 +74,28 @@ export default function PrivacyPage() {
             expiry dates and certificate ID, if you create a certificate.
           </li>
           <li>
-            <strong>Feedback you choose to give</strong>, such as which future
-            features interest you.
+            <strong>Job applications</strong>, if you apply for a job on
+            {SITE_NAME}: the name, email address and phone number you type in,
+            the job you applied for, your readiness score and skill breakdown
+            for that job, and the text of your CV (see section 5).
+          </li>
+          <li>
+            <strong>Updates about your applications</strong>, if you apply
+            while signed in: when the employer opens your application, when they
+            shortlist, turn down or hire you, and each job auto-apply sends your
+            CV to. These appear only in your own notification box.
+          </li>
+          <li>
+            <strong>Messages</strong> between you and an employer about a job
+            you applied for, and when each was read. Only you and that employer
+            can see them. We don&apos;t read them, except to investigate a
+            report of abuse or a fake job, or when the law requires it.
+          </li>
+          <li>
+            <strong>Employer details</strong>, if you post jobs: your account,
+            your company name, the jobs you post, the online certifications you
+            say you trust, your auto-apply bar, and what you mark applicants as
+            (shortlisted, not a fit or hired).
           </li>
           <li>
             <strong>Usage statistics</strong>: which steps of the site are used,
@@ -108,6 +128,19 @@ export default function PrivacyPage() {
             our own server; your CV is not sent to any AI service.
           </li>
           <li>To create your certificate and let others check it is genuine.</li>
+          <li>
+            When you apply for a job, to score your CV against that job and send
+            your application, score and skill breakdown to the employer who
+            posted it.
+          </li>
+          <li>
+            For employers, to list their jobs, rank the people who apply and
+            explain each ranking.
+          </li>
+          <li>
+            To show how often employers trust each online certification, only as
+            totals and only once enough employers have answered.
+          </li>
           <li>To keep your account working, if you have one.</li>
           <li>To fix problems, prevent misuse, and improve the service using overall, non-identifying statistics.</li>
           <li>
@@ -126,32 +159,56 @@ export default function PrivacyPage() {
 
         <p className="mt-2">
           <strong>Automated scoring.</strong> Your score is worked out
-          automatically by fixed rules. It is given to you, for you to use as
-          you choose. We do not make any decision about you based on it, such as
-          whether you get a job. If you think a score is wrong, email us and a
-          person will look at it.
+          automatically by fixed rules. When you check your CV, the score is
+          given to you, for you to use as you choose. When you apply for a job,
+          the employer sees your score and where you rank among other
+          applicants, but every application you send yourself reaches the
+          employer, whatever your score, and the employer, not {SITE_NAME},
+          decides whether to contact or hire you. If you switch on auto-apply
+          (when it becomes available), {SITE_NAME} will only send your CV to
+          jobs where your score meets the employer&apos;s bar. If you think a
+          score is wrong, email us and a person will look at it.
         </p>
 
         <h2 className={h2}>4. What we never do</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>We do not sell your personal information.</li>
           <li>We do not show ads or share your information with advertisers.</li>
-          <li>We do not share your CV or results with employers or recruiters.</li>
+          <li>
+            We do not share your CV or results with employers or recruiters
+            unless you apply for their job on {SITE_NAME}. We then share them
+            only with that one employer.
+          </li>
           <li>
             We do not use your CV to train AI models. Your score comes from a
             fixed scoring method, and no AI provider receives your CV.
           </li>
         </ul>
         <p className="mt-2">
-          If we ever offer a way to share your profile with employers, it will
-          be a separate, optional feature that is off unless you switch it on.
+          If we ever offer a way for employers to find you without you
+          applying, it will be a separate, optional feature that is off unless
+          you switch it on.
         </p>
 
         <h2 className={h2}>5. Your CV file</h2>
         <p className="mt-2">
-          Your CV is read in memory to extract its text and is not saved to our
-          database or kept as a file after your analysis finishes. We keep the
-          results of the analysis (section 2), not the CV itself.
+          When you check your CV, it is read in memory to extract its text and
+          is not saved to our database or kept as a file after your analysis
+          finishes. We keep the results of the analysis (section 2), not the CV
+          itself.
+        </p>
+        <p className="mt-2">
+          <strong>When you apply for a job</strong>, we keep the text of your
+          CV (not the file) with your application, so the employer can read it.
+          You agree to this, and to the employer seeing your CV, score and
+          contact details, by ticking the box on the application form.
+        </p>
+        <p className="mt-2">
+          <strong>What employers must do.</strong> An employer who receives
+          your application becomes responsible for how they use it. Our Terms
+          require them to use it only to consider you for that job and to
+          handle it in line with POPIA. If an employer contacts you about
+          something unrelated, please tell us.
         </p>
 
         <h2 className={h2}>6. What is public</h2>
@@ -192,7 +249,7 @@ export default function PrivacyPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li><strong>Vercel</strong>: hosts the website (United States, with servers worldwide).</li>
           <li><strong>Render</strong>: runs the analysis engine that reads your CV (United States).</li>
-          <li><strong>Supabase</strong>: our database, which stores analysis results, certificates, feedback and usage statistics (Ireland, EU).</li>
+          <li><strong>Supabase</strong>: our database, which stores analysis results, certificates, jobs, applications and usage statistics (Ireland, EU).</li>
           <li><strong>Clerk</strong>: sign-in and accounts (United States).</li>
         </ul>
         <p className="mt-2">
@@ -208,14 +265,15 @@ export default function PrivacyPage() {
           delete it sooner:
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Your CV file: never stored (see section 5).</li>
+          <li>Your CV file: never stored. The text of your CV is kept only with a job application (see section 5).</li>
           <li>Analysis results without a certificate: deleted 12 months after the analysis.</li>
           <li>
             Certificates and the analysis behind them: kept while the
             certificate is valid (12 months) so it can be verified, then
             deleted 24 months after it expires.
           </li>
-          <li>Feedback about future features: deleted after 24 months.</li>
+          <li>Job applications, including the CV text, the updates and the messages about them: deleted 12 months after you apply.</li>
+          <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
           <li>Usage statistics: deleted after 12 months.</li>
           <li>Account details: kept until you delete your account with our sign-in provider.</li>
         </ul>
@@ -226,7 +284,7 @@ export default function PrivacyPage() {
         <p className="mt-2">Under POPIA you have the right to:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>ask what personal information we hold about you;</li>
-          <li>ask us to correct or delete it, including withdrawing a certificate;</li>
+          <li>ask us to correct or delete it, including withdrawing a certificate or an application;</li>
           <li>object to our processing of it;</li>
           <li>withdraw your consent; and</li>
           <li>
@@ -251,7 +309,9 @@ export default function PrivacyPage() {
         <h2 className={h2}>9. Security</h2>
         <p className="mt-2">
           We use encrypted connections (HTTPS), keep access keys on the server
-          only, and limit what the public verification page shows. No online
+          only, and limit what the public verification page shows. Our database
+          can only be reached by our own server, and an employer can only see
+          applications for jobs they posted. No online
           service is completely secure. If a breach affects your personal
           information, we will tell you and the Information Regulator as POPIA
           requires.

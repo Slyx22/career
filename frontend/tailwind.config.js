@@ -7,24 +7,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "#F7F7FB",
-        ink: "#141A2E",
+        // Text colours come from CSS variables so the site is light-on-dark
+        // on screen and dark-on-white when printed (see globals.css).
+        paper: "#0B0D1A",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
         slate: {
-          DEFAULT: "#4B5468",
-          light: "#7D8598",
+          DEFAULT: "rgb(var(--c-slate) / <alpha-value>)",
+          light: "rgb(var(--c-slate-light) / <alpha-value>)",
         },
         brass: {
-          DEFAULT: "#B8801F",
+          DEFAULT: "#C9902C",
           light: "#E3A94A",
-          dark: "#8F6317",
+          dark: "rgb(var(--c-brass-dark) / <alpha-value>)",
         },
         jacaranda: {
-          DEFAULT: "#7C6BE0",
+          DEFAULT: "#8B7BF0",
           light: "#B9AEF5",
-          dark: "#5646B8",
+          dark: "rgb(var(--c-jacaranda-dark) / <alpha-value>)",
         },
-        line: "rgba(20, 26, 46, 0.10)",
-        panel: "rgba(255, 255, 255, 0.62)",
+        line: "rgb(var(--c-line) / 0.12)",
+        panel: "rgba(255, 255, 255, 0.06)",
       },
       fontFamily: {
         display: ["Bricolage Grotesque Variable", "Bricolage Grotesque", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
