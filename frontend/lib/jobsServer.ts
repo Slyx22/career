@@ -69,6 +69,16 @@ export async function rememberedRole(userId: string): Promise<Profile["role"]> {
   return (ROLES as readonly string[]).includes(v || "") ? (v as Profile["role"]) : null;
 }
 
+/** Whether this browser remembers that the user has checked their CV
+ * (set when a check finishes). Routing only, like rememberedRole. */
+export async function rememberedCvCheck(userId: string): Promise<boolean> {
+  const { cookies } = await import("next/headers");
+  return cookies().get(`sr_cv_${userId}`)?.value === "1";
+}
+
+/** Cookie options for the routing hints above: a year, this site only. */
+export const HINT_COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const, secure: true, httpOnly: false };
+
 /** The user's role: the engine's saved answer, or this browser's copy if
  * the engine hasn't caught up (in which case it's saved again quietly). */
 export async function resolveRole(userId: string, profile: Profile | null): Promise<Profile["role"]> {

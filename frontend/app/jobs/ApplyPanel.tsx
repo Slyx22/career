@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RETURN_KEY } from "@/lib/returnPath";
 import type { PublicJob, RankedCv } from "@/lib/jobs";
+import { smoothNavigate } from "@/lib/navigate";
 
 type ApplyResult = { applied: boolean; analysis_id?: string; message?: string; next_steps?: string[] };
 
@@ -120,7 +121,7 @@ export function ApplyPanel({
       } catch {
         /* the evaluation page falls back to the address */
       }
-      router.push(to);
+      smoothNavigate(router, to);
     } catch (e) {
       setError((e as Error).message);
       setOpening(null);

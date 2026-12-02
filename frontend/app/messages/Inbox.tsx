@@ -150,7 +150,7 @@ function ThreadView({ id, onChange }: { id: string; onChange: () => void }) {
         </p>
       )}
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+      <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
         {t.messages.length === 0 && (
           <p className="py-10 text-center text-sm text-slate">
             {t.role === "employer" ? `Start the conversation with ${t.applicant_name} about ${t.job_title}.` : "No messages yet."}

@@ -8,6 +8,7 @@ import { formatLocation, parseLocation } from "@/lib/locations";
 import { LocationPicker } from "./LocationPicker";
 import { ApplyMethod } from "./ApplyMethod";
 import { JobDetailsFields, WorkSettingPicker, type SectionKey } from "./JobDetailsFields";
+import { smoothNavigate } from "@/lib/navigate";
 
 type Meta = { families: string[]; job_types: { key: JobType; label: string; bar: number }[]; auto_apply_cap: number };
 const URL_RE = /^[^\s@/]+\.[^\s@]{2,}/;
@@ -176,7 +177,7 @@ export function PostJobForm() {
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Could not post the job.");
-      router.push(`/employers/jobs/${d.id}?posted=1`);
+      smoothNavigate(router, `/employers/jobs/${d.id}?posted=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not post the job.");
       setBusy(false);

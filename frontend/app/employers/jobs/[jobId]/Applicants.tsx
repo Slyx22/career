@@ -108,7 +108,7 @@ export function Applicants({ initial }: { initial: Application[] }) {
                   </p>
                 )}
                 {cvOpen === a.id && (
-                  <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-2xl bg-white/[0.08] p-4 font-body text-sm">{a.cv_text || "The CV text couldn't be read."}</pre>
+                  <pre className="mt-3 max-h-96 overflow-auto overscroll-contain whitespace-pre-wrap rounded-2xl bg-white/[0.08] p-4 font-body text-sm">{a.cv_text || "The CV text couldn't be read."}</pre>
                 )}
               </div>
             )}

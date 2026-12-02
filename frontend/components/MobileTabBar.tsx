@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { BadgeIcon, BriefcaseIcon, HomeIcon, ScanIcon } from "@/components/Icons";
+import { smoothNavigate } from "@/lib/navigate";
 
 const TABS = [
   { href: "/", label: "Home", Icon: HomeIcon, match: (p: string) => p === "/" },
@@ -446,7 +447,7 @@ export function MobileTabBar() {
       const travelled = Math.abs(e.clientX - st.startX);
       if (i !== activeIndex && travelled > 24) {
         st.target = tabBox(i)?.left ?? st.target;
-        router.push(TABS[i].href);
+        smoothNavigate(router, TABS[i].href);
       } else {
         st.target = tabBox(activeIndex)?.left ?? st.target;
       }
@@ -459,7 +460,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 z-50 flex justify-center px-4 print:hidden md:hidden"
+      className="site-tabbar fixed inset-x-0 z-50 flex justify-center px-4 print:hidden md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
     >
       <div
@@ -482,17 +483,22 @@ export function MobileTabBar() {
               }}
               aria-current={active ? "page" : undefined}
               draggable={false}
+              // The bar handles its own taps (below), so the page-wide
+              // transition handler leaves these links alone.
+              data-no-transition=""
               onClick={(e) => {
+                e.preventDefault();
                 // A drag already decided on release, and a scroll that began
                 // on the bar must never count as a tap.
                 if (s.current.dragged || s.current.gaveUp) {
-                  e.preventDefault();
                   s.current.dragged = false;
                   s.current.gaveUp = false;
                   return;
                 }
-                // Tap: start the lens flowing straight away, before the page loads.
+                // Tap: start the lens flowing straight away, then crossfade
+                // to the page.
                 moveTo(i);
+                if (i !== activeIndex || pathname !== href) smoothNavigate(router, href);
               }}
               className="focus-ring relative z-[2] flex min-h-[52px] flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium"
               style={{ color: active ? "#5646B8" : "#4B5468", WebkitTouchCallout: "none" }}

@@ -7,6 +7,7 @@ import { Career, SaTitle } from "@/lib/types";
 import { CareerChoice, CareerPicker } from "@/components/CareerPicker";
 import { MINIMUM_AGE } from "@/lib/site";
 import { failureReason, fileKind, track } from "@/lib/track";
+import { smoothNavigate } from "@/lib/navigate";
 
 // Extensions AND MIME types: phone file pickers (Android especially) filter
 // by MIME type and grey out Word files when only extensions are listed.
@@ -167,7 +168,7 @@ export function AnalyzeForm({ signedIn = false, picks = [] }: { signedIn?: boole
       } catch {
         /* ignore */
       }
-      router.push(`/results/${data.analysis_id}`);
+      smoothNavigate(router, `/results/${data.analysis_id}`);
     } catch {
       track("check_failed", { ...tracked, detail: `network:${kind}` });
       setError("Something went wrong reaching the analysis engine. Please try again.");

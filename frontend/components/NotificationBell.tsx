@@ -24,7 +24,9 @@ const DOT: Record<NoteKind, string> = {
 let lastData: Data | null = null;
 
 export function NotificationBell() {
-  const [data, setDataState] = useState<Data | null>(lastData);
+  // Shown straight away (it's only rendered for signed-in people); the
+  // updates fill in when they arrive.
+  const [data, setDataState] = useState<Data | null>(lastData ?? { notifications: [], unread: { auto: 0, manual: 0 } });
   const setData = useCallback((next: Data | null | ((d: Data | null) => Data | null)) => {
     setDataState((d) => {
       const v = typeof next === "function" ? next(d) : next;
@@ -133,7 +135,7 @@ export function NotificationBell() {
             ))}
           </div>
 
-          <ul className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto">
+          <ul className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto overscroll-contain">
             {list.length === 0 && (
               <li className="px-2 py-6 text-center text-sm text-slate">
                 {tab === "auto"

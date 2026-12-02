@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { PrintButton } from "@/components/PrintButton";
 import { ScoreRing } from "@/components/ScoreRing";
 import { ShareCertificate } from "@/components/ShareCertificate";
@@ -30,8 +28,7 @@ export default async function CertificatePage({ params }: { params: { certificat
 
   if (!cert.verified) {
     return (
-      <div className="min-h-screen">
-        <Header />
+      <div>
         <main className="page-top mx-auto max-w-xl px-4">
           <section className="glass-sheet p-8 text-center">
             <h1 className="font-display text-2xl font-semibold">Certificate not found</h1>
@@ -40,14 +37,12 @@ export default async function CertificatePage({ params }: { params: { certificat
             </p>
           </section>
         </main>
-        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div>
       <main className="page-top print:pt-0">
         <section className="mx-auto max-w-3xl px-4 sm:px-6">
           <div
@@ -117,7 +112,6 @@ export default async function CertificatePage({ params }: { params: { certificat
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }
