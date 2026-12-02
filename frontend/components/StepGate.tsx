@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { isClerkConfigured } from "@/lib/clerk";
-import { getProfile, verifiedUserId } from "@/lib/jobsServer";
+import { getProfile, resolveRole, verifiedUserId } from "@/lib/jobsServer";
 
 /**
  * The Sirius order of things:
@@ -46,7 +46,8 @@ export async function StepGate({
 
   const profile = await getProfile(userId);
   // If the engine can't be reached, let people through rather than block them.
-  if (profile && !profile.role) redirect(welcome);
+  const role = await resolveRole(userId, profile);
+  if (profile && !role) redirect(welcome);
 
   if (needCv && profile && !profile.cv_checked) {
     return (

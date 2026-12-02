@@ -209,7 +209,7 @@ export function CareerPicker({ id, careers, saTitles, value, onChange, loading }
       </div>
 
       {open && !loading && (
-        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-[20px] border border-white/15 bg-white/[0.08] shadow-[0_20px_40px_-16px_rgba(48,36,110,0.45)] backdrop-blur-2xl">
+        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-[20px] glass-popover border border-white/15 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.75)]">
           {results.items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-slate">
               No career matches &ldquo;{query}&rdquo;. Try a shorter word, like &ldquo;nurse&rdquo; or &ldquo;clerk&rdquo;.
@@ -225,7 +225,7 @@ export function CareerPicker({ id, careers, saTitles, value, onChange, loading }
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(o)}
-                  className={`cursor-pointer rounded-xl px-3 py-2.5 ${i === active ? "bg-jacaranda/10" : ""}`}
+                  className={`cursor-pointer rounded-xl px-3 py-2.5 ${i === active ? "bg-white/[0.09]" : ""}`}
                 >
                   <span className={`block text-sm text-ink ${selected?.key === o.key ? "font-medium" : ""}`}>
                     {o.label}

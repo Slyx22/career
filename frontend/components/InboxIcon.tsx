@@ -6,8 +6,16 @@ import { useEffect, useState } from "react";
 
 /** Envelope in the header with the number of unread messages. Hidden when
  * nobody is signed in. */
+// Kept between pages: each page draws its own header, so without this the
+// icon would vanish and pop back in on every navigation, shifting the bar.
+let lastUnread: number | null = null;
+
 export function InboxIcon() {
-  const [unread, setUnread] = useState<number | null>(null);
+  const [unread, setUnreadState] = useState<number | null>(lastUnread);
+  const setUnread = (n: number | null) => {
+    lastUnread = n;
+    setUnreadState(n);
+  };
   const pathname = usePathname();
 
   useEffect(() => {

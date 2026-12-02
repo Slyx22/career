@@ -19,8 +19,19 @@ const DOT: Record<NoteKind, string> = {
 /** Indeed-style notification box: updates on your applications, with
  * auto-apply kept apart from the ones you sent yourself. Hidden when
  * nobody is signed in. */
+// Kept between pages so the bell doesn't vanish and pop back in on every
+// navigation (each page draws its own header).
+let lastData: Data | null = null;
+
 export function NotificationBell() {
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setDataState] = useState<Data | null>(lastData);
+  const setData = useCallback((next: Data | null | ((d: Data | null) => Data | null)) => {
+    setDataState((d) => {
+      const v = typeof next === "function" ? next(d) : next;
+      lastData = v;
+      return v;
+    });
+  }, []);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("manual");
   const box = useRef<HTMLDivElement>(null);
@@ -35,7 +46,7 @@ export function NotificationBell() {
     } catch {
       /* offline: keep what we have */
     }
-  }, []);
+  }, [setData]);
 
   useEffect(() => {
     load();
