@@ -176,6 +176,18 @@ export default function TermsPage() {
             or a job.
           </li>
           <li>
+            <strong>Auto-apply.</strong> If you switch it on, you ask{" "}
+            {SITE_NAME} to apply on your behalf, using the saved CV and contact
+            details you chose, to open jobs that match your provinces (or
+            remote work), your industries (up to 3) and the employer&apos;s
+            bar. Each such application counts as yours, as if you had sent it
+            yourself. Keep your saved CV and contact details accurate, and
+            switch auto-apply off when you no longer want jobs. We don&apos;t
+            guarantee it will find you any job, and some jobs take applications
+            only on the employer&apos;s own site, where auto-apply can&apos;t
+            apply.
+          </li>
+          <li>
             We check that employers have an account, but we can&apos;t check every
             job is genuine. Never pay anyone to get a job, and report a job that
             looks wrong to <ContactEmail />.

@@ -19,7 +19,9 @@ from urllib.parse import quote
 import requests
 
 JOB_JSON_FIELDS = ("skills", "certifications", "employment_types", "benefits", "sections")
-APP_JSON_FIELDS = ("breakdown",)
+APP_JSON_FIELDS = ("breakdown", "match_reasons")
+PROFILE_JSON_FIELDS = ("auto_apply",)
+CV_JSON_FIELDS = ("careers", "previews")
 
 JOB_COLUMNS = [
     "id", "employer_user_id", "company", "title", "description", "location",
@@ -34,6 +36,8 @@ APP_COLUMNS = [
     "id", "job_id", "analysis_id", "applicant_user_id", "first_name", "surname",
     "email", "phone", "score", "breakdown", "cv_text", "source", "status", "created_at",
     "viewed_at",
+    # Which saved CV was sent, and (auto-apply) why this job was picked.
+    "saved_cv_id", "match_reasons",
 ]
 MSG_COLUMNS = [
     "id", "application_id", "employer_user_id", "applicant_user_id", "sender_role",
@@ -43,6 +47,14 @@ PROFILE_COLUMNS = [
     "user_id", "role", "last_analysis_id", "last_score", "last_career", "updated_at",
     # The employer's organisation, saved from their first job and reused on the next.
     "org_company", "org_website", "org_location",
+    # Auto-apply: on/off, up to 3 industries, provinces, remote, contact, CV.
+    "auto_apply",
+]
+# CVs people chose to save to their account when checking them: the text
+# only (never the file), so they can apply with it and use auto-apply.
+CV_COLUMNS = [
+    "id", "user_id", "text_hash", "cv_text", "first_name", "surname", "filename",
+    "careers", "previews", "created_at", "updated_at",
 ]
 FAULT_COLUMNS = ["id", "user_id", "email", "page", "message", "user_agent", "emailed", "created_at"]
 NOTE_COLUMNS = [
@@ -121,6 +133,23 @@ class JobsStore(ABC):
     @abstractmethod
     def save_fault_report(self, report: Dict[str, Any]) -> None: ...
 
+    @abstractmethod
+    def save_cv(self, cv: Dict[str, Any]) -> None: ...
+
+    @abstractmethod
+    def update_cv(self, cv_id: str, values: Dict[str, Any]) -> None: ...
+
+    @abstractmethod
+    def list_cvs(self, user_id: str) -> List[Dict[str, Any]]:
+        """The user's saved CVs, newest first."""
+
+    @abstractmethod
+    def delete_cv(self, cv_id: str) -> None: ...
+
+    @abstractmethod
+    def list_auto_apply_profiles(self) -> List[Dict[str, Any]]:
+        """Profiles with auto-apply settings (filtered further by the caller)."""
+
 
 # --- SQLite (local development) ---------------------------------------
 
@@ -139,13 +168,18 @@ CREATE TABLE IF NOT EXISTS applications (
     applicant_user_id TEXT, first_name TEXT NOT NULL, surname TEXT NOT NULL,
     email TEXT NOT NULL, phone TEXT, score INTEGER NOT NULL, breakdown TEXT NOT NULL,
     cv_text TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,
-    viewed_at TEXT,
+    viewed_at TEXT, saved_cv_id TEXT, match_reasons TEXT,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
+);
+CREATE TABLE IF NOT EXISTS saved_cvs (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, text_hash TEXT NOT NULL, cv_text TEXT NOT NULL,
+    first_name TEXT, surname TEXT, filename TEXT, careers TEXT, previews TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS profiles (
     user_id TEXT PRIMARY KEY, role TEXT, last_analysis_id TEXT, last_score INTEGER,
     last_career TEXT, updated_at TEXT NOT NULL,
-    org_company TEXT, org_website TEXT, org_location TEXT
+    org_company TEXT, org_website TEXT, org_location TEXT, auto_apply TEXT
 );
 CREATE TABLE IF NOT EXISTS fault_reports (
     id TEXT PRIMARY KEY, user_id TEXT, email TEXT, page TEXT, message TEXT NOT NULL,
@@ -186,6 +220,8 @@ class LocalJobsStore(JobsStore):
                 ("jobs", "pay_max", "INTEGER"), ("jobs", "pay_period", "TEXT"),
                 ("jobs", "employment_types", "TEXT"), ("jobs", "work_setting", "TEXT"),
                 ("jobs", "benefits", "TEXT"), ("jobs", "sections", "TEXT"), ("jobs", "apply_url", "TEXT"),
+                ("applications", "saved_cv_id", "TEXT"), ("applications", "match_reasons", "TEXT"),
+                ("profiles", "auto_apply", "TEXT"),
             ):
                 cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
                 if col not in cols:
@@ -247,9 +283,9 @@ class LocalJobsStore(JobsStore):
     def list_applications_for_user(self, user_id):
         return self._rows(
             "SELECT a.id, a.job_id, a.analysis_id, a.score, a.source, a.status, a.created_at, a.viewed_at, "
-            "j.title AS job_title, j.company, j.location, j.status AS job_status "
+            "a.match_reasons, j.title AS job_title, j.company, j.location, j.status AS job_status "
             "FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.applicant_user_id = ? ORDER BY a.created_at DESC",
-            (user_id,),
+            (user_id,), APP_JSON_FIELDS,
         )
 
     def save_notification(self, note):
@@ -263,7 +299,7 @@ class LocalJobsStore(JobsStore):
             conn.execute("UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL", (when, user_id))
 
     def get_profile(self, user_id):
-        rows = self._rows("SELECT * FROM profiles WHERE user_id = ?", (user_id,))
+        rows = self._rows("SELECT * FROM profiles WHERE user_id = ?", (user_id,), PROFILE_JSON_FIELDS)
         return rows[0] if rows else None
 
     def upsert_profile(self, profile):
@@ -273,7 +309,7 @@ class LocalJobsStore(JobsStore):
             conn.execute(
                 f"INSERT INTO profiles ({','.join(cols)}) VALUES ({','.join('?' * len(cols))}) "
                 f"ON CONFLICT(user_id) DO UPDATE SET {sets}",
-                [profile[c] for c in cols],
+                [json.dumps(profile[c]) if c in PROFILE_JSON_FIELDS else profile[c] for c in cols],
             )
 
     def save_message(self, msg):
@@ -293,6 +329,28 @@ class LocalJobsStore(JobsStore):
 
     def save_fault_report(self, report):
         self._insert("fault_reports", FAULT_COLUMNS, report, ())
+
+    def save_cv(self, cv):
+        self._insert("saved_cvs", CV_COLUMNS, cv, CV_JSON_FIELDS)
+
+    def update_cv(self, cv_id, values):
+        cols = [c for c in values if c in CV_COLUMNS and c != "id"]
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                f"UPDATE saved_cvs SET {','.join(f'{c} = ?' for c in cols)} WHERE id = ?",
+                [json.dumps(values[c]) if c in CV_JSON_FIELDS else values[c] for c in cols] + [cv_id],
+            )
+
+    def list_cvs(self, user_id):
+        return self._rows("SELECT * FROM saved_cvs WHERE user_id = ? ORDER BY updated_at DESC", (user_id,), CV_JSON_FIELDS)
+
+    def delete_cv(self, cv_id):
+        with self._lock, self._connect() as conn:
+            conn.execute("UPDATE applications SET saved_cv_id = NULL WHERE saved_cv_id = ?", (cv_id,))
+            conn.execute("DELETE FROM saved_cvs WHERE id = ?", (cv_id,))
+
+    def list_auto_apply_profiles(self):
+        return self._rows("SELECT * FROM profiles WHERE auto_apply IS NOT NULL", (), PROFILE_JSON_FIELDS)
 
 
 def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -315,6 +373,7 @@ NOTES_TABLE = "engine_notifications"
 MSGS_TABLE = "engine_messages"
 PROFILES_TABLE = "engine_profiles"
 FAULTS_TABLE = "engine_fault_reports"
+CVS_TABLE = "engine_saved_cvs"
 
 
 class StorageError(Exception):
@@ -393,7 +452,7 @@ class SupabaseJobsStore(JobsStore):
         self._patch(APPS_TABLE, f"id={self._eq(application_id)}&viewed_at=is.null", {"viewed_at": when})
 
     def list_applications_for_user(self, user_id):
-        url = (f"{self.base}/{APPS_TABLE}?select=id,job_id,analysis_id,score,source,status,created_at,viewed_at,"
+        url = (f"{self.base}/{APPS_TABLE}?select=id,job_id,analysis_id,score,source,status,created_at,viewed_at,match_reasons,"
                f"job:{JOBS_TABLE}(title,company,location,status)&applicant_user_id={self._eq(user_id)}&order=created_at.desc")
         r = self.session.get(url, headers=self.headers, timeout=self.timeout)
         if r.status_code != 200:
@@ -444,6 +503,23 @@ class SupabaseJobsStore(JobsStore):
 
     def save_fault_report(self, report):
         self._insert(FAULTS_TABLE, {c: report.get(c) for c in FAULT_COLUMNS})
+
+    def save_cv(self, cv):
+        self._insert(CVS_TABLE, {c: cv.get(c) for c in CV_COLUMNS})
+
+    def update_cv(self, cv_id, values):
+        self._patch(CVS_TABLE, f"id={self._eq(cv_id)}", {c: v for c, v in values.items() if c in CV_COLUMNS and c != "id"})
+
+    def list_cvs(self, user_id):
+        return self._select(CVS_TABLE, f"user_id={self._eq(user_id)}", "updated_at.desc")
+
+    def delete_cv(self, cv_id):
+        r = self.session.delete(f"{self.base}/{CVS_TABLE}?id={self._eq(cv_id)}", headers=self.headers, timeout=self.timeout)
+        if r.status_code not in (200, 204):
+            raise StorageError(f"Deleting from {CVS_TABLE} failed ({r.status_code}): {r.text[:200]}")
+
+    def list_auto_apply_profiles(self):
+        return self._select(PROFILES_TABLE, "auto_apply=not.is.null")
 
 
 # --- Postgres (production, direct connection) ---------------------------
@@ -526,7 +602,7 @@ class PostgresJobsStore(JobsStore):
     def list_applications_for_user(self, user_id):
         return self._rows(
             f"select a.id, a.job_id, a.analysis_id, a.score, a.source, a.status, a.created_at, a.viewed_at, "
-            f"j.title as job_title, j.company, j.location, j.status as job_status "
+            f"a.match_reasons, j.title as job_title, j.company, j.location, j.status as job_status "
             f"from {APPS_TABLE} a join {JOBS_TABLE} j on j.id = a.job_id "
             f"where a.applicant_user_id = %s order by a.created_at desc",
             (user_id,),
@@ -548,10 +624,11 @@ class PostgresJobsStore(JobsStore):
     def upsert_profile(self, profile):
         cols = [c for c in PROFILE_COLUMNS if c in profile]
         sets = ",".join(f"{c}=excluded.{c}" for c in cols if c != "user_id")
+        marks = ",".join("%s::jsonb" if c in PROFILE_JSON_FIELDS else "%s" for c in cols)
         self._exec(
-            f"insert into {PROFILES_TABLE} ({','.join(cols)}) values ({','.join(['%s'] * len(cols))}) "
+            f"insert into {PROFILES_TABLE} ({','.join(cols)}) values ({marks}) "
             f"on conflict (user_id) do update set {sets}",
-            [profile[c] for c in cols],
+            [json.dumps(profile[c]) if c in PROFILE_JSON_FIELDS and profile[c] is not None else profile[c] for c in cols],
         )
 
     def save_message(self, msg):
@@ -574,6 +651,24 @@ class PostgresJobsStore(JobsStore):
 
     def save_fault_report(self, report):
         self._insert(FAULTS_TABLE, FAULT_COLUMNS, report)
+
+    def save_cv(self, cv):
+        self._insert(CVS_TABLE, CV_COLUMNS, cv, CV_JSON_FIELDS)
+
+    def update_cv(self, cv_id, values):
+        cols = [c for c in values if c in CV_COLUMNS and c != "id"]
+        sets = ",".join(f"{c} = %s::jsonb" if c in CV_JSON_FIELDS else f"{c} = %s" for c in cols)
+        self._exec(f"update {CVS_TABLE} set {sets} where id = %s",
+                   [json.dumps(values[c]) if c in CV_JSON_FIELDS else values[c] for c in cols] + [cv_id])
+
+    def list_cvs(self, user_id):
+        return self._rows(f"select * from {CVS_TABLE} where user_id = %s order by updated_at desc", (user_id,))
+
+    def delete_cv(self, cv_id):
+        self._exec(f"delete from {CVS_TABLE} where id = %s", (cv_id,))
+
+    def list_auto_apply_profiles(self):
+        return self._rows(f"select * from {PROFILES_TABLE} where auto_apply is not null")
 
 
 _instance: Optional[JobsStore] = None

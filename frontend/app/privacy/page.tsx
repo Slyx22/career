@@ -87,6 +87,21 @@ export default function PrivacyPage() {
             for that job, and the text of your CV (see section 5).
           </li>
           <li>
+            <strong>Saved CVs</strong>, if you are signed in and leave
+            &ldquo;Save this CV to my account&rdquo; ticked when you check or
+            apply: the text of that CV (not the file), the name you typed, the
+            file name and the careers you checked it for. You use them to apply
+            again without uploading, and auto-apply sends one of them for you.
+          </li>
+          <li>
+            <strong>Auto-apply settings</strong>, if you set it up: whether
+            it&apos;s on, up to 3 industries, the provinces you&apos;d work in,
+            whether remote work suits you, the email address and phone number
+            employers can reach you on, and which saved CV to send. For each job
+            auto-apply applies for, we keep why it was picked (location,
+            industry, skills and qualifications matched) so you can see it.
+          </li>
+          <li>
             <strong>Updates about your applications</strong>, if you apply
             while signed in: when the employer opens your application, when they
             shortlist, turn down or hire you, and each job auto-apply sends your
@@ -179,10 +194,15 @@ export default function PrivacyPage() {
           the employer sees your score and where you rank among other
           applicants, but every application you send yourself reaches the
           employer, whatever your score, and the employer, not {SITE_NAME},
-          decides whether to contact or hire you. If you switch on auto-apply
-          (when it becomes available), {SITE_NAME} will only send your CV to
-          jobs where your score meets the employer&apos;s bar. If you think a
-          score is wrong, email us and a person will look at it.
+          decides whether to contact or hire you. If you switch on auto-apply,
+          {SITE_NAME} sends your chosen saved CV, your name, contact details
+          and score automatically, but only to open jobs in the provinces (or
+          remote work) and industries you chose, where your score meets that
+          employer&apos;s bar, and never as one of more than 20 auto-applicants
+          for a job. Each one is listed in My applications with why it was
+          picked. You can switch auto-apply off at any time; applications
+          already sent stay with those employers. If you think a score is
+          wrong, email us and a person will look at it.
         </p>
 
         <h2 className={h2}>4. What we never do</h2>
@@ -191,8 +211,9 @@ export default function PrivacyPage() {
           <li>We do not show ads or share your information with advertisers.</li>
           <li>
             We do not share your CV or results with employers or recruiters
-            unless you apply for their job on {SITE_NAME}. We then share them
-            only with that one employer.
+            unless you apply for their job on {SITE_NAME}, yourself or through
+            auto-apply you switched on. We then share them only with that one
+            employer.
           </li>
           <li>
             We do not use your CV to train AI models. Your score comes from a
@@ -208,9 +229,11 @@ export default function PrivacyPage() {
         <h2 className={h2}>5. Your CV file</h2>
         <p className="mt-2">
           When you check your CV, it is read in memory to extract its text and
-          is not saved to our database or kept as a file after your analysis
-          finishes. We keep the results of the analysis (section 2), not the CV
-          itself.
+          is not kept as a file after your analysis finishes. We keep the
+          results of the analysis (section 2). We keep the CV&apos;s text only
+          if you are signed in and leave &ldquo;Save this CV to my
+          account&rdquo; ticked; you can delete a saved CV at any time on the
+          Auto-apply page, and it is deleted for good.
         </p>
         <p className="mt-2">
           <strong>When you apply for a job</strong>, we keep the text of your
@@ -289,6 +312,7 @@ export default function PrivacyPage() {
             deleted 24 months after it expires.
           </li>
           <li>Job applications, including the CV text, the updates and the messages about them: deleted 12 months after you apply.</li>
+          <li>Saved CVs: kept until you delete them, or deleted 12 months after you last used them. At most 10 per account; saving an 11th replaces the oldest.</li>
           <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
           <li>Usage statistics: deleted after 12 months.</li>
           <li>Fault reports: deleted from our database after 12 months; copies in our mailbox are deleted once the fault is dealt with.</li>

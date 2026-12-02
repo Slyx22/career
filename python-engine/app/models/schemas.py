@@ -67,6 +67,8 @@ class AnalysisResponse(BaseModel):
     privacy_advice: Optional[str] = None
     cv_basics: List[CvBasic] = []
     created_at: str
+    # Set when a signed-in user chose to save this CV to their account.
+    saved_cv_id: Optional[str] = None
 
 
 class CertificateRequest(BaseModel):

@@ -586,6 +586,8 @@ def apply_to_job(
     file_bytes: bytes,
     source: str,
     applicant_user_id: Optional[str],
+    saved_cv_id: Optional[str] = None,
+    match_reasons: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     job = store.get_job(job_id)
     if not job or job["status"] != "open":
@@ -651,6 +653,8 @@ def apply_to_job(
         "status": "new",
         "created_at": _now(),
         "viewed_at": None,
+        "saved_cv_id": saved_cv_id,
+        "match_reasons": match_reasons,
     }
     store.save_application(application)
     _notify(store, application, job, "auto_applied" if source == "auto" else "applied")
