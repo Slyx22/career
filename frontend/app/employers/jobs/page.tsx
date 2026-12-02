@@ -51,7 +51,7 @@ export default async function MyJobsPage() {
                 <p className="mt-2 text-sm">
                   <span className="font-medium">{j.applicant_count ?? 0}</span> applicants
                   {(j.auto_count ?? 0) > 0 && <span className="text-slate"> · {j.auto_count} auto-matched</span>}
-                  <span className="text-slate"> · auto-apply bar {j.auto_apply_bar}%</span>
+                  <span className="text-slate"> · {j.apply_url ? "applications on your own site" : `auto-apply bar ${j.auto_apply_bar}%`}</span>
                 </p>
               </Link>
             </li>

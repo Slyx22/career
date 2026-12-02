@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 // Public job search. Only these filters are passed on to the engine.
 export async function GET(req: NextRequest) {
   const params = new URLSearchParams();
-  for (const key of ["q", "family", "job_type", "location"]) {
+  for (const key of ["q", "family", "job_type", "location", "work_setting"]) {
     const v = req.nextUrl.searchParams.get(key);
     if (v) params.set(key, v.slice(0, 120));
   }

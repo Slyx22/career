@@ -36,7 +36,7 @@ export default async function JobApplicantsPage({ params, searchParams }: { para
           )}
           <h1 className="font-display text-2xl font-semibold">{data.job.title}</h1>
           <p className="mt-1 text-sm text-slate">
-            {data.job.company} · {placeLabel(data.job.location)} · {data.job.job_type_label} · {data.job.family} · auto-apply bar {data.job.auto_apply_bar}%
+            {data.job.company} · {placeLabel(data.job.location)} · {data.job.job_type_label} · {data.job.family} · {data.job.apply_url ? "applications on your own site" : `auto-apply bar ${data.job.auto_apply_bar}%`}
           </p>
           <Applicants initial={data.applications} />
         </div>

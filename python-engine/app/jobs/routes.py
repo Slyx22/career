@@ -5,7 +5,7 @@ same pattern as /api/certificates.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
@@ -39,7 +39,7 @@ class JobIn(BaseModel):
     employer_user_id: str
     company: str
     title: str
-    description: str
+    description: str = ""
     location: str = ""
     job_type: str = "entry"
     career_slug: str
@@ -50,6 +50,14 @@ class JobIn(BaseModel):
     salary: Optional[str] = None
     closes_on: Optional[str] = None
     website: Optional[str] = None
+    pay_min: Optional[float] = None
+    pay_max: Optional[float] = None
+    pay_period: Optional[str] = None
+    employment_types: List[str] = Field(default_factory=list)
+    work_setting: Optional[str] = None
+    benefits: List[str] = Field(default_factory=list)
+    sections: Optional[Dict[str, str]] = None
+    apply_url: Optional[str] = None
 
 
 class OrganisationIn(BaseModel):
@@ -95,6 +103,10 @@ def meta():
         "families": family_names(),
         "job_types": [{"key": k, "label": v["label"], "bar": v["bar"]} for k, v in JOB_TYPES.items()],
         "auto_apply_cap": service.AUTO_APPLY_CAP,
+        "employment_types": [{"key": k, "label": v} for k, v in service.EMPLOYMENT_TYPES.items()],
+        "work_settings": [{"key": k, "label": v} for k, v in service.WORK_SETTINGS.items()],
+        "pay_periods": [{"key": k, "label": v} for k, v in service.PAY_PERIODS.items()],
+        "sections": [{"key": k, "title": v} for k, v in service.SECTIONS.items()],
     }
 
 
@@ -114,8 +126,10 @@ def certifications(family: str = "", store: JobsStore = Depends(_jobs)):
 
 
 @router.get("")
-def list_jobs(q: str = "", family: str = "", job_type: str = "", location: str = "", store: JobsStore = Depends(_jobs)):
-    return {"jobs": service.search_jobs(store, q=q, family=family, job_type=job_type, location=location)}
+def list_jobs(q: str = "", family: str = "", job_type: str = "", location: str = "", work_setting: str = "",
+              store: JobsStore = Depends(_jobs)):
+    return {"jobs": service.search_jobs(store, q=q, family=family, job_type=job_type, location=location,
+                                        work_setting=work_setting)}
 
 
 @router.post("")

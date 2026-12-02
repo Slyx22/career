@@ -18,13 +18,17 @@ from urllib.parse import quote
 
 import requests
 
-JOB_JSON_FIELDS = ("skills", "certifications")
+JOB_JSON_FIELDS = ("skills", "certifications", "employment_types", "benefits", "sections")
 APP_JSON_FIELDS = ("breakdown",)
 
 JOB_COLUMNS = [
     "id", "employer_user_id", "company", "title", "description", "location",
     "job_type", "career_slug", "family", "skills", "certifications",
     "auto_apply_bar", "salary", "closes_on", "status", "created_at", "website",
+    # Indeed-style details: pay, contract, where the work happens, perks,
+    # the description in sections, and an optional company-site apply link.
+    "pay_min", "pay_max", "pay_period", "employment_types", "work_setting", "benefits",
+    "sections", "apply_url",
 ]
 APP_COLUMNS = [
     "id", "job_id", "analysis_id", "applicant_user_id", "first_name", "surname",
@@ -127,7 +131,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     job_type TEXT NOT NULL, career_slug TEXT NOT NULL, family TEXT NOT NULL,
     skills TEXT NOT NULL, certifications TEXT NOT NULL, auto_apply_bar INTEGER NOT NULL,
     salary TEXT, closes_on TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL,
-    website TEXT
+    website TEXT, pay_min INTEGER, pay_max INTEGER, pay_period TEXT, employment_types TEXT,
+    work_setting TEXT, benefits TEXT, sections TEXT, apply_url TEXT
 );
 CREATE TABLE IF NOT EXISTS applications (
     id TEXT PRIMARY KEY, job_id TEXT NOT NULL, analysis_id TEXT NOT NULL,
@@ -174,11 +179,17 @@ class LocalJobsStore(JobsStore):
         with self._connect() as conn:
             conn.executescript(_SCHEMA)
             # Older local databases: add columns that came later.
-            for table, col in (("applications", "viewed_at"), ("jobs", "website"), ("profiles", "org_company"),
-                               ("profiles", "org_website"), ("profiles", "org_location")):
+            for table, col, kind in (
+                ("applications", "viewed_at", "TEXT"), ("jobs", "website", "TEXT"),
+                ("profiles", "org_company", "TEXT"), ("profiles", "org_website", "TEXT"),
+                ("profiles", "org_location", "TEXT"), ("jobs", "pay_min", "INTEGER"),
+                ("jobs", "pay_max", "INTEGER"), ("jobs", "pay_period", "TEXT"),
+                ("jobs", "employment_types", "TEXT"), ("jobs", "work_setting", "TEXT"),
+                ("jobs", "benefits", "TEXT"), ("jobs", "sections", "TEXT"), ("jobs", "apply_url", "TEXT"),
+            ):
                 cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
                 if col not in cols:
-                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT")
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {kind}")
 
     def _connect(self):
         conn = sqlite3.connect(self.db_path)
