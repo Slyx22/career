@@ -202,3 +202,13 @@ def test_profile_remembers_role_and_cv_check(tmp_path):
     assert p["cv_checked"] and p["role"] == "seeker" and p["last_score"] is not None
     # Changing role keeps the CV check.
     assert client.post("/api/jobs/profile/u9/role", json={"role": "employer"}).json()["cv_checked"] is True
+
+
+def test_location_is_optional_and_province_search_finds_it(tmp_path):
+    _fresh_store(tmp_path)
+    skipped = _post_job(location="")
+    assert skipped["location"] == ""
+    _post_job(location="Sandton, Gauteng")
+    _post_job(location="Western Cape")
+    found = client.get("/api/jobs", params={"location": "Gauteng"}).json()["jobs"]
+    assert [j["location"] for j in found] == ["Sandton, Gauteng"]

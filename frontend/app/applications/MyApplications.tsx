@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { timeAgo, type MyApplication } from "@/lib/jobs";
+import { placeLabel } from "@/lib/locations";
 
 type Tab = "manual" | "auto";
 
@@ -75,7 +76,7 @@ export function MyApplications() {
           <li key={a.id} className="glass-sheet p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="text-sm text-slate">{a.company} · {a.location}</p>
+                <p className="text-sm text-slate">{a.company} · {placeLabel(a.location)}</p>
                 <p className="font-display text-lg font-semibold">{a.job_title}</p>
               </div>
               <span className="text-xs text-slate-light">{a.source === "auto" ? "Auto-applied" : "Applied"} {timeAgo(a.created_at)}</span>

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CareerSuggestion, JobType } from "@/lib/jobs";
+import { formatLocation } from "@/lib/locations";
+import { LocationPicker } from "./LocationPicker";
 
 type Meta = { families: string[]; job_types: { key: JobType; label: string; bar: number }[]; auto_apply_cap: number };
 type Provider = { key: string; name: string };
@@ -20,7 +22,9 @@ export function PostJobForm() {
   // Step 1
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
-  const [location, setLocation] = useState("");
+  const [province, setProvince] = useState("");
+  const [town, setTown] = useState("");
+  const location = formatLocation(town, province);
   const [jobType, setJobType] = useState<JobType>("entry");
   const [description, setDescription] = useState("");
   const [salary, setSalary] = useState("");
@@ -51,8 +55,8 @@ export function PostJobForm() {
 
   async function toStep2() {
     setError("");
-    if (!title.trim() || !company.trim() || !location.trim() || !description.trim()) {
-      setError("Fill in the job title, company, location and description.");
+    if (!title.trim() || !company.trim() || !description.trim()) {
+      setError("Fill in the job title, company and description.");
       return;
     }
     setBusy(true);
@@ -133,16 +137,18 @@ export function PostJobForm() {
             <label className={label} htmlFor="title">Job title</label>
             <input id="title" className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Junior data analyst" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className={label} htmlFor="company">Company</label>
-              <input id="company" className={field} value={company} onChange={(e) => setCompany(e.target.value)} />
-            </div>
-            <div>
-              <label className={label} htmlFor="location">Location</label>
-              <input id="location" className={field} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Johannesburg" />
-            </div>
+          <div>
+            <label className={label} htmlFor="company">Company</label>
+            <input id="company" className={field} value={company} onChange={(e) => setCompany(e.target.value)} />
           </div>
+          <LocationPicker
+            province={province}
+            town={town}
+            onChange={(v) => {
+              setProvince(v.province);
+              setTown(v.town);
+            }}
+          />
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className={label} htmlFor="type">Job type</label>

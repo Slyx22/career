@@ -4,6 +4,7 @@ import { engineFetch } from "@/lib/config";
 import { verifiedUserId } from "@/lib/jobsServer";
 import type { Application, EmployerJob } from "@/lib/jobs";
 import { Applicants } from "./Applicants";
+import { placeLabel } from "@/lib/locations";
 
 export const metadata = { title: "Applicants · Sirius" };
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function JobApplicantsPage({ params, searchParams }: { para
           )}
           <h1 className="font-display text-2xl font-semibold">{data.job.title}</h1>
           <p className="mt-1 text-sm text-slate">
-            {data.job.company} · {data.job.location} · {data.job.job_type_label} · {data.job.family} · auto-apply bar {data.job.auto_apply_bar}%
+            {data.job.company} · {placeLabel(data.job.location)} · {data.job.job_type_label} · {data.job.family} · auto-apply bar {data.job.auto_apply_bar}%
           </p>
           <Applicants initial={data.applications} />
         </div>

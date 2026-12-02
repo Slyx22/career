@@ -40,7 +40,7 @@ class JobIn(BaseModel):
     company: str
     title: str
     description: str
-    location: str
+    location: str = ""
     job_type: str = "entry"
     career_slug: str
     family: Optional[str] = None

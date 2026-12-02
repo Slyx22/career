@@ -281,9 +281,10 @@ def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
     title = _clean(data.get("title"), 120)
     company = _clean(data.get("company"), 120)
     description = _clean(data.get("description"), 8000)
-    location = _clean(data.get("location"), 120)
-    if not (title and company and description and location):
-        raise JobError("Title, company, description and location are required.")
+    # Optional: "Town, Province", just one of them, or "" if skipped.
+    location = _clean(data.get("location"), 120) or ""
+    if not (title and company and description):
+        raise JobError("Title, company and description are required.")
 
     job_type = data.get("job_type") or "entry"
     if job_type not in JOB_TYPES:
