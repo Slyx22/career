@@ -245,3 +245,40 @@ def test_fault_reports_are_kept(tmp_path):
     assert client.post("/api/jobs/faults", json={"message": "hi"}).status_code == 400
     r = client.post("/api/jobs/faults", json={"message": "The jobs page is blank on my phone.", "page": "/jobs"})
     assert r.status_code == 200 and r.json()["id"]
+
+
+def test_indeed_style_details_are_kept_and_shown(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job(
+        description="",
+        sections={"about": "We run social for US TV brands.", "duties": "- Build reports\n- Automate them",
+                  "process": "Video, then a 60 minute interview."},
+        pay_min="350000", pay_period="year", employment_types=["permanent", "full_time", "nope"],
+        work_setting="remote", benefits=["33 days paid leave", "Medical aid", "Medical aid"], location="",
+    )
+    assert job["salary"] == "R350 000 a year"
+    assert job["employment_types"] == ["Permanent", "Full-time"]
+    assert job["work_setting_label"] == "Remote"
+    assert job["benefits"] == ["33 days paid leave", "Medical aid"]
+    assert [s["title"] for s in job["sections"]] == ["About us", "What you'll do", "How we hire"]
+    assert "What you'll do\n- Build reports" in job["description"]
+    # Remote jobs show up whichever province someone searches.
+    assert client.get("/api/jobs", params={"location": "Limpopo"}).json()["jobs"][0]["id"] == job["id"]
+    assert client.get("/api/jobs", params={"work_setting": "onsite"}).json()["jobs"] == []
+
+
+def test_pay_range_and_bad_pay(tmp_path):
+    _fresh_store(tmp_path)
+    assert _post_job(pay_min=22000, pay_max=18000, pay_period="month")["salary"] == "R18 000 – R22 000 a month"
+    slug = client.get("/api/jobs/suggest", params={"title": "Data analyst"}).json()["suggestions"][0]["slug"]
+    r = client.post("/api/jobs", json={"employer_user_id": "e", "company": "C", "title": "T", "description": "D",
+                                       "career_slug": slug, "pay_min": 5000})
+    assert r.status_code == 400  # no period
+
+
+def test_company_site_jobs_refuse_sirius_applications(tmp_path):
+    _fresh_store(tmp_path)
+    job = _post_job(apply_url="careers.kopano.co.za/jobs/42")
+    assert job["apply_url"] == "https://careers.kopano.co.za/jobs/42"
+    r = _apply(job["id"], STRONG)
+    assert r.status_code == 409

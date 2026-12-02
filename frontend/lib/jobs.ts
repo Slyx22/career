@@ -19,6 +19,16 @@ export type PublicJob = {
   status: string;
   created_at: string;
   website?: string | null;
+  pay_min?: number | null;
+  pay_max?: number | null;
+  pay_period?: string | null;
+  employment_types?: string[];
+  work_setting?: "onsite" | "hybrid" | "remote" | null;
+  work_setting_label?: string | null;
+  benefits?: string[];
+  sections?: { key: string; title: string; text: string }[];
+  /** Set when the employer takes applications on their own site. */
+  apply_url?: string | null;
 };
 
 export type Organisation = { company: string; website: string; location: string; saved: boolean };

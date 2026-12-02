@@ -317,18 +317,93 @@ def inbox(store: JobsStore, user_id: str) -> Dict[str, Any]:
 
 # --- jobs ---------------------------------------------------------------
 
+EMPLOYMENT_TYPES = {
+    "permanent": "Permanent", "contract": "Contract", "fixed_term": "Fixed term",
+    "temporary": "Temporary", "full_time": "Full-time", "part_time": "Part-time",
+}
+WORK_SETTINGS = {"onsite": "On-site", "hybrid": "Hybrid", "remote": "Remote"}
+PAY_PERIODS = {"hour": "an hour", "day": "a day", "week": "a week", "month": "a month", "year": "a year"}
+# The description, Indeed-style, in guided sections.
+SECTIONS = {
+    "about": "About us",
+    "duties": "What you'll do",
+    "requirements": "What you'll need",
+    "nice_to_have": "Nice to have",
+    "process": "How we hire",
+}
+
+
+def _rand(n: int) -> str:
+    return "R" + f"{n:,}".replace(",", " ")
+
+
+def pay_text(pay_min: Optional[int], pay_max: Optional[int], period: Optional[str]) -> Optional[str]:
+    """'R350 000 a year', 'R18 000 – R22 000 a month' or 'Up to R22 000 a month'."""
+    if not period or (pay_min is None and pay_max is None):
+        return None
+    per = PAY_PERIODS[period]
+    if pay_min is not None and pay_max is not None and pay_min != pay_max:
+        return f"{_rand(pay_min)} – {_rand(pay_max)} {per}"
+    if pay_min is None:
+        return f"Up to {_rand(pay_max)} {per}"
+    return f"{_rand(pay_min)} {per}"
+
+
+def _pay_amount(v: Any) -> Optional[int]:
+    if v in (None, ""):
+        return None
+    try:
+        n = int(float(str(v).replace(" ", "").replace(",", "").lstrip("Rr")))
+    except ValueError as exc:
+        raise JobError("Pay must be a number, like 18000.") from exc
+    if not 0 < n <= 100_000_000:
+        raise JobError("Pay must be a positive amount.")
+    return n
+
+
+def _sections(raw: Any) -> Dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    return {k: _clean(raw.get(k), 4000) for k in SECTIONS if _clean(raw.get(k), 4000)}
+
+
+def _compose(sections: Dict[str, str]) -> str:
+    return "\n\n".join(f"{SECTIONS[k]}\n{v}" for k, v in sections.items())
+
 def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
     employer = _clean(data.get("employer_user_id"), 120)
     if not employer:
         raise JobError("Sign in to post a job.", 401)
     title = _clean(data.get("title"), 120)
     company = _clean(data.get("company"), 120)
-    description = _clean(data.get("description"), 8000)
+    sections = _sections(data.get("sections"))
+    description = _compose(sections)[:12000] if sections else _clean(data.get("description"), 8000)
     # Optional: "Town, Province", just one of them, or "" if skipped.
     location = _clean(data.get("location"), 120) or ""
     website = _website(data.get("website"))
     if not (title and company and description):
         raise JobError("Title, company and description are required.")
+    if sections and "duties" not in sections:
+        raise JobError("Say what the person will do in \u201cWhat you'll do\u201d.")
+
+    pay_min, pay_max = _pay_amount(data.get("pay_min")), _pay_amount(data.get("pay_max"))
+    if pay_min is not None and pay_max is not None and pay_max < pay_min:
+        pay_min, pay_max = pay_max, pay_min
+    pay_period = data.get("pay_period") or None
+    if (pay_min is not None or pay_max is not None) and pay_period not in PAY_PERIODS:
+        raise JobError("Say whether the pay is per hour, day, week, month or year.")
+    if pay_min is None and pay_max is None:
+        pay_period = None
+
+    employment_types = [t for t in dict.fromkeys(data.get("employment_types") or []) if t in EMPLOYMENT_TYPES]
+    work_setting = data.get("work_setting") or None
+    if work_setting is not None and work_setting not in WORK_SETTINGS:
+        raise JobError("Unknown work setting.")
+    benefits = list(dict.fromkeys(_clean(b, 60) for b in (data.get("benefits") or []) if _clean(b, 60)))[:15]
+    try:
+        apply_url = _website(data.get("apply_url"))
+    except JobError as exc:
+        raise JobError("That application link doesn't look right. Paste the full link to your careers page.") from exc
 
     job_type = data.get("job_type") or "entry"
     if job_type not in JOB_TYPES:
@@ -372,11 +447,19 @@ def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
         "skills": skills,
         "certifications": certs,
         "auto_apply_bar": bar,
-        "salary": _clean(data.get("salary"), 80) or None,
+        "salary": pay_text(pay_min, pay_max, pay_period) or _clean(data.get("salary"), 80) or None,
         "closes_on": closes_on,
         "status": "open",
         "created_at": _now(),
         "website": website,
+        "pay_min": pay_min,
+        "pay_max": pay_max,
+        "pay_period": pay_period,
+        "employment_types": employment_types,
+        "work_setting": work_setting,
+        "benefits": benefits,
+        "sections": sections or None,
+        "apply_url": apply_url,
     }
     store.save_job(job)
     # The first job sets up the employer's organisation, so the next job
@@ -395,11 +478,22 @@ def public_job(job: Dict[str, Any]) -> Dict[str, Any]:
     return {
         k: job.get(k)
         for k in ("id", "company", "title", "description", "location", "job_type",
-                  "family", "skills", "salary", "closes_on", "status", "created_at", "website")
-    } | {"job_type_label": JOB_TYPES.get(job["job_type"], {}).get("label", "")}
+                  "family", "skills", "salary", "closes_on", "status", "created_at", "website",
+                  "pay_min", "pay_max", "pay_period", "work_setting", "apply_url")
+    } | {
+        "job_type_label": JOB_TYPES.get(job["job_type"], {}).get("label", ""),
+        "employment_types": [EMPLOYMENT_TYPES[t] for t in (job.get("employment_types") or []) if t in EMPLOYMENT_TYPES],
+        "work_setting_label": WORK_SETTINGS.get(job.get("work_setting") or "", None),
+        "benefits": job.get("benefits") or [],
+        "sections": [
+            {"key": k, "title": SECTIONS[k], "text": (job.get("sections") or {})[k]}
+            for k in SECTIONS if (job.get("sections") or {}).get(k)
+        ],
+    }
 
 
-def search_jobs(store: JobsStore, *, q: str = "", family: str = "", job_type: str = "", location: str = "") -> List[Dict[str, Any]]:
+def search_jobs(store: JobsStore, *, q: str = "", family: str = "", job_type: str = "", location: str = "",
+                work_setting: str = "") -> List[Dict[str, Any]]:
     jobs = store.list_open_jobs()
     today = date.today().isoformat()
     words = [w for w in q.lower().split() if w]
@@ -411,7 +505,11 @@ def search_jobs(store: JobsStore, *, q: str = "", family: str = "", job_type: st
             continue
         if job_type and j["job_type"] != job_type:
             continue
-        if location and location.lower() not in j["location"].lower():
+        remote = j.get("work_setting") == "remote"
+        # Remote jobs can be done from anywhere, so every province finds them.
+        if location and not remote and location.lower() not in (j["location"] or "").lower():
+            continue
+        if work_setting and j.get("work_setting") != work_setting:
             continue
         if words:
             hay = f"{j['title']} {j['company']} {j['description']} {' '.join(j.get('skills') or [])}".lower()
@@ -492,6 +590,10 @@ def apply_to_job(
     job = store.get_job(job_id)
     if not job or job["status"] != "open":
         raise JobError("This job is no longer taking applications.", 404)
+    if job.get("apply_url"):
+        # Applications for this job go to the employer's own site, so
+        # neither people nor auto-apply can send a CV here.
+        raise JobError("This employer takes applications on their own site.", 409)
     if source not in ("manual", "auto"):
         raise JobError("Unknown application source.")
     email = _clean(email, 200)

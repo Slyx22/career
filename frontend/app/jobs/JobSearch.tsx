@@ -25,6 +25,7 @@ export function JobSearch() {
   const [family, setFamily] = useState("");
   const [q, setQ] = useState("");
   const [location, setLocation] = useState("");
+  const [remoteOnly, setRemoteOnly] = useState(false);
   const [jobType, setJobType] = useState<JobType | "">("");
   const [jobs, setJobs] = useState<PublicJob[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -43,6 +44,7 @@ export function JobSearch() {
     if (family) p.set("family", family);
     if (jobType) p.set("job_type", jobType);
     if (location) p.set("location", location);
+    if (remoteOnly) p.set("work_setting", "remote");
     try {
       const r = await fetch(`/api/jobs?${p}`);
       const d = await r.json();
@@ -54,7 +56,7 @@ export function JobSearch() {
     } finally {
       setLoading(false);
     }
-  }, [q, family, jobType, location]);
+  }, [q, family, jobType, location, remoteOnly]);
 
   useEffect(() => {
     const t = setTimeout(search, 250);
@@ -90,6 +92,14 @@ export function JobSearch() {
             <option key={p}>{p}</option>
           ))}
         </select>
+        <button
+          type="button"
+          aria-pressed={remoteOnly}
+          onClick={() => setRemoteOnly(!remoteOnly)}
+          className={`rounded-full border px-4 py-1.5 text-sm ${remoteOnly ? "border-jacaranda bg-jacaranda/10 text-jacaranda-dark" : "border-line text-slate"}`}
+        >
+          Remote
+        </button>
         {TYPE_CHIPS.map((c) => (
           <button
             key={c.key}
@@ -117,14 +127,14 @@ export function JobSearch() {
       {jobs && jobs.length === 0 && !loading && !error && (
         <div className="glass-sheet mt-3 p-6 text-center">
           <p className="font-display text-lg font-semibold">
-            {q || family || jobType || location ? "No jobs match these filters" : "No jobs posted yet"}
+            {q || family || jobType || location || remoteOnly ? "No jobs match these filters" : "No jobs posted yet"}
           </p>
           <p className="mt-1 text-sm text-slate">
-            {q || family || jobType || location
+            {q || family || jobType || location || remoteOnly
               ? "Try another filter, or clear them to see every job."
               : "New jobs are added as employers join. Meanwhile, share your certificate so employers can find you."}
           </p>
-          {(q || family || jobType || location) ? (
+          {(q || family || jobType || location || remoteOnly) ? (
             <button type="button" className="btn-glass glass mt-4" onClick={() => { setQ(""); setFamily(""); setJobType(""); setLocation(""); }}>
               Clear filters
             </button>
@@ -153,10 +163,19 @@ export function JobSearch() {
                 >
                   <span className="block text-xs text-slate">{j.company}</span>
                   <span className="mt-1 block font-display text-[17px] font-semibold leading-snug">{j.title}</span>
-                  <span className="mt-1 block text-sm text-slate">{placeLabel(j.location)}</span>
+                  <span className="mt-1 block text-sm text-slate">
+                    {j.work_setting === "remote" ? "Remote" : placeLabel(j.location)}
+                  </span>
+                  {j.salary && <span className="mt-1 block text-sm font-medium text-ink">{j.salary}</span>}
                   <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
                     {closesLabel(j.closes_on) && <span className="rounded-full bg-sky-400/15 px-2.5 py-1 text-sky-200">{closesLabel(j.closes_on)}</span>}
                     <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-slate">{j.job_type_label}</span>
+                    {(j.employment_types || []).slice(0, 2).map((t) => (
+                      <span key={t} className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-slate">{t}</span>
+                    ))}
+                    {j.work_setting === "hybrid" && (
+                      <span className="rounded-full bg-jacaranda/20 px-2.5 py-1 text-jacaranda-dark">{j.work_setting_label}</span>
+                    )}
                   </span>
                 </button>
               </li>
@@ -169,12 +188,33 @@ export function JobSearch() {
   );
 }
 
+function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <span className="mt-0.5 text-slate" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <div>
+        <p className="text-sm font-medium text-ink">{label}</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+const pill = "rounded-lg bg-white/[0.07] px-2.5 py-1 text-sm text-ink";
+
 function JobDetail({ job }: { job: PublicJob }) {
   const [applying, setApplying] = useState(false);
   useEffect(() => setApplying(false), [job.id]);
+  const types = [...(job.employment_types || []), job.job_type_label].filter(Boolean);
+  const place = job.work_setting === "remote" ? (job.location ? `Remote · ${job.location}` : "Remote") : placeLabel(job.location);
   return (
-    <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:self-start">
-      <p className="text-sm text-slate">
+    <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto">
+      <h2 className="font-display text-2xl font-semibold leading-tight">{job.title}</h2>
+      <p className="mt-1 text-sm text-slate">
         {job.company}
         {job.website && (
           <>
@@ -185,31 +225,93 @@ function JobDetail({ job }: { job: PublicJob }) {
           </>
         )}
       </p>
-      <h2 className="mt-1 font-display text-2xl font-semibold">{job.title}</h2>
-      <p className="mt-1 text-sm text-slate">
-        {placeLabel(job.location)} · {job.job_type_label} · {job.family}
-        {job.salary && <> · {job.salary}</>}
+      <p className="text-sm text-slate">
+        {place}
+        {job.work_setting && job.work_setting !== "remote" && job.work_setting_label ? ` · ${job.work_setting_label}` : ""}
       </p>
+      {job.salary && <p className="mt-1 text-sm font-medium text-ink">{job.salary}</p>}
+
       {!applying && (
-        <div className="mt-4 flex gap-2">
-          <button type="button" className="btn-primary" onClick={() => setApplying(true)}>Apply on Sirius</button>
+        <div className="mt-4">
+          {job.apply_url ? (
+            <>
+              <a href={job.apply_url} target="_blank" rel="noopener noreferrer nofollow" className="btn-primary inline-flex items-center gap-1.5">
+                Apply on company site
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+              </a>
+              <p className="mt-2 text-xs text-slate-light">Opens {job.company}&apos;s own site. Your Sirius score isn&apos;t sent with it.</p>
+            </>
+          ) : (
+            <button type="button" className="btn-primary" onClick={() => setApplying(true)}>Apply on Sirius</button>
+          )}
         </div>
       )}
       {applying ? (
         <ApplyForm job={job} onCancel={() => setApplying(false)} />
       ) : (
         <>
+          <div className="mt-6 space-y-4 border-t border-line pt-5">
+            <h3 className="font-display text-lg font-semibold">Job details</h3>
+            {job.salary && (
+              <DetailRow label="Pay" icon={<><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></>}>
+                <span className={pill}>{job.salary}</span>
+              </DetailRow>
+            )}
+            {types.length > 0 && (
+              <DetailRow label="Job type" icon={<><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></>}>
+                {types.map((t) => <span key={t} className={pill}>{t}</span>)}
+              </DetailRow>
+            )}
+            <DetailRow label="Location" icon={<><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>}>
+              {(job.location || job.work_setting !== "remote") && <span className={pill}>{placeLabel(job.location)}</span>}
+              {job.work_setting_label && <span className={pill}>{job.work_setting_label}</span>}
+            </DetailRow>
+            {job.closes_on && (
+              <DetailRow label="Closes" icon={<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>}>
+                <span className={pill}>{new Date(job.closes_on).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}</span>
+              </DetailRow>
+            )}
+          </div>
+
+          {(job.benefits?.length ?? 0) > 0 && (
+            <div className="mt-6 border-t border-line pt-5">
+              <h3 className="font-display text-lg font-semibold">Benefits</h3>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {job.benefits!.map((b) => (
+                  <li key={b} className="flex items-start gap-2 text-sm">
+                    <span className="mt-0.5 text-emerald-300" aria-hidden="true">✓</span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {job.skills.length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-sm font-medium">Skills this job looks for</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-6 border-t border-line pt-5">
+              <h3 className="font-display text-lg font-semibold">Skills this job looks for</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
                 {job.skills.map((s) => <span key={s} className="rounded-full bg-ink/[0.06] px-3 py-1 text-sm">{s}</span>)}
               </div>
             </div>
           )}
+
           <div className="mt-6 border-t border-line pt-5">
-            <h3 className="text-sm font-medium">About the job</h3>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate">{job.description}</p>
+            <h3 className="font-display text-lg font-semibold">Full job description</h3>
+            {job.sections && job.sections.length > 0 ? (
+              <div className="mt-3 space-y-5">
+                {job.sections.map((sec) => (
+                  <div key={sec.key}>
+                    <h4 className="text-sm font-semibold text-ink">{sec.title}</h4>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate">{sec.text}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate">{job.description}</p>
+            )}
           </div>
         </>
       )}

@@ -6,8 +6,11 @@ import Link from "next/link";
 import type { CareerSuggestion, JobType, Organisation } from "@/lib/jobs";
 import { formatLocation, parseLocation } from "@/lib/locations";
 import { LocationPicker } from "./LocationPicker";
+import { ApplyMethod } from "./ApplyMethod";
+import { JobDetailsFields, WorkSettingPicker, type SectionKey } from "./JobDetailsFields";
 
 type Meta = { families: string[]; job_types: { key: JobType; label: string; bar: number }[]; auto_apply_cap: number };
+const URL_RE = /^[^\s@/]+\.[^\s@]{2,}/;
 type Provider = { key: string; name: string };
 
 const field = "glass-field px-4 py-3 text-[15px]";
@@ -29,8 +32,18 @@ export function PostJobForm() {
   const [town, setTown] = useState("");
   const location = formatLocation(town, province);
   const [jobType, setJobType] = useState<JobType>("entry");
-  const [description, setDescription] = useState("");
-  const [salary, setSalary] = useState("");
+  const [workSetting, setWorkSetting] = useState("");
+  // Step 2: the job itself
+  const [sections, setSections] = useState<Partial<Record<SectionKey, string>>>({});
+  const [employmentTypes, setEmploymentTypes] = useState<string[]>([]);
+  const [payMode, setPayMode] = useState<"exact" | "range">("exact");
+  const [payMin, setPayMin] = useState("");
+  const [payMax, setPayMax] = useState("");
+  const [payPeriod, setPayPeriod] = useState("month");
+  const [benefits, setBenefits] = useState<string[]>([]);
+  // Step 4: how people apply
+  const [applyMode, setApplyMode] = useState<"sirius" | "external">("sirius");
+  const [applyUrl, setApplyUrl] = useState("");
   const [closesOn, setClosesOn] = useState("");
 
   // Step 2
@@ -69,17 +82,35 @@ export function PostJobForm() {
     fetch("/api/jobs/lookup?kind=certifications").then((r) => r.json()).then(setProviders).catch(() => {});
   }, []);
 
+  // Each step starts at the top.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+
   const typeInfo = meta?.job_types.find((t) => t.key === jobType);
   const recommended = typeInfo?.bar ?? 50;
 
-  async function toStep2() {
+  function toStep2() {
     setError("");
-    if (!title.trim() || !company.trim() || !description.trim()) {
-      setError("Fill in the job title, company and description.");
+    if (!title.trim() || !company.trim()) {
+      setError("Fill in the job title and company.");
       return;
     }
-    if (website.trim() && !/^[^\s@/]+\.[^\s@]{2,}/.test(website.trim())) {
+    if (website.trim() && !URL_RE.test(website.trim())) {
       setError("That website doesn't look right. Try something like kopano.co.za.");
+      return;
+    }
+    setStep(2);
+  }
+
+  async function toStep3() {
+    setError("");
+    if (!sections.duties?.trim()) {
+      setError("Say what the person will do in \u201cWhat you'll do\u201d.");
+      return;
+    }
+    if (payMode === "range" && payMax && !payMin) {
+      setError("Add the lowest pay too, or switch to one amount.");
       return;
     }
     setBusy(true);
@@ -88,8 +119,8 @@ export function PostJobForm() {
       const d = await r.json();
       const list: CareerSuggestion[] = d.suggestions || [];
       setSuggestions(list);
-      if (list[0]) pickCareer(list[0]);
-      setStep(2);
+      if (list[0] && !careerSlug) pickCareer(list[0]);
+      setStep(3);
     } catch {
       setError("Couldn't reach Sirius. Try again.");
     } finally {
@@ -103,27 +134,38 @@ export function PostJobForm() {
     setSkills(c.skills.slice(0, 6));
   }
 
-  function toStep3() {
+  function toStep4() {
     setError("");
     if (!careerSlug) {
       setError("Pick the role this job is closest to.");
       return;
     }
     setBar(recommended);
-    setStep(3);
+    setStep(4);
   }
 
   async function submit() {
-    setBusy(true);
     setError("");
+    if (applyMode === "external" && !URL_RE.test(applyUrl.trim())) {
+      setError("Add the link where people apply on your site, or choose \u201cOn Sirius\u201d.");
+      return;
+    }
+    setBusy(true);
     try {
       const r = await fetch("/api/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title, company, location, website, description,
+          title, company, location, website,
+          sections,
+          work_setting: workSetting || null,
+          employment_types: employmentTypes,
+          pay_min: payMin || null,
+          pay_max: payMode === "range" ? payMax || null : null,
+          pay_period: payMin || payMax ? payPeriod : null,
+          benefits,
+          apply_url: applyMode === "external" ? applyUrl.trim() : null,
           job_type: jobType,
-          salary: salary || null,
           closes_on: closesOn || null,
           career_slug: careerSlug,
           family,
@@ -152,7 +194,7 @@ export function PostJobForm() {
 
   return (
     <div className="glass-sheet mx-auto max-w-2xl p-5 sm:p-7">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-light">Post a job · step {step} of 3</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-light">Post a job · step {step} of 4</p>
 
       {step === 1 && (
         <div className="mt-4 space-y-4">
@@ -202,9 +244,10 @@ export function PostJobForm() {
               setTown(v.town);
             }}
           />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <WorkSettingPicker value={workSetting} onChange={setWorkSetting} />
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={label} htmlFor="type">Job type</label>
+              <label className={label} htmlFor="type">Level</label>
               <select id="type" className={field} value={jobType} onChange={(e) => setJobType(e.target.value as JobType)}>
                 {(meta?.job_types || []).map((t) => (
                   <option key={t.key} value={t.key}>{t.label}</option>
@@ -212,22 +255,33 @@ export function PostJobForm() {
               </select>
             </div>
             <div>
-              <label className={label} htmlFor="salary">Pay <span className="font-normal text-slate">optional</span></label>
-              <input id="salary" className={field} value={salary} onChange={(e) => setSalary(e.target.value)} placeholder="R18k–22k / month" />
-            </div>
-            <div>
               <label className={label} htmlFor="closes">Closes <span className="font-normal text-slate">optional</span></label>
               <input id="closes" type="date" className={field} value={closesOn} onChange={(e) => setClosesOn(e.target.value)} />
             </div>
-          </div>
-          <div>
-            <label className={label} htmlFor="desc">Description</label>
-            <textarea id="desc" rows={6} className={field} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the person will do, and what you're looking for." />
           </div>
         </div>
       )}
 
       {step === 2 && (
+        <JobDetailsFields
+          sections={sections}
+          setSection={(k, v) => setSections((x) => ({ ...x, [k]: v }))}
+          employmentTypes={employmentTypes}
+          setEmploymentTypes={setEmploymentTypes}
+          payMode={payMode}
+          setPayMode={setPayMode}
+          payMin={payMin}
+          setPayMin={setPayMin}
+          payMax={payMax}
+          setPayMax={setPayMax}
+          payPeriod={payPeriod}
+          setPayPeriod={setPayPeriod}
+          benefits={benefits}
+          setBenefits={setBenefits}
+        />
+      )}
+
+      {step === 3 && (
         <div className="mt-4 space-y-6">
           <div>
             <h2 className="font-display text-lg font-semibold">Closest role</h2>
@@ -305,9 +359,11 @@ export function PostJobForm() {
         </div>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <div className="mt-4 space-y-5">
-          <h2 className="font-display text-lg font-semibold">Who reaches you</h2>
+          <ApplyMethod mode={applyMode} setMode={setApplyMode} url={applyUrl} setUrl={setApplyUrl} cap={meta?.auto_apply_cap ?? 20} />
+          {applyMode === "sirius" && (<>
+          <h2 className="border-t border-line pt-5 font-display text-lg font-semibold">Who reaches you</h2>
           <div className="space-y-2 text-sm">
             <div className="rounded-2xl bg-ink/[0.04] p-4">
               <span className="font-medium">Manual applications</span>
@@ -363,6 +419,7 @@ export function PostJobForm() {
               </p>
             )}
           </div>
+          </>)}
         </div>
       )}
 
@@ -372,14 +429,15 @@ export function PostJobForm() {
         {step > 1 ? (
           <button type="button" className="btn-glass" onClick={() => setStep(step - 1)} disabled={busy}>Back</button>
         ) : <span />}
-        {step === 1 && <button type="button" className="btn-primary" onClick={toStep2} disabled={busy}>{busy ? "Finding the role…" : "Next"}</button>}
-        {step === 2 && (
+        {step === 1 && <button type="button" className="btn-primary" onClick={toStep2}>Next</button>}
+        {step === 2 && <button type="button" className="btn-primary" onClick={toStep3} disabled={busy}>{busy ? "Finding the role…" : "Next"}</button>}
+        {step === 3 && (
           <div className="flex gap-2">
-            {certs.length === 0 && <button type="button" className="btn-glass" onClick={toStep3}>Skip</button>}
-            <button type="button" className="btn-primary" onClick={toStep3}>Continue</button>
+            {certs.length === 0 && <button type="button" className="btn-glass" onClick={toStep4}>Skip</button>}
+            <button type="button" className="btn-primary" onClick={toStep4}>Continue</button>
           </div>
         )}
-        {step === 3 && <button type="button" className="btn-primary" onClick={submit} disabled={busy}>{busy ? "Posting…" : "Post job"}</button>}
+        {step === 4 && <button type="button" className="btn-primary" onClick={submit} disabled={busy}>{busy ? "Posting…" : "Post job"}</button>}
       </div>
     </div>
   );
