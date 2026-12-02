@@ -18,7 +18,10 @@ export type PublicJob = {
   closes_on: string | null;
   status: string;
   created_at: string;
+  website?: string | null;
 };
+
+export type Organisation = { company: string; website: string; location: string; saved: boolean };
 
 export type EmployerJob = PublicJob & {
   career_slug: string;

@@ -49,6 +49,22 @@ class JobIn(BaseModel):
     auto_apply_bar: Optional[int] = None
     salary: Optional[str] = None
     closes_on: Optional[str] = None
+    website: Optional[str] = None
+
+
+class OrganisationIn(BaseModel):
+    company: str
+    website: Optional[str] = None
+    location: Optional[str] = None
+
+
+class FaultIn(BaseModel):
+    message: str
+    email: Optional[str] = None
+    page: Optional[str] = None
+    user_id: Optional[str] = None
+    user_agent: Optional[str] = None
+    emailed: bool = False
 
 
 class StatusIn(BaseModel):
@@ -150,6 +166,21 @@ def profile_route(user_id: str, store: JobsStore = Depends(_jobs)):
 @router.post("/profile/{user_id}/role")
 def role_route(user_id: str, body: RoleIn, store: JobsStore = Depends(_jobs)):
     return _run(service.set_role, store, user_id, body.role)
+
+
+@router.get("/profile/{user_id}/organisation")
+def organisation_route(user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(service.get_organisation, store, user_id)
+
+
+@router.post("/profile/{user_id}/organisation")
+def organisation_save_route(user_id: str, body: OrganisationIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.set_organisation, store, user_id, body.model_dump())
+
+
+@router.post("/faults")
+def fault_route(body: FaultIn, store: JobsStore = Depends(_jobs)):
+    return _run(service.save_fault_report, store, body.model_dump())
 
 
 @router.post("/profile/{user_id}/cv-check")

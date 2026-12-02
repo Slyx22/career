@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from urllib.parse import urlparse
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -52,6 +53,19 @@ def _now() -> str:
 
 def _clean(value: Optional[str], limit: int) -> str:
     return (value or "").strip()[:limit]
+
+
+def _website(value: Optional[str]) -> Optional[str]:
+    """A tidy https address, None if left empty, or an error if it isn't one."""
+    v = _clean(value, 200)
+    if not v:
+        return None
+    if not re.match(r"^https?://", v, re.I):
+        v = "https://" + v
+    u = urlparse(v)
+    if u.scheme not in ("http", "https") or "." not in u.netloc or " " in v or "@" in u.netloc:
+        raise JobError("That website doesn't look right. Try something like kopano.co.za.")
+    return v
 
 
 # --- notifications ------------------------------------------------------
@@ -153,6 +167,35 @@ def set_role(store: JobsStore, user_id: str, role: str) -> Dict[str, Any]:
         raise JobError("Pick employer, job seeker or CV check.")
     store.upsert_profile({"user_id": user_id, "role": role, "updated_at": _now()})
     return get_profile(store, user_id)
+
+
+def get_organisation(store: JobsStore, user_id: str) -> Dict[str, Any]:
+    """The employer's saved organisation: filled in on every new job."""
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    p = store.get_profile(user_id) or {}
+    return {
+        "company": p.get("org_company") or "",
+        "website": p.get("org_website") or "",
+        "location": p.get("org_location") or "",
+        "saved": bool(p.get("org_company")),
+    }
+
+
+def set_organisation(store: JobsStore, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    if not user_id:
+        raise JobError("Sign in first.", 401)
+    company = _clean(data.get("company"), 120)
+    if not company:
+        raise JobError("Add your organisation's name.")
+    store.upsert_profile({
+        "user_id": user_id,
+        "org_company": company,
+        "org_website": _website(data.get("website")) or "",
+        "org_location": _clean(data.get("location"), 120),
+        "updated_at": _now(),
+    })
+    return get_organisation(store, user_id)
 
 
 def record_cv_check(store: JobsStore, analyses: Repository, user_id: str, analysis_id: str) -> Dict[str, Any]:
@@ -283,6 +326,7 @@ def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
     description = _clean(data.get("description"), 8000)
     # Optional: "Town, Province", just one of them, or "" if skipped.
     location = _clean(data.get("location"), 120) or ""
+    website = _website(data.get("website"))
     if not (title and company and description):
         raise JobError("Title, company and description are required.")
 
@@ -332,8 +376,16 @@ def create_job(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
         "closes_on": closes_on,
         "status": "open",
         "created_at": _now(),
+        "website": website,
     }
     store.save_job(job)
+    # The first job sets up the employer's organisation, so the next job
+    # starts with it filled in. Later jobs don't change it.
+    if not (store.get_profile(employer) or {}).get("org_company"):
+        store.upsert_profile({
+            "user_id": employer, "org_company": company, "org_website": website or "",
+            "org_location": location, "updated_at": _now(),
+        })
     return public_job(job)
 
 
@@ -343,7 +395,7 @@ def public_job(job: Dict[str, Any]) -> Dict[str, Any]:
     return {
         k: job.get(k)
         for k in ("id", "company", "title", "description", "location", "job_type",
-                  "family", "skills", "salary", "closes_on", "status", "created_at")
+                  "family", "skills", "salary", "closes_on", "status", "created_at", "website")
     } | {"job_type_label": JOB_TYPES.get(job["job_type"], {}).get("label", "")}
 
 
@@ -516,3 +568,25 @@ def certification_options(store: JobsStore, family: str = "") -> Dict[str, Any]:
         "all": CERTIFICATION_PROVIDERS,
         "share_by_key": share,  # empty until enough employers have answered
     }
+
+
+# --- fault reports --------------------------------------------------------
+
+def save_fault_report(store: JobsStore, data: Dict[str, Any]) -> Dict[str, Any]:
+    """Keeps every "Report a fault" message. The website emails it to us;
+    this copy means none are lost if the email fails."""
+    message = _clean(data.get("message"), 4000)
+    if len(message) < 5:
+        raise JobError("Tell us a little about what went wrong.")
+    report = {
+        "id": str(uuid.uuid4()),
+        "user_id": _clean(data.get("user_id"), 120) or None,
+        "email": _clean(data.get("email"), 200) or None,
+        "page": _clean(data.get("page"), 300) or None,
+        "message": message,
+        "user_agent": _clean(data.get("user_agent"), 300) or None,
+        "emailed": bool(data.get("emailed")),
+        "created_at": _now(),
+    }
+    store.save_fault_report(report)
+    return {"id": report["id"]}
