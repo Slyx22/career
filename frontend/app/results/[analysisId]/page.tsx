@@ -7,6 +7,10 @@ import { GenerateCertificateButton } from "@/components/GenerateCertificateButto
 import { TrackView } from "@/components/TrackView";
 import { CvBasicsCard, PrivacyNotice, SaChecklist } from "@/components/ResultsGuidance";
 import { fetchAnalysis } from "@/lib/serverApi";
+import { BackToApplication } from "@/components/BackToApplication";
+import { safeReturnPath } from "@/lib/returnPath";
+import { getAutoApply, getProfile, verifiedUserId } from "@/lib/jobsServer";
+import { AutoApplyPick } from "./AutoApplyPick";
 import { SkillBreakdownItem } from "@/lib/types";
 
 // Job-specific groups first, broad skills after, tools last.
@@ -33,10 +37,14 @@ export const metadata = { robots: { index: false, follow: false } };
 
 export default async function ResultsPage({
   params,
+  searchParams,
 }: {
   params: { analysisId: string };
+  searchParams: { from?: string };
 }) {
   const analysis = await fetchAnalysis(params.analysisId);
+  // Opened from the apply panel ("Why 72%?"): offer the way back.
+  const returnTo = safeReturnPath(searchParams.from);
 
   if (!analysis) {
     return (
@@ -62,12 +70,25 @@ export default async function ResultsPage({
 
   const grouped = groupByCategory(analysis.skill_breakdown);
 
+  // Straight after their own check: show where this career stands among
+  // their 3 auto-apply picks.
+  let pick: { family: string; families: string[] } | null = null;
+  if (!returnTo) {
+    const userId = await verifiedUserId();
+    const profile = userId ? await getProfile(userId) : null;
+    if (userId && profile?.last_analysis_id === analysis.analysis_id) {
+      const auto = await getAutoApply(userId, analysis.career_slug);
+      if (auto?.career_family) pick = { family: auto.career_family, families: auto.families };
+    }
+  }
+
   const reqs = analysis.sa_requirements ?? [];
 
   return (
     <div className="min-h-screen">
       <Header />
       <main className="page-top mx-auto max-w-3xl space-y-5 px-4 sm:px-6">
+        {returnTo && <BackToApplication from={returnTo} />}
         <TrackView
           event="results_view"
           career={analysis.career_slug}
@@ -102,12 +123,16 @@ export default async function ResultsPage({
               careerSlug={analysis.career_slug}
               careerLabel={analysis.career}
             />
-            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-ink/[0.07] pt-5">
-              <p className="flex-1 text-sm text-slate">Shared it? Now find jobs where your score counts.</p>
-              <Link href="/jobs" className="btn-glass glass">Find jobs →</Link>
-            </div>
+            {!returnTo && (
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-ink/[0.07] pt-5">
+                <p className="flex-1 text-sm text-slate">Shared it? Now find jobs where your score counts.</p>
+                <Link href="/jobs" className="btn-glass glass">Find jobs →</Link>
+              </div>
+            )}
           </div>
         </section>
+
+        {pick && <AutoApplyPick family={pick.family} initialFamilies={pick.families} career={analysis.career} />}
 
         <section className="glass-sheet p-6 sm:p-8">
           <h2 className="font-display text-xl font-semibold tracking-tight">Your next steps</h2>

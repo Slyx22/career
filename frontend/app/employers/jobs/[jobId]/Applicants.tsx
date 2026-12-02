@@ -51,7 +51,9 @@ export function Applicants({ initial }: { initial: Application[] }) {
 
   return (
     <div className="mt-6 space-y-3">
-      <p className="text-sm text-slate">{apps.length} applicants · best match first</p>
+      <p className="text-sm text-slate">
+        {apps.length} applicant{apps.length === 1 ? "" : "s"} · best match first, whether they applied themselves or were auto-matched
+      </p>
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       {apps.map((a, i) => {
         const open = openId === a.id;
@@ -62,7 +64,11 @@ export function Applicants({ initial }: { initial: Application[] }) {
               <span className="flex-1">
                 <span className="font-display text-lg font-semibold">{a.first_name} {a.surname}</span>
                 <span className="ml-2 text-xs text-slate">
-                  {a.source === "auto" && <span className="mr-2 rounded-full bg-jacaranda/15 px-2 py-0.5 font-medium text-jacaranda-dark">Auto-matched</span>}
+                  {a.source === "auto" ? (
+                    <span className="mr-2 rounded-full bg-jacaranda/15 px-2 py-0.5 font-medium text-jacaranda-dark" title="Sirius sent this CV because it cleared your auto-apply bar">Auto-matched</span>
+                  ) : (
+                    <span className="mr-2 rounded-full bg-sky-400/15 px-2 py-0.5 font-medium text-sky-200" title="This person applied themselves">Applied themselves</span>
+                  )}
                   {a.status !== "new" && <span className="rounded-full bg-ink/[0.06] px-2 py-0.5">{STATUS_LABEL[a.status]}</span>}
                 </span>
               </span>

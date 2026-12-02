@@ -51,6 +51,10 @@ async def analyze_endpoint(
     career: str = Form(...),
     career_title: Optional[str] = Form(None),
     file: UploadFile = File(...),
+    # Set by the website's server (never the browser) for signed-in users
+    # who ticked "Save this CV to my account".
+    user_id: Optional[str] = Form(None),
+    save_cv: Optional[str] = Form(None),
     store: Repository = Depends(get_repository),
 ):
     # The file type is worked out from the file's content (see
@@ -74,6 +78,21 @@ async def analyze_endpoint(
         )
     except AnalysisError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    if user_id and save_cv == "yes":
+        from app.extractors.cv_extractor import CVExtractionError, extract_cv
+        from app.jobs import auto_apply
+        from app.jobs.service import JobError
+        from app.jobs.store import get_jobs_store
+
+        try:
+            text = extract_cv(file.filename or "", file_bytes).raw_text
+            result.saved_cv_id = auto_apply.save_cv(
+                get_jobs_store(), user_id, text=text, first_name=first_name, surname=surname,
+                filename=file.filename or "", career=result.career,
+            )
+        except (CVExtractionError, JobError):
+            pass  # the check itself worked; saving is a bonus
 
     return result
 

@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StepGate } from "@/components/StepGate";
+import { Suspense } from "react";
 import { JobSearch } from "./JobSearch";
 
 export const metadata = {
@@ -16,7 +17,9 @@ export default function JobsPage() {
       <Header />
       <main className="page-top mx-auto max-w-6xl px-4 sm:px-6">
         <StepGate next="/jobs" needCv title="Sign in to see jobs" text="It's free. Check your CV once, then apply for jobs with your readiness score attached.">
-          <JobSearch />
+          <Suspense fallback={null}>
+            <JobSearch />
+          </Suspense>
         </StepGate>
       </main>
       <Footer />

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JobType, PublicJob } from "@/lib/jobs";
+import { ApplyPanel } from "./ApplyPanel";
 import { PROVINCES, placeLabel } from "@/lib/locations";
 
 const TYPE_CHIPS: { key: JobType; label: string }[] = [
@@ -21,16 +23,46 @@ function closesLabel(d: string | null) {
 }
 
 export function JobSearch() {
+  // Everything on screen lives in the address too (filters, the open job,
+  // the apply panel, the chosen CV), so coming Back from an evaluation
+  // restores exactly this spot.
+  const sp = useSearchParams();
+  const pathname = usePathname() || "/jobs";
   const [families, setFamilies] = useState<string[]>([]);
-  const [family, setFamily] = useState("");
-  const [q, setQ] = useState("");
-  const [location, setLocation] = useState("");
-  const [remoteOnly, setRemoteOnly] = useState(false);
-  const [jobType, setJobType] = useState<JobType | "">("");
+  const [family, setFamily] = useState(sp.get("family") || "");
+  const [q, setQ] = useState(sp.get("q") || "");
+  const [location, setLocation] = useState(sp.get("province") || "");
+  const [remoteOnly, setRemoteOnly] = useState(sp.get("remote") === "1");
+  const [jobType, setJobType] = useState<JobType | "">((sp.get("type") as JobType) || "");
   const [jobs, setJobs] = useState<PublicJob[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(sp.get("job"));
+  const [applying, setApplying] = useState(sp.get("apply") === "1");
+  const [cvId, setCvId] = useState<string | null>(sp.get("cv"));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const restoring = useRef(sp.get("apply") === "1");
+
+  // Mirror the state into the address with replaceState: no new history
+  // entries, so Back always goes to the page they were really on before.
+  useEffect(() => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (family) p.set("family", family);
+    if (jobType) p.set("type", jobType);
+    if (location) p.set("province", location);
+    if (remoteOnly) p.set("remote", "1");
+    if (selected) p.set("job", selected);
+    if (selected && applying) p.set("apply", "1");
+    if (selected && applying && cvId) p.set("cv", cvId);
+    const next = `${pathname}${p.toString() ? `?${p}` : ""}`;
+    if (next !== window.location.pathname + window.location.search) window.history.replaceState(null, "", next);
+  }, [q, family, jobType, location, remoteOnly, selected, applying, cvId, pathname]);
+
+  function select(id: string | null) {
+    setSelected(id);
+    setApplying(false);
+    setCvId(null);
+  }
 
   useEffect(() => {
     fetch("/api/jobs/lookup?kind=meta").then((r) => r.json()).then((d) => setFamilies(d.families || [])).catch(() => {});
@@ -50,7 +82,12 @@ export function JobSearch() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       setJobs(d.jobs);
-      setSelected((s) => (d.jobs.some((j: PublicJob) => j.id === s) ? s : d.jobs[0]?.id ?? null));
+      setSelected((s) => {
+        if (d.jobs.some((j: PublicJob) => j.id === s)) return s;
+        setApplying(false);
+        setCvId(null);
+        return d.jobs[0]?.id ?? null;
+      });
     } catch {
       setError("Couldn't load jobs. Try again in a moment.");
     } finally {
@@ -64,6 +101,13 @@ export function JobSearch() {
   }, [search]);
 
   const job = jobs?.find((j) => j.id === selected) || null;
+
+  // Back from an evaluation: bring the application back into view.
+  useEffect(() => {
+    if (!restoring.current || !job) return;
+    restoring.current = false;
+    requestAnimationFrame(() => document.getElementById("job-detail")?.scrollIntoView({ block: "start" }));
+  }, [job]);
 
   return (
     <div>
@@ -135,7 +179,7 @@ export function JobSearch() {
               : "New jobs are added as employers join. Meanwhile, share your certificate so employers can find you."}
           </p>
           {(q || family || jobType || location || remoteOnly) ? (
-            <button type="button" className="btn-glass glass mt-4" onClick={() => { setQ(""); setFamily(""); setJobType(""); setLocation(""); }}>
+            <button type="button" className="btn-glass glass mt-4" onClick={() => { setQ(""); setFamily(""); setJobType(""); setLocation(""); setRemoteOnly(false); }}>
               Clear filters
             </button>
           ) : (
@@ -152,7 +196,7 @@ export function JobSearch() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelected(j.id);
+                    if (j.id !== selected) select(j.id);
                     // Phones: the details sit under the list, so bring them into view.
                     if (window.matchMedia("(max-width: 767px)").matches) {
                       setTimeout(() => document.getElementById("job-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -181,7 +225,18 @@ export function JobSearch() {
               </li>
             ))}
           </ul>
-          {job && <JobDetail job={job} />}
+          {job && (
+            <JobDetail
+              job={job}
+              applying={applying}
+              setApplying={(v) => {
+                setApplying(v);
+                if (!v) setCvId(null);
+              }}
+              cvId={cvId}
+              setCvId={setCvId}
+            />
+          )}
         </div>
       )}
     </div>
@@ -206,9 +261,19 @@ function DetailRow({ icon, label, children }: { icon: React.ReactNode; label: st
 
 const pill = "rounded-lg bg-white/[0.07] px-2.5 py-1 text-sm text-ink";
 
-function JobDetail({ job }: { job: PublicJob }) {
-  const [applying, setApplying] = useState(false);
-  useEffect(() => setApplying(false), [job.id]);
+function JobDetail({
+  job,
+  applying,
+  setApplying,
+  cvId,
+  setCvId,
+}: {
+  job: PublicJob;
+  applying: boolean;
+  setApplying: (v: boolean) => void;
+  cvId: string | null;
+  setCvId: (id: string | null) => void;
+}) {
   const types = [...(job.employment_types || []), job.job_type_label].filter(Boolean);
   const place = job.work_setting === "remote" ? (job.location ? `Remote · ${job.location}` : "Remote") : placeLabel(job.location);
   return (
@@ -249,7 +314,7 @@ function JobDetail({ job }: { job: PublicJob }) {
         </div>
       )}
       {applying ? (
-        <ApplyForm job={job} onCancel={() => setApplying(false)} />
+        <ApplyPanel job={job} cvId={cvId} setCvId={setCvId} onCancel={() => setApplying(false)} />
       ) : (
         <>
           <div className="mt-6 space-y-4 border-t border-line pt-5">
@@ -316,88 +381,5 @@ function JobDetail({ job }: { job: PublicJob }) {
         </>
       )}
     </article>
-  );
-}
-
-type ApplyResult = { applied: boolean; analysis_id?: string; message?: string; next_steps?: string[] };
-
-function ApplyForm({ job, onCancel }: { job: PublicJob; onCancel: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<ApplyResult | null>(null);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  useEffect(() => {
-    fetch("/api/me/notifications").then((r) => setSignedIn(r.ok)).catch(() => setSignedIn(null));
-  }, []);
-
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    const form = new FormData(e.currentTarget);
-    if (!(form.get("file") as File)?.size) {
-      setError("Add your CV.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const r = await fetch(`/api/jobs/${job.id}/apply`, { method: "POST", body: form });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
-      setResult(d);
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : "Couldn't send your application.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (result?.applied) {
-    return (
-      <div className="mt-5 rounded-2xl bg-emerald-500/15 p-5">
-        <p className="font-display text-lg font-semibold text-emerald-200">Application sent</p>
-        <p className="mt-1 text-sm text-emerald-200">
-          {job.company} now has your CV and its readiness score for this job.{" "}
-          {signedIn ? "Updates from them will appear in your notifications." : "You'll hear from them directly."}
-        </p>
-        {result.analysis_id && (
-          <Link href={`/results/${result.analysis_id}`} className="mt-3 inline-block text-sm font-medium underline">
-            See how to strengthen your CV for jobs like this
-          </Link>
-        )}
-      </div>
-    );
-  }
-
-  const f = "glass-field px-3 py-2.5 text-sm";
-  return (
-    <form onSubmit={submit} className="mt-5 space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <input name="first_name" required className={f} placeholder="First name" aria-label="First name" />
-        <input name="surname" required className={f} placeholder="Surname" aria-label="Surname" />
-        <input name="email" type="email" required className={f} placeholder="name@example.com" aria-label="Email" />
-        <input name="phone" className={f} placeholder="Phone (optional)" aria-label="Phone" />
-      </div>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Your CV</span>
-        <input name="file" type="file" accept=".pdf,.doc,.docx,.rtf,.txt" className="text-sm" />
-      </label>
-      {signedIn === false && (
-        <p className="rounded-2xl bg-white/[0.06] p-3 text-sm text-slate">
-          <span className="font-medium text-ink">Sign in first to get updates.</span> Signed-in applicants are told when the
-          employer reviews, shortlists or hires them. Use the account button at the top right.
-        </p>
-      )}
-      <label className="flex items-start gap-2 text-sm text-slate">
-        <input type="checkbox" name="consent" value="yes" required className="mt-1" />
-        <span>
-          Share my CV, readiness score and contact details with {job.company}. See the <Link href="/privacy" className="underline">Privacy Policy</Link>.
-        </span>
-      </label>
-      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-      <div className="flex gap-2">
-        <button type="submit" className="btn-primary" disabled={busy}>{busy ? "Scoring and sending…" : "Send application"}</button>
-        <button type="button" className="btn-glass" onClick={onCancel} disabled={busy}>Cancel</button>
-      </div>
-    </form>
   );
 }

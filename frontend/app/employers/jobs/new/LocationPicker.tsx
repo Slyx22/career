@@ -53,9 +53,9 @@ export function LocationPicker({
         )}
       </div>
       <p className="mt-1 rounded-2xl bg-sky-400/10 px-3.5 py-2.5 text-sm leading-relaxed text-slate">
-        <span className="font-medium text-ink">Worth adding.</span> Job seekers search by province, so jobs with a
-        location show up for people nearby. Applicants also know if they can get there, so you get fewer CVs from
-        people who can&apos;t travel. Add a province, a town, or both.
+        <span className="font-medium text-ink">Worth adding.</span> Job seekers search by province, and auto-apply
+        only sends CVs to jobs in places people chose, so a job without a location gets no auto-applicants.
+        Applicants also know if they can get there. Add a province, a town, or both.
       </p>
 
       <p className="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-slate-light">Province</p>

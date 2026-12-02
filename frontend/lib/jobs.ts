@@ -98,6 +98,8 @@ export type MyApplication = {
   company: string;
   location: string;
   job_status: string;
+  /** Auto-apply only: why this job was picked. */
+  match_reasons?: MatchReason[] | null;
 };
 
 /** Indeed-style wording for each update. */
@@ -150,3 +152,36 @@ export type Thread = {
   reason: "applicant_signed_out" | "employer_first" | null;
   messages: { id: string; mine: boolean; body: string; created_at: string; read_at: string | null }[];
 };
+
+// Saved CVs and auto-apply (see python-engine/app/jobs/auto_apply.py).
+export type AutoApplyStatus = {
+  enabled: boolean;
+  families: string[];
+  provinces: string[];
+  remote: boolean;
+  cv_id: string | null;
+  email: string;
+  phone: string;
+  ready: boolean;
+  max_picks: number;
+  cap: number;
+  all_families: string[];
+  provinces_all: string[];
+  cvs: SavedCv[];
+  career_family?: string | null;
+  is_pick?: boolean;
+};
+export type SavedCv = {
+  id: string;
+  first_name: string;
+  surname: string;
+  filename: string;
+  careers: string[];
+  first_line: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MatchReason = { kind: "location" | "industry" | "skills" | "education"; title: string; detail: string; items?: string[] };
+
+export type RankedCv = SavedCv & { score: number; strengths: string[] };

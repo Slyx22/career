@@ -7,12 +7,12 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.db.interface import Repository
 from app.db.local_store import get_store
-from app.jobs import service
+from app.jobs import auto_apply, service
 from app.jobs.catalog import JOB_TYPES, family_names, recommended_bar, suggest_careers
 from app.jobs.store import JobsStore, get_jobs_store
 
@@ -133,8 +133,19 @@ def list_jobs(q: str = "", family: str = "", job_type: str = "", location: str =
 
 
 @router.post("")
-def create(job: JobIn, store: JobsStore = Depends(_jobs)):
-    return _run(service.create_job, store, job.model_dump())
+def create(job: JobIn, background: BackgroundTasks, store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
+    created = _run(service.create_job, store, job.model_dump())
+    # Smart auto-apply: send the new job the best-matching CVs, after the
+    # employer already has their answer.
+    background.add_task(_safe, auto_apply.auto_apply_for_job, store, analyses, created["id"])
+    return created
+
+
+def _safe(fn, *args):
+    try:
+        fn(*args)
+    except Exception as exc:  # never let a background run take the engine down
+        print(f"[auto-apply] {fn.__name__} failed: {exc}")
 
 
 @router.get("/employer/{employer_user_id}")
@@ -199,7 +210,74 @@ def fault_route(body: FaultIn, store: JobsStore = Depends(_jobs)):
 
 @router.post("/profile/{user_id}/cv-check")
 def cv_check_route(user_id: str, body: CvCheckIn, store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
-    return _run(service.record_cv_check, store, analyses, user_id, body.analysis_id)
+    profile = _run(service.record_cv_check, store, analyses, user_id, body.analysis_id)
+    # Each career checked adds its industry to the auto-apply picks (up to 3).
+    a = analyses.get_analysis(body.analysis_id) or {}
+    slug = (a.get("payload") or {}).get("career_slug", "")
+    if slug:
+        profile["auto_apply"] = _run(auto_apply.add_pick_from_check, store, user_id, slug)
+    return profile
+
+
+# --- saved CVs and auto-apply ----------------------------------------------
+
+class AutoApplyIn(BaseModel):
+    enabled: Optional[bool] = None
+    families: Optional[List[str]] = None
+    provinces: Optional[List[str]] = None
+    remote: Optional[bool] = None
+    cv_id: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+
+
+class CvPick(BaseModel):
+    user_id: str
+    cv_id: str
+
+
+class SavedApplyIn(CvPick):
+    email: str
+    phone: Optional[str] = None
+    first_name: Optional[str] = None
+    surname: Optional[str] = None
+
+
+@router.get("/auto-apply/{user_id}")
+def auto_apply_status(user_id: str, career_slug: str = "", store: JobsStore = Depends(_jobs)):
+    return _run(auto_apply.status, store, user_id, career_slug)
+
+
+@router.post("/auto-apply/{user_id}")
+def auto_apply_save(user_id: str, body: AutoApplyIn, background: BackgroundTasks,
+                    store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
+    out = _run(auto_apply.update_settings, store, user_id, body.model_dump(exclude_unset=True))
+    if out.get("ready"):
+        background.add_task(_safe, auto_apply.auto_apply_for_user, store, analyses, user_id)
+    return out
+
+
+@router.delete("/cvs/{user_id}/{cv_id}")
+def delete_cv(user_id: str, cv_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(auto_apply.delete_saved_cv, store, user_id, cv_id)
+
+
+@router.get("/{job_id}/cvs/{user_id}")
+def ranked_cvs(job_id: str, user_id: str, store: JobsStore = Depends(_jobs)):
+    return _run(auto_apply.rank_cvs_for_job, store, user_id, job_id)
+
+
+@router.post("/{job_id}/cv-preview")
+def cv_preview(job_id: str, body: CvPick, store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
+    return _run(auto_apply.preview_for_job, store, analyses, body.user_id, job_id, body.cv_id)
+
+
+@router.post("/{job_id}/apply-saved")
+def apply_saved(job_id: str, body: SavedApplyIn, store: JobsStore = Depends(_jobs), analyses: Repository = Depends(_analyses)):
+    return _run(
+        auto_apply.apply_with_saved_cv, store, analyses, user_id=body.user_id, job_id=job_id, cv_id=body.cv_id,
+        email=body.email, phone=body.phone, first_name=body.first_name or "", surname=body.surname or "",
+    )
 
 
 @router.get("/inbox/{user_id}")
@@ -234,6 +312,7 @@ async def apply(
     phone: Optional[str] = Form(None),
     source: str = Form("manual"),
     applicant_user_id: Optional[str] = Form(None),
+    save_cv: Optional[str] = Form(None),
     file: UploadFile = File(...),
     store: JobsStore = Depends(_jobs),
     analyses: Repository = Depends(_analyses),
@@ -243,10 +322,23 @@ async def apply(
         raise HTTPException(status_code=400, detail="File is too large (10MB limit).")
     if not data:
         raise HTTPException(status_code=400, detail="The uploaded file is empty.")
-    return _run(
+    out = _run(
         service.apply_to_job,
         store=store, analyses=analyses, job_id=job_id,
         first_name=first_name, surname=surname, email=email, phone=phone,
         filename=file.filename or "", file_bytes=data, source=source,
         applicant_user_id=applicant_user_id or None,
     )
+    # A new CV used to apply can be kept in the account too, if they ticked it.
+    if applicant_user_id and save_cv == "yes" and out.get("applied"):
+        from app.extractors.cv_extractor import CVExtractionError, extract_cv
+
+        try:
+            job = store.get_job(job_id) or {}
+            out["saved_cv_id"] = auto_apply.save_cv(
+                store, applicant_user_id, text=extract_cv(file.filename or "", data).raw_text,
+                first_name=first_name, surname=surname, filename=file.filename or "", career=job.get("title", ""),
+            )
+        except (CVExtractionError, service.JobError):
+            pass
+    return out

@@ -23,8 +23,11 @@ const ACCEPTED_FORMATS = [
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const DRAFT_KEY = "srmaps:check-draft";
 
-export function AnalyzeForm() {
+export function AnalyzeForm({ signedIn = false, picks = [] }: { signedIn?: boolean; picks?: string[] }) {
   const router = useRouter();
+  // Signed-in people can keep this CV in their account to apply with later
+  // and for auto-apply. On by default; they can untick it.
+  const [saveCv, setSaveCv] = useState(true);
   const [careers, setCareers] = useState<Career[]>([]);
   const [firstName, setFirstName] = useState("");
   const [surname, setSurname] = useState("");
@@ -143,6 +146,7 @@ export function AnalyzeForm() {
     if (career.title) formData.append("career_title", career.title);
     formData.append("file", file);
     formData.append("consent", "yes");
+    if (signedIn && saveCv) formData.append("save_cv", "yes");
 
     const tracked = { career: career.slug, careerLabel: careerLabel(career) };
     const kind = fileKind(file.name);
@@ -261,6 +265,40 @@ export function AnalyzeForm() {
             </label>
           </div>
 
+          {signedIn && (
+            <div className="space-y-3">
+              <div className="rounded-2xl bg-jacaranda/15 p-4 text-sm">
+                <p className="font-medium text-ink">Auto-apply uses up to 3 industries</p>
+                <p className="mt-1 leading-relaxed text-slate">
+                  {picks.length < 3
+                    ? `Each career you check adds its industry to your auto-apply picks. You have ${picks.length} of 3.`
+                    : "You already have 3 picks. You can still check any career; afterwards you can swap it in for one of them."}{" "}
+                  Checking your CV and applying yourself are never limited.
+                </p>
+                {picks.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {picks.map((p) => (
+                      <span key={p} className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-ink">{p}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <label htmlFor="save-cv" className="flex items-start gap-3 rounded-2xl bg-white/[0.08] p-4">
+                <input
+                  id="save-cv"
+                  type="checkbox"
+                  checked={saveCv}
+                  onChange={(e) => setSaveCv(e.target.checked)}
+                  className="focus-ring mt-0.5 h-5 w-5 shrink-0 rounded accent-jacaranda-dark"
+                />
+                <span className="text-sm leading-relaxed text-slate">
+                  <span className="font-medium text-ink">Save this CV to my Sirius account</span>, so I can apply with it
+                  in one tap and use auto-apply. Only the text is kept, and I can delete it any time.
+                </span>
+              </label>
+            </div>
+          )}
+
           <div className="flex items-start gap-3 rounded-2xl bg-white/[0.08] p-4">
             <input
               id="consent"
@@ -278,7 +316,8 @@ export function AnalyzeForm() {
               <Link href="/privacy" target="_blank" className="font-medium text-ink underline underline-offset-2">
                 Privacy Policy
               </Link>
-              , and consent to my CV being processed to calculate my score. My CV file is not stored. I am{" "}
+              , and consent to my CV being processed to calculate my score. My CV file is not stored
+              {signedIn ? ", and its text is kept only if I chose to save it above" : ""}. I am{" "}
               {MINIMUM_AGE} or older, or have a parent or guardian&apos;s permission, and this is my own CV or I have
               permission to upload it.
             </label>

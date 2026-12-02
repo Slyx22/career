@@ -133,7 +133,7 @@ export function NotificationBell() {
             {list.map((n) => (
               <li key={n.id}>
                 <Link
-                  href="/applications"
+                  href={n.source === "auto" ? "/applications?tab=auto" : "/applications"}
                   onClick={() => setOpen(false)}
                   className={`flex gap-3 rounded-2xl px-3 py-2.5 hover:bg-white/[0.06] ${n.read_at ? "" : "bg-white/[0.05]"}`}
                 >

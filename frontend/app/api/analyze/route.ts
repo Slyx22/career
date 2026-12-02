@@ -23,6 +23,17 @@ export async function POST(req: NextRequest) {
   }
   incomingForm.delete("consent");
 
+  // Saving the CV to the account: only for the verified signed-in user who
+  // ticked the box. Never trust a user id sent by the browser.
+  const wantsSave = incomingForm.get("save_cv") === "yes";
+  incomingForm.delete("save_cv");
+  incomingForm.delete("user_id");
+  const signedInUser = await verifiedUserId();
+  if (signedInUser && wantsSave) {
+    incomingForm.append("user_id", signedInUser);
+    incomingForm.append("save_cv", "yes");
+  }
+
   try {
     const res = await engineFetch(`/api/analyze`, {
       method: "POST",
@@ -39,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Remember the check on the user's profile, so the jobs section opens.
-    const userId = await verifiedUserId();
+    const userId = signedInUser;
     if (userId && data?.analysis_id) {
       await engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}/cv-check`, {
         method: "POST",
