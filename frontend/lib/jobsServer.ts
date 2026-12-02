@@ -57,6 +57,35 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   }
 }
 
+const ROLES = ["employer", "seeker", "cv_only"] as const;
+
+/** The answer to "who are you?" as remembered by this browser. The
+ * welcome page sets it the moment someone picks, before the engine has
+ * saved it, so a slow or sleeping engine never sends them back to the
+ * question. Routing only: never used to grant access. */
+export async function rememberedRole(userId: string): Promise<Profile["role"]> {
+  const { cookies } = await import("next/headers");
+  const v = cookies().get(`sr_role_${userId}`)?.value;
+  return (ROLES as readonly string[]).includes(v || "") ? (v as Profile["role"]) : null;
+}
+
+/** The user's role: the engine's saved answer, or this browser's copy if
+ * the engine hasn't caught up (in which case it's saved again quietly). */
+export async function resolveRole(userId: string, profile: Profile | null): Promise<Profile["role"]> {
+  if (profile?.role) return profile.role;
+  const role = await rememberedRole(userId);
+  if (role && profile) {
+    engineFetch(`/api/jobs/profile/${encodeURIComponent(userId)}/role`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => {});
+  }
+  return role;
+}
+
 /** Where each answer to "who are you?" leads. */
 export function homeFor(role: Profile["role"]): string {
   if (role === "employer") return "/employers";

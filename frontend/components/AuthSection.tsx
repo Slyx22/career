@@ -12,7 +12,7 @@ const userButtonAppearance = {
     avatarBox: "h-9 w-9 ring-2 ring-white/20 shadow-[0_4px_12px_-4px_rgba(48,36,110,0.45)]",
     userButtonTrigger: "rounded-full focus:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C6BE0]",
     userButtonPopoverCard:
-      "rounded-[22px] border border-white/15 bg-[#171a30]/90 backdrop-blur-2xl shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)]",
+      "rounded-[22px] border border-white/15 bg-[#0c0f1f]/95 backdrop-blur-2xl shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)]",
     userButtonPopoverActionButton: "rounded-xl",
   },
 };

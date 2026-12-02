@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Role = "seeker" | "employer" | "cv_only";
 
@@ -26,29 +26,34 @@ const CHOICES: { role: Role; title: string; text: string; icon: React.ReactNode 
   },
 ];
 
-export function RolePicker({ next, changing }: { next: string | null; changing: boolean }) {
+export function RolePicker({ next, changing, userId }: { next: string | null; changing: boolean; userId: string }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<Role | null>(null);
-  const [error, setError] = useState("");
+  const [picked, setPicked] = useState<Role | null>(null);
 
-  async function pick(role: Role) {
-    setBusy(role);
-    setError("");
-    try {
-      const r = await fetch("/api/me/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role }),
-      });
-      if (!r.ok) throw new Error();
-      // Employers go to the employer section; everyone else checks their CV first.
-      const dest = next && !changing ? next : role === "employer" ? "/employers" : "/analyze";
-      router.push(dest);
-      router.refresh();
-    } catch {
-      setError("Couldn't save that. Try again.");
-      setBusy(null);
+  const destFor = (role: Role) => (next && !changing ? next : role === "employer" ? "/employers" : "/analyze");
+
+  // Get both possible next pages ready, so the move is instant.
+  useEffect(() => {
+    router.prefetch("/analyze");
+    router.prefetch("/employers");
+    if (next) router.prefetch(next);
+  }, [router, next]);
+
+  function pick(role: Role) {
+    setPicked(role);
+    // Remember the answer in this browser right away, so the next page
+    // knows it even before the engine has saved it.
+    if (userId) {
+      document.cookie = `sr_role_${userId}=${role}; path=/; max-age=31536000; samesite=lax; secure`;
     }
+    // Save in the background; keepalive lets it finish after we move on.
+    fetch("/api/me/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+      keepalive: true,
+    }).catch(() => {});
+    router.push(destFor(role));
   }
 
   return (
@@ -63,8 +68,8 @@ export function RolePicker({ next, changing }: { next: string | null; changing: 
             key={c.role}
             type="button"
             onClick={() => pick(c.role)}
-            disabled={busy !== null}
-            className="glass-sheet focus-ring group flex flex-col items-start gap-3 p-5 text-left transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-60"
+            disabled={picked !== null}
+            className={`glass-sheet focus-ring group flex flex-col items-start gap-3 p-5 text-left transition duration-200 hover:-translate-y-0.5 ${picked && picked !== c.role ? "opacity-50" : ""} ${picked === c.role ? "ring-1 ring-jacaranda/60" : ""}`}
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-jacaranda/20 text-jacaranda-dark">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -74,12 +79,11 @@ export function RolePicker({ next, changing }: { next: string | null; changing: 
             <span className="font-display text-lg font-semibold">{c.title}</span>
             <span className="text-sm leading-relaxed text-slate">{c.text}</span>
             <span className="mt-auto pt-2 text-sm font-medium text-jacaranda-dark">
-              {busy === c.role ? "Saving…" : "Continue →"}
+              {picked === c.role ? "Saved ✓" : "Continue →"}
             </span>
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="mt-4 text-center text-sm text-rose-300">{error}</p>}
     </section>
   );
 }
