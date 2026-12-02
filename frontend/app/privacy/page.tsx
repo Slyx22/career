@@ -100,9 +100,17 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Employer details</strong>, if you post jobs: your account,
-            your company name, the jobs you post, the online certifications you
+            your organisation&apos;s name, website and location (saved so we can
+            fill them in on your next job), the jobs you post, the online certifications you
             say you trust, your auto-apply bar, and what you mark applicants as
             (shortlisted, not a fit or hired).
+          </li>
+          <li>
+            <strong>Fault reports</strong>, if you use &ldquo;Report a
+            fault&rdquo;: what you write, your email address if you give it,
+            the page you were on, your browser type and, if you&apos;re signed
+            in, your account ID. We use them only to find and fix problems
+            and, if you gave an email address, to reply.
           </li>
           <li>
             <strong>Usage statistics</strong>: which steps of the site are used,
@@ -258,6 +266,7 @@ export default function PrivacyPage() {
           <li><strong>Render</strong>: runs the analysis engine that reads your CV (United States).</li>
           <li><strong>Supabase</strong>: our database, which stores analysis results, certificates, jobs, applications and usage statistics (Ireland, EU).</li>
           <li><strong>Clerk</strong>: sign-in and accounts (United States).</li>
+          <li><strong>Google (Gmail)</strong>: delivers fault reports to our team&apos;s mailbox (United States).</li>
         </ul>
         <p className="mt-2">
           These providers store or process data outside South Africa (in the
@@ -282,6 +291,7 @@ export default function PrivacyPage() {
           <li>Job applications, including the CV text, the updates and the messages about them: deleted 12 months after you apply.</li>
           <li>Job posts: deleted 12 months after they are posted, together with their applications.</li>
           <li>Usage statistics: deleted after 12 months.</li>
+          <li>Fault reports: deleted from our database after 12 months; copies in our mailbox are deleted once the fault is dealt with.</li>
           <li>Account details: kept until you delete your account with our sign-in provider.</li>
         </ul>
         <p className="mt-2">

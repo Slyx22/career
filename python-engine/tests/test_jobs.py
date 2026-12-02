@@ -212,3 +212,36 @@ def test_location_is_optional_and_province_search_finds_it(tmp_path):
     _post_job(location="Western Cape")
     found = client.get("/api/jobs", params={"location": "Gauteng"}).json()["jobs"]
     assert [j["location"] for j in found] == ["Sandton, Gauteng"]
+
+
+def test_first_job_saves_the_organisation_and_later_jobs_dont_change_it(tmp_path):
+    _fresh_store(tmp_path)
+    org = client.get("/api/jobs/profile/emp_9/organisation").json()
+    assert org["saved"] is False
+    _post_job(employer="emp_9", company="Kopano Logistics", website="kopano.co.za", location="Sandton, Gauteng")
+    org = client.get("/api/jobs/profile/emp_9/organisation").json()
+    assert org == {"company": "Kopano Logistics", "website": "https://kopano.co.za", "location": "Sandton, Gauteng", "saved": True}
+    job = _post_job(employer="emp_9", company="Other Co", location="Durban, KwaZulu-Natal")
+    assert job["company"] == "Other Co"
+    assert client.get("/api/jobs/profile/emp_9/organisation").json()["company"] == "Kopano Logistics"
+    # Employers can edit it themselves.
+    r = client.post("/api/jobs/profile/emp_9/organisation", json={"company": "Kopano Group", "website": "", "location": "Gauteng"})
+    assert r.json()["company"] == "Kopano Group" and r.json()["website"] == ""
+
+
+def test_bad_website_is_refused_and_good_one_is_shown_to_job_seekers(tmp_path):
+    _fresh_store(tmp_path)
+    slug = client.get("/api/jobs/suggest", params={"title": "Data analyst"}).json()["suggestions"][0]["slug"]
+    bad = client.post("/api/jobs", json={"employer_user_id": "e", "company": "C", "title": "T", "description": "D",
+                                         "career_slug": slug, "website": "not a site"})
+    assert bad.status_code == 400
+    job = _post_job(website="https://kopano.co.za/careers")
+    listed = client.get("/api/jobs").json()["jobs"]
+    assert listed[0]["website"] == "https://kopano.co.za/careers" and job["website"]
+
+
+def test_fault_reports_are_kept(tmp_path):
+    _fresh_store(tmp_path)
+    assert client.post("/api/jobs/faults", json={"message": "hi"}).status_code == 400
+    r = client.post("/api/jobs/faults", json={"message": "The jobs page is blank on my phone.", "page": "/jobs"})
+    assert r.status_code == 200 and r.json()["id"]

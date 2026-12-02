@@ -24,7 +24,7 @@ APP_JSON_FIELDS = ("breakdown",)
 JOB_COLUMNS = [
     "id", "employer_user_id", "company", "title", "description", "location",
     "job_type", "career_slug", "family", "skills", "certifications",
-    "auto_apply_bar", "salary", "closes_on", "status", "created_at",
+    "auto_apply_bar", "salary", "closes_on", "status", "created_at", "website",
 ]
 APP_COLUMNS = [
     "id", "job_id", "analysis_id", "applicant_user_id", "first_name", "surname",
@@ -35,7 +35,12 @@ MSG_COLUMNS = [
     "id", "application_id", "employer_user_id", "applicant_user_id", "sender_role",
     "body", "company", "job_title", "applicant_name", "read_at", "created_at",
 ]
-PROFILE_COLUMNS = ["user_id", "role", "last_analysis_id", "last_score", "last_career", "updated_at"]
+PROFILE_COLUMNS = [
+    "user_id", "role", "last_analysis_id", "last_score", "last_career", "updated_at",
+    # The employer's organisation, saved from their first job and reused on the next.
+    "org_company", "org_website", "org_location",
+]
+FAULT_COLUMNS = ["id", "user_id", "email", "page", "message", "user_agent", "emailed", "created_at"]
 NOTE_COLUMNS = [
     "id", "user_id", "application_id", "kind", "source", "company", "job_title",
     "read_at", "created_at",
@@ -109,6 +114,9 @@ class JobsStore(ABC):
     def messages_for_user(self, user_id: str) -> List[Dict[str, Any]]:
         """Every message in conversations this user is part of, newest first."""
 
+    @abstractmethod
+    def save_fault_report(self, report: Dict[str, Any]) -> None: ...
+
 
 # --- SQLite (local development) ---------------------------------------
 
@@ -118,7 +126,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     title TEXT NOT NULL, description TEXT NOT NULL, location TEXT NOT NULL,
     job_type TEXT NOT NULL, career_slug TEXT NOT NULL, family TEXT NOT NULL,
     skills TEXT NOT NULL, certifications TEXT NOT NULL, auto_apply_bar INTEGER NOT NULL,
-    salary TEXT, closes_on TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL
+    salary TEXT, closes_on TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL,
+    website TEXT
 );
 CREATE TABLE IF NOT EXISTS applications (
     id TEXT PRIMARY KEY, job_id TEXT NOT NULL, analysis_id TEXT NOT NULL,
@@ -130,7 +139,12 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 CREATE TABLE IF NOT EXISTS profiles (
     user_id TEXT PRIMARY KEY, role TEXT, last_analysis_id TEXT, last_score INTEGER,
-    last_career TEXT, updated_at TEXT NOT NULL
+    last_career TEXT, updated_at TEXT NOT NULL,
+    org_company TEXT, org_website TEXT, org_location TEXT
+);
+CREATE TABLE IF NOT EXISTS fault_reports (
+    id TEXT PRIMARY KEY, user_id TEXT, email TEXT, page TEXT, message TEXT NOT NULL,
+    user_agent TEXT, emailed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, application_id TEXT NOT NULL, employer_user_id TEXT NOT NULL,
@@ -159,9 +173,12 @@ class LocalJobsStore(JobsStore):
         self._lock = threading.Lock()
         with self._connect() as conn:
             conn.executescript(_SCHEMA)
-            cols = [r[1] for r in conn.execute("PRAGMA table_info(applications)").fetchall()]
-            if "viewed_at" not in cols:
-                conn.execute("ALTER TABLE applications ADD COLUMN viewed_at TEXT")
+            # Older local databases: add columns that came later.
+            for table, col in (("applications", "viewed_at"), ("jobs", "website"), ("profiles", "org_company"),
+                               ("profiles", "org_website"), ("profiles", "org_location")):
+                cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+                if col not in cols:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT")
 
     def _connect(self):
         conn = sqlite3.connect(self.db_path)
@@ -263,6 +280,9 @@ class LocalJobsStore(JobsStore):
         return self._rows("SELECT * FROM messages WHERE employer_user_id = ? OR applicant_user_id = ? ORDER BY created_at DESC",
                           (user_id, user_id))
 
+    def save_fault_report(self, report):
+        self._insert("fault_reports", FAULT_COLUMNS, report, ())
+
 
 def _count_certs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Share of employers (not jobs) in a family who trust each provider."""
@@ -283,6 +303,7 @@ APPS_TABLE = "engine_applications"
 NOTES_TABLE = "engine_notifications"
 MSGS_TABLE = "engine_messages"
 PROFILES_TABLE = "engine_profiles"
+FAULTS_TABLE = "engine_fault_reports"
 
 
 class StorageError(Exception):
@@ -410,6 +431,9 @@ class SupabaseJobsStore(JobsStore):
         u = quote(str(user_id), safe="")
         return self._select(MSGS_TABLE, f"or=(employer_user_id.eq.{u},applicant_user_id.eq.{u})&limit=1000", "created_at.desc")
 
+    def save_fault_report(self, report):
+        self._insert(FAULTS_TABLE, {c: report.get(c) for c in FAULT_COLUMNS})
+
 
 # --- Postgres (production, direct connection) ---------------------------
 # Used when DATABASE_URL is set, the same way get_store() picks
@@ -536,6 +560,9 @@ class PostgresJobsStore(JobsStore):
             f"select * from {MSGS_TABLE} where employer_user_id = %s or applicant_user_id = %s order by created_at desc limit 1000",
             (user_id, user_id),
         )
+
+    def save_fault_report(self, report):
+        self._insert(FAULTS_TABLE, FAULT_COLUMNS, report)
 
 
 _instance: Optional[JobsStore] = None

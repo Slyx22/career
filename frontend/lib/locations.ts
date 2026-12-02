@@ -74,3 +74,15 @@ export function provinceOf(town: string): Province | null {
 export function placeLabel(location: string | null | undefined): string {
   return location?.trim() || "Location not given";
 }
+
+/** Splits a saved "Town, Province" back into its parts. */
+export function parseLocation(location: string | null | undefined): { town: string; province: string } {
+  const v = (location || "").trim();
+  if (!v) return { town: "", province: "" };
+  const i = v.lastIndexOf(",");
+  const last = (i >= 0 ? v.slice(i + 1) : v).trim();
+  if ((PROVINCES as readonly string[]).includes(last)) {
+    return { town: i >= 0 ? v.slice(0, i).trim() : "", province: last };
+  }
+  return { town: v, province: provinceOf(v) ?? "" };
+}

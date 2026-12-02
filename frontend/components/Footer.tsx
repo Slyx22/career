@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportFault } from "@/components/ReportFault";
 
 export function Footer() {
   return (
@@ -19,7 +20,8 @@ export function Footer() {
             (USDOL/ETA), used under CC BY 4.0 and modified by us.
           </p>
         </div>
-        <nav className="flex gap-1" aria-label="Legal">
+        <nav className="flex flex-wrap gap-1" aria-label="Legal and help">
+          <ReportFault />
           <Link href="/terms" className="focus-ring rounded-full px-3 py-1.5 hover:text-ink">
             Terms
           </Link>

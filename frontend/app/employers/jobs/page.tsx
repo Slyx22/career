@@ -4,6 +4,7 @@ import { engineFetch } from "@/lib/config";
 import { verifiedUserId } from "@/lib/jobsServer";
 import type { EmployerJob } from "@/lib/jobs";
 import { placeLabel } from "@/lib/locations";
+import { OrganisationCard } from "./OrganisationCard";
 
 export const metadata = { title: "My jobs · Sirius" };
 export const dynamic = "force-dynamic";
@@ -25,10 +26,8 @@ export default async function MyJobsPage() {
   return (
     <EmployerShell redirect="/employers/jobs">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h1 className="font-display text-2xl font-semibold">My jobs</h1>
-          <Link href="/employers/jobs/new" className="btn-primary">Post a job</Link>
-        </div>
+        <h1 className="mb-5 font-display text-2xl font-semibold">My jobs</h1>
+        <OrganisationCard hasJobs={!!jobs && jobs.length > 0} />
         {jobs === null && <p className="glass-sheet p-5 text-sm text-slate">Couldn&apos;t load your jobs. Try again in a moment.</p>}
         {jobs && jobs.length === 0 && (
           <div className="glass-sheet p-6 text-center">

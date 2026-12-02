@@ -9,7 +9,10 @@ export const SITE_URL = "https://srmaps.co.za";
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 
 // Update this date whenever the Privacy Policy or Terms change.
-export const LEGAL_LAST_UPDATED = "1 December 2026";
+export const LEGAL_LAST_UPDATED = "2 December 2026";
+
+// Where "Report a fault" messages are emailed.
+export const FAULT_REPORT_TO = process.env.FAULT_REPORT_TO || "srmaps.co.za@gmail.com";
 
 // Minimum age to use the service without a parent or guardian's consent.
 export const MINIMUM_AGE = 18;

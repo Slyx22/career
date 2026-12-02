@@ -174,7 +174,17 @@ function JobDetail({ job }: { job: PublicJob }) {
   useEffect(() => setApplying(false), [job.id]);
   return (
     <article id="job-detail" className="glass-sheet scroll-mt-24 p-5 sm:p-7 md:sticky md:top-24 md:self-start">
-      <p className="text-sm text-slate">{job.company}</p>
+      <p className="text-sm text-slate">
+        {job.company}
+        {job.website && (
+          <>
+            {" · "}
+            <a href={job.website} target="_blank" rel="noopener noreferrer nofollow" className="text-jacaranda-dark underline-offset-2 hover:underline">
+              {job.website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+            </a>
+          </>
+        )}
+      </p>
       <h2 className="mt-1 font-display text-2xl font-semibold">{job.title}</h2>
       <p className="mt-1 text-sm text-slate">
         {placeLabel(job.location)} · {job.job_type_label} · {job.family}

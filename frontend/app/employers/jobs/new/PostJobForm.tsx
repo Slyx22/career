@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CareerSuggestion, JobType } from "@/lib/jobs";
-import { formatLocation } from "@/lib/locations";
+import Link from "next/link";
+import type { CareerSuggestion, JobType, Organisation } from "@/lib/jobs";
+import { formatLocation, parseLocation } from "@/lib/locations";
 import { LocationPicker } from "./LocationPicker";
 
 type Meta = { families: string[]; job_types: { key: JobType; label: string; bar: number }[]; auto_apply_cap: number };
@@ -22,6 +23,8 @@ export function PostJobForm() {
   // Step 1
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
+  const [website, setWebsite] = useState("");
+  const [fromOrg, setFromOrg] = useState(false);
   const [province, setProvince] = useState("");
   const [town, setTown] = useState("");
   const location = formatLocation(town, province);
@@ -45,6 +48,22 @@ export function PostJobForm() {
   const [bar, setBar] = useState(50);
   const [open, setOpen] = useState<"" | "what" | "why" | "trust">("");
 
+  // Fill in the organisation saved from their first job.
+  useEffect(() => {
+    fetch("/api/me/organisation", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((org: Organisation | null) => {
+        if (!org?.saved) return;
+        const place = parseLocation(org.location);
+        setCompany((c) => c || org.company);
+        setWebsite((w) => w || org.website.replace(/^https?:\/\//, ""));
+        setProvince((p) => p || place.province);
+        setTown((t) => t || place.town);
+        setFromOrg(true);
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     fetch("/api/jobs/lookup?kind=meta").then((r) => r.json()).then(setMeta).catch(() => {});
     fetch("/api/jobs/lookup?kind=certifications").then((r) => r.json()).then(setProviders).catch(() => {});
@@ -57,6 +76,10 @@ export function PostJobForm() {
     setError("");
     if (!title.trim() || !company.trim() || !description.trim()) {
       setError("Fill in the job title, company and description.");
+      return;
+    }
+    if (website.trim() && !/^[^\s@/]+\.[^\s@]{2,}/.test(website.trim())) {
+      setError("That website doesn't look right. Try something like kopano.co.za.");
       return;
     }
     setBusy(true);
@@ -98,7 +121,7 @@ export function PostJobForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title, company, location, description,
+          title, company, location, website, description,
           job_type: jobType,
           salary: salary || null,
           closes_on: closesOn || null,
@@ -137,9 +160,39 @@ export function PostJobForm() {
             <label className={label} htmlFor="title">Job title</label>
             <input id="title" className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Junior data analyst" />
           </div>
+          {fromOrg && (
+            <p className="rounded-2xl bg-white/[0.05] px-3.5 py-2.5 text-sm text-slate">
+              Company, website and location are filled in from{" "}
+              <Link href="/employers/jobs#organisation" className="font-medium text-ink underline-offset-2 hover:underline">
+                your organisation
+              </Link>
+              . Changes here only affect this job.
+            </p>
+          )}
           <div>
             <label className={label} htmlFor="company">Company</label>
             <input id="company" className={field} value={company} onChange={(e) => setCompany(e.target.value)} />
+          </div>
+          <div>
+            <label className={label} htmlFor="website">
+              Website <span className="font-normal text-slate">optional</span>
+            </label>
+            <div className="glass-field flex items-center gap-1 px-4 py-3 text-[15px]">
+              <span className="text-slate-light">https://</span>
+              <input
+                id="website"
+                className="w-full bg-transparent outline-none placeholder:text-slate-light"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value.replace(/^https?:\/\//i, ""))}
+                placeholder="kopano.co.za"
+                inputMode="url"
+                autoComplete="url"
+              />
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate">
+              <span className="font-medium text-ink">Recommended.</span> Job seekers check who they&apos;re applying to.
+              A website shows you&apos;re a real company, so more good people apply.
+            </p>
           </div>
           <LocationPicker
             province={province}
