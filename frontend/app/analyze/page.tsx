@@ -1,7 +1,8 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StepGate } from "@/components/StepGate";
-import { getAutoApply, verifiedUserId } from "@/lib/jobsServer";
+import { verifiedUserId } from "@/lib/jobsServer";
+import { getAutoApply } from "@/lib/autoApplyServer";
 import { AnalyzeForm } from "./AnalyzeForm";
 
 export const metadata = { title: "Check my CV · Sirius" };

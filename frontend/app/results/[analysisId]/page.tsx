@@ -9,7 +9,8 @@ import { CvBasicsCard, PrivacyNotice, SaChecklist } from "@/components/ResultsGu
 import { fetchAnalysis } from "@/lib/serverApi";
 import { BackToApplication } from "@/components/BackToApplication";
 import { safeReturnPath } from "@/lib/returnPath";
-import { getAutoApply, getProfile, verifiedUserId } from "@/lib/jobsServer";
+import { getProfile, verifiedUserId } from "@/lib/jobsServer";
+import { getAutoApply } from "@/lib/autoApplyServer";
 import { AutoApplyPick } from "./AutoApplyPick";
 import { SkillBreakdownItem } from "@/lib/types";
 
