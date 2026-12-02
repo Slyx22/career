@@ -28,7 +28,9 @@ export function NotificationBell() {
   const load = useCallback(async () => {
     try {
       const r = await fetch("/api/me/notifications", { cache: "no-store" });
-      if (!r.ok) return setData(null);
+      // Signed out: no bell. Any other problem: keep the bell, just empty.
+      if (r.status === 401) return setData(null);
+      if (!r.ok) return setData((d) => d ?? { notifications: [], unread: { auto: 0, manual: 0 } });
       setData(await r.json());
     } catch {
       /* offline: keep what we have */
