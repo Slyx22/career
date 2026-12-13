@@ -46,7 +46,7 @@ function ScoreCard() {
     <div className="glass-sheet w-full max-w-[17rem] p-4">
       <p className="text-[11px] text-slate-light">Example readiness score</p>
       <div className="mt-1 flex items-baseline justify-between gap-3">
-        <p className="font-display font-semibold">Pearl M.</p>
+        <p className="font-display font-semibold">Pearl .M</p>
         <p className="font-display text-xl font-semibold tabular-nums">{score}%</p>
       </div>
       <p className="text-sm text-slate">Junior data analyst</p>
@@ -80,7 +80,7 @@ function CertificateCard() {
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/30 text-xs font-semibold">PM</span>
         <p className="text-sm leading-tight">
-          Pearl M. shared a certificate
+          Pearl .M shared a certificate
           <span className="block text-xs text-slate-light">on LinkedIn</span>
         </p>
       </div>

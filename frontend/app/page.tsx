@@ -13,7 +13,7 @@ export default function HomePage() {
       <Header />
       <main>
         {/* Hero: the promise, and the product living beside it. Enters once. */}
-        <section className="relative flex min-h-[100svh] items-center bg-gradient-to-b from-[#05060c] via-[#06070e] to-transparent pb-16 pt-32 sm:pt-28">
+        <section className="relative flex min-h-[100svh] items-center bg-gradient-to-b from-[#05060c] via-[#06070e] to-transparent pb-40 pt-24 sm:pt-28 md:pb-16">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div data-enter>
               <h1 className="font-display text-[2.7rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
@@ -25,10 +25,10 @@ export default function HomePage() {
                 improve. Employers see why someone fits.
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/welcome" className="btn-primary">
+                <Link href="/analyze" className="btn-primary">
                   I&apos;m looking for work
                 </Link>
-                <Link href="/welcome" className="glass btn-glass">
+                <Link href="/employers" className="glass btn-glass">
                   I&apos;m hiring
                 </Link>
               </div>

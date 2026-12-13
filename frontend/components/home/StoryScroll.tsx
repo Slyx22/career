@@ -29,10 +29,10 @@ const STEPS = [
 ];
 
 const SKILLS = [
-  { name: "SQL", v: 90 },
-  { name: "Excel", v: 85 },
-  { name: "Communication", v: 70 },
-  { name: "Python", v: 60 },
+  { name: "SQL", v: 100 },
+  { name: "Excel", v: 100 },
+  { name: "Communication", v: 100 },
+  { name: "Data visualisation", v: 0 },
 ];
 
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -90,7 +90,7 @@ function Score({ t }: { t: number }) {
           <text x="46" y="52" textAnchor="middle" fontSize="20" fontWeight="600" fill="currentColor">{score}%</text>
         </svg>
         <div>
-          <p className="font-display text-lg font-semibold">Pearl M.</p>
+          <p className="font-display text-lg font-semibold">Pearl .M</p>
           <p className="text-sm text-slate">ready for Junior data analyst</p>
         </div>
       </div>
@@ -99,10 +99,10 @@ function Score({ t }: { t: number }) {
           <li key={s.name}>
             <div className="mb-1 flex justify-between text-sm">
               <span>{s.name}</span>
-              <span className="text-slate">{Math.round(s.v * ease(t * 1.4 - i * 0.08))}%</span>
+              <span className="text-slate">{s.v ? "on CV" : "missing"}</span>
             </div>
             <div className="h-1.5 rounded-full bg-white/10">
-              <div className={`h-full rounded-full ${s.v >= 70 ? "bg-emerald-400" : "bg-brass"}`} style={{ width: `${s.v * ease(t * 1.4 - i * 0.08)}%` }} />
+              <div className="h-full rounded-full bg-emerald-400" style={{ width: `${s.v * ease(t * 1.4 - i * 0.08)}%` }} />
             </div>
           </li>
         ))}
@@ -120,14 +120,14 @@ function Share({ t }: { t: number }) {
     <div className="space-y-4">
       <div className="paper-light rounded-2xl bg-[#FBF8F1] p-4 text-ink" style={{ transform: `translateY(${(1 - k) * 14}px)`, opacity: 0.4 + k * 0.6 }}>
         <p className="text-[10px] uppercase tracking-[0.18em] text-slate">Sirius readiness certificate</p>
-        <p className="mt-1 font-display text-lg font-semibold">Pearl M.</p>
+        <p className="mt-1 font-display text-lg font-semibold">Pearl .M</p>
         <p className="text-sm text-slate">72% ready · Junior data analyst</p>
       </div>
       <div className="rounded-2xl bg-white/[0.06] p-4" style={{ opacity: ease(t * 2 - 0.6), transform: `translateY(${(1 - ease(t * 2 - 0.6)) * 16}px)` }}>
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/30 text-sm font-semibold">PM</span>
           <div>
-            <p className="text-sm font-medium">Pearl M. shared a certificate</p>
+            <p className="text-sm font-medium">Pearl .M shared a certificate</p>
             <p className="text-xs text-slate-light">on LinkedIn</p>
           </div>
         </div>
@@ -141,7 +141,7 @@ function Share({ t }: { t: number }) {
 function Employer({ t }: { t: number }) {
   const k = ease(t * 1.5);
   const rows = [
-    { n: "Pearl M.", s: 72, me: true },
+    { n: "Pearl .M", s: 72, me: true },
     { n: "Lerato K.", s: 65 },
     { n: "Sipho N.", s: 58 },
   ];

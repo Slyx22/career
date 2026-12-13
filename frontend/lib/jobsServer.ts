@@ -87,7 +87,4 @@ export async function resolveRole(userId: string, profile: Profile | null): Prom
 }
 
 /** Where each answer to "who are you?" leads. */
-export function homeFor(role: Profile["role"]): string {
-  if (role === "employer") return "/employers";
-  return "/analyze";
-}
+export { homeFor, destinationFor } from "@/lib/roleDestination";

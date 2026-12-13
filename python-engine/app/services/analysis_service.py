@@ -52,14 +52,17 @@ def _build_breakdown(result: ScoringResult) -> list:
             name=d.name,
             category=d.category,
             present=d.present,
-            score_percent=round(d.final_score * 100),
+            score_percent=100 if d.present else 0,  # found on the CV = full bar
             weight_source=d.weight_source,
             onet_confirmed=d.onet_confirmed,
             importance_level=d.importance_level,
             is_tool=d.is_tool,
-            tip=None if d.present and d.final_score >= 0.35 else action_for(d),
+            tip=None if d.present else action_for(d),
         )
-        for d in sorted(result.skill_details, key=lambda d: (d.is_tool, -d.market_importance))
+        for d in sorted(
+            result.skill_details,
+            key=lambda d: (d.is_tool, -{"essential": 2, "important": 1}.get(d.importance_level, 0), -d.market_importance),
+        )
     ]
 
 

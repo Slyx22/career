@@ -16,7 +16,7 @@ from app.main import app
 
 client = TestClient(app)
 
-STRONG = """Pearl Mokoena
+STRONG = """Pearl .M
 Pretoria
 EXPERIENCE
 Data analyst at Kopano Logistics. Wrote SQL queries and Python scripts, built Excel
@@ -28,7 +28,7 @@ Matric, 2016
 SKILLS
 Python, SQL, Excel, Tableau, statistics, machine learning, mathematics, communication
 """
-WEAK = "Pearl Mokoena\nWaiter at a restaurant. Served customers and handled cash.\nMatric 2019"
+WEAK = "Pearl .M\nWaiter at a restaurant. Served customers and handled cash.\nMatric 2019"
 
 
 def _docx(text: str) -> bytes:

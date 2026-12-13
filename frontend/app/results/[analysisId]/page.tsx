@@ -192,8 +192,8 @@ export default async function ResultsPage({
         <section className="glass-sheet p-6 sm:p-8">
           <h2 className="font-display text-xl font-semibold tracking-tight">Skill breakdown</h2>
           <p className="mt-1 text-sm text-slate">
-            How strongly your CV shows each skill. Essential and Important skills count most. Missing skills come
-            with a tip on how to show them.
+            A full bar means the skill was found on your CV. Essential skills are the ones that set this job apart,
+            and they count most. Missing skills come with a tip on how to show them.
           </p>
           <div className="mt-6 space-y-7">
             {grouped.map(([category, items]) => (

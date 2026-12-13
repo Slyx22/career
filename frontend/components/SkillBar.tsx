@@ -6,9 +6,10 @@ const LEVEL_LABEL: Record<string, string> = {
   useful: "Useful",
 };
 
+// A skill is either on the CV (full bar) or not (empty bar). Older saved
+// results may still carry partial percentages; those show as full too.
 export function SkillBar({ item }: { item: SkillBreakdownItem }) {
   const level = item.importance_level ? LEVEL_LABEL[item.importance_level] : "";
-  const weak = item.present && item.score_percent < 35;
   return (
     <div className="py-3">
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
@@ -29,25 +30,25 @@ export function SkillBar({ item }: { item: SkillBreakdownItem }) {
           )}
         </span>
         <span className="shrink-0 text-xs text-slate">
-          {item.present ? `${item.score_percent}%` : "not found in CV"}
+          {item.present ? "Found in your CV" : "Not found in your CV"}
         </span>
       </div>
       <div
         className="relative h-2 w-full overflow-hidden rounded-full bg-ink/[0.07]"
         role="progressbar"
-        aria-valuenow={item.present ? item.score_percent : 0}
+        aria-valuenow={item.present ? 100 : 0}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={item.name}
       >
         <div
           className={`h-full rounded-full ${item.present ? "bg-gradient-to-r from-jacaranda to-brass-light" : "bg-transparent"}`}
-          style={{ width: `${item.present ? item.score_percent : 0}%` }}
+          style={{ width: item.present ? "100%" : "0%" }}
         />
       </div>
-      {(!item.present || weak) && item.tip && (
+      {!item.present && item.tip && (
         <p className="mt-2 text-xs leading-relaxed text-slate">
-          <span className="font-medium text-ink">{weak ? "Make it stronger on your CV: " : "What to add to your CV: "}</span>
+          <span className="font-medium text-ink">What to add to your CV: </span>
           {item.tip}
         </p>
       )}

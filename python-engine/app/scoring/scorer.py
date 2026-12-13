@@ -7,14 +7,15 @@ be used to phrase recommendations more naturally, never to change scores.
 
 Conceptual model per skill (see build spec section 16):
 
-    skill_contribution = coverage x evidence x depth x recency x importance
+    skill_contribution = coverage x (0.8 + 0.2 x quality)
+    skill_weight       = importance x specificity scaling
 
 Where:
     coverage    = 1 if the skill is present at all in the CV, else 0
-    evidence    = evidence_score from the NLP layer (0-1)
-    depth       = depth_score from the NLP layer (0-1)
-    recency     = recency_score from the NLP layer (0-1)
+    quality     = evidence/depth/recency mix from the NLP layer (0-1)
     importance  = market_importance from the career model (0-1)
+    specificity = how specific the skill is to this career compared with
+                  all other careers (app/scoring/specificity.py)
 
 The per-skill contributions are combined into an overall 0-100 score,
 weighted by each skill's market_frequency (how often it matters for this
@@ -33,14 +34,29 @@ from app.nlp.skill_extractor import SkillEvidence
 from app.nlp.taxonomy import SKILL_BY_SLUG
 from app.scoring.career_model import CareerModel
 from app.nlp.education_detector import detect_education_level, calculate_education_boost, EducationInfo
+from app.scoring.specificity import override_for, specificity
 
 # O*NET rates broad abilities such as active listening or speaking as
 # important for almost every occupation, but CVs rarely name them and
 # recruiters screen mainly on job-specific knowledge and tools. These
-# categories still count, at half weight, so a CV isn't marked down mainly
-# for not spelling out "active listening".
+# categories are never labelled "essential", and their weight is scaled by
+# how specific they are to the career (see app/scoring/specificity.py).
 GENERAL_SKILL_CATEGORIES = {"Core skills", "People skills"}
-GENERAL_SKILL_WEIGHT = 0.5
+
+# Labels. "Essential" needs both: the job rates it highly AND it is
+# fairly specific to this job (not something every job lists).
+ESSENTIAL_MIN_IMPORTANCE = 0.55
+ESSENTIAL_MIN_SPECIFICITY = 0.6
+IMPORTANT_MIN_IMPORTANCE = 0.5
+IMPORTANT_MIN_SPECIFICITY = 0.45
+
+# A skill's weight in the score: generic skills still count, but less.
+SPECIFICITY_FLOOR = 0.3  # weight multiplier for a completely generic skill
+
+# Having a skill is what counts. Found on the CV = at least this much of the
+# skill's credit (and a full bar in the UI); clear evidence (results,
+# depth, recent use) earns the rest.
+PRESENT_CREDIT = 0.8
 
 # O*NET lists many software tools per occupation; nobody uses all of them.
 # The tools count as one group: having any TOOLS_EXPECTED of the listed
@@ -66,6 +82,7 @@ class SkillScoreDetail:
     effective_weight: float = 0.0  # weight in the overall score (after general/tool adjustments)
     importance_level: str = ""  # "essential" | "important" | "useful"
     is_tool: bool = False
+    specificity: float = 0.0  # 0 = every job lists it, 1 = specific to this job
 
 
 @dataclass
@@ -87,10 +104,13 @@ def score_career_readiness(
     details: List[SkillScoreDetail] = []
     weighted_sum = 0.0
     weight_total = 0.0
+    override = override_for(career_model.slug)
+    forced_essential = set(override.get("essential", []))
+    dropped = set(override.get("drop", []))
 
     for weight in career_model.skills:
         skill = SKILL_BY_SLUG.get(weight.skill_slug)
-        if skill is None:
+        if skill is None or weight.skill_slug in dropped:
             continue
         ev = evidence_by_slug.get(weight.skill_slug)
 
@@ -99,10 +119,10 @@ def score_career_readiness(
         depth_score = ev.depth_score if ev else 0.0
         recency_score = ev.recency_score if ev else 0.0
 
-        # Per-skill normalized contribution (0-1).
-        skill_final = coverage * (
-            0.45 * evidence_score + 0.35 * depth_score + 0.20 * recency_score
-        )
+        # Per-skill normalized contribution (0-1). Having the skill earns most
+        # of the credit; how well the CV shows it earns the rest.
+        quality = 0.45 * evidence_score + 0.35 * depth_score + 0.20 * recency_score
+        skill_final = coverage * (PRESENT_CREDIT + (1 - PRESENT_CREDIT) * quality)
 
         # Skills the person doesn't have at all contribute 0, which is
         # correct - the market_importance still determines how much that
@@ -110,18 +130,24 @@ def score_career_readiness(
         importance_weight = weight.market_importance
         frequency_weight = weight.market_frequency
         combined_weight = (0.6 * importance_weight) + (0.4 * frequency_weight)
-        if skill.category in GENERAL_SKILL_CATEGORIES:
-            combined_weight *= GENERAL_SKILL_WEIGHT
+        is_tool = weight.source == TOOL_SOURCE
+        spec = specificity(weight.skill_slug, importance_weight)
+        if not is_tool:
+            combined_weight *= SPECIFICITY_FLOOR + (1 - SPECIFICITY_FLOOR) * spec
 
         # Irrelevant skills (low market importance) contribute 0 — prevents
         # unrelated skills (e.g., Python in non-ML career) from inflating score.
         if importance_weight < 0.05:
             skill_final = 0.0
 
-        is_tool = weight.source == TOOL_SOURCE
-        if importance_weight >= 0.7:
+        general = skill.category in GENERAL_SKILL_CATEGORIES
+        if weight.skill_slug in forced_essential or (
+            not general and importance_weight >= ESSENTIAL_MIN_IMPORTANCE and spec >= ESSENTIAL_MIN_SPECIFICITY
+        ):
             level = "essential"
-        elif importance_weight >= 0.55:
+        elif (importance_weight >= IMPORTANT_MIN_IMPORTANCE and spec >= IMPORTANT_MIN_SPECIFICITY) or (
+            general and importance_weight >= ESSENTIAL_MIN_IMPORTANCE and spec >= ESSENTIAL_MIN_SPECIFICITY
+        ):
             level = "important"
         else:
             level = "useful"
@@ -143,6 +169,7 @@ def score_career_readiness(
                 effective_weight=combined_weight,
                 importance_level="useful" if is_tool else level,
                 is_tool=is_tool,
+                specificity=spec,
             )
         )
 
@@ -178,11 +205,11 @@ def score_career_readiness(
     # Apply education boost (capped at 100)
     overall_score = round(min(100, base_score + education_boost))
 
-    # Strengths: present skills with strong final_score, job-specific ones
-    # (knowledge, technical skills, tools) first, then by importance.
+    # Strengths: present skills, essential and job-specific ones first.
+    rank = {"essential": 2, "important": 1}
     present_sorted = sorted(
-        [d for d in details if d.present and d.final_score >= 0.45],
-        key=lambda d: (d.category not in GENERAL_SKILL_CATEGORIES, d.market_importance, d.final_score),
+        [d for d in details if d.present],
+        key=lambda d: (rank.get(d.importance_level, 0), d.specificity, d.market_importance),
         reverse=True,
     )
     strengths = [d.name for d in present_sorted[:6]]
@@ -194,7 +221,7 @@ def score_career_readiness(
     def points(d):
         return d.effective_weight * (1.0 - d.final_score)
 
-    gap_candidates = [d for d in details if not d.is_tool and ((not d.present) or d.final_score < 0.35)]
+    gap_candidates = [d for d in details if not d.is_tool and not d.present]
     if tools and tools_found < min(TOOLS_EXPECTED, len(tools)):
         missing_tools = sorted((d for d in tools if not d.present), key=lambda d: d.market_importance, reverse=True)
         needed = min(TOOLS_EXPECTED, len(tools)) - tools_found

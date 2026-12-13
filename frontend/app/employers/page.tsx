@@ -11,15 +11,15 @@ export const metadata = {
 
 // The demo candidate. Example data, labelled as such on the page.
 const DEMO = {
-  name: "Pearl M.",
+  name: "Pearl .M",
   job: "Junior data analyst",
   score: 72,
   skills: [
-    { name: "SQL", value: 90 },
-    { name: "Excel", value: 85 },
-    { name: "Communication", value: 70 },
-    { name: "Python", value: 60 },
-    { name: "Data visualisation", value: 55 },
+    { name: "SQL", found: true },
+    { name: "Excel", found: true },
+    { name: "Communication", found: true },
+    { name: "Python", found: false },
+    { name: "Data visualisation", found: false },
   ],
 };
 
@@ -60,12 +60,12 @@ export default function EmployersPage() {
               <li key={s.name}>
                 <div className="mb-1 flex justify-between text-sm">
                   <span>{s.name}</span>
-                  <span className="text-slate">{s.value}%</span>
+                  <span className="text-slate">{s.found ? "on CV" : "not on CV"}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-ink/[0.07]">
                   <div
-                    className={`h-full rounded-full ${s.value >= 70 ? "bg-emerald-600" : "bg-brass"}`}
-                    style={{ width: `${s.value}%` }}
+                    className="h-full rounded-full bg-emerald-600"
+                    style={{ width: s.found ? "100%" : "0%" }}
                   />
                 </div>
               </li>

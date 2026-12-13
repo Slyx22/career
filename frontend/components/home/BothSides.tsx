@@ -41,7 +41,7 @@ export function BothSides() {
           <p className="mt-5 text-sm text-slate">
             No more applying into silence. Every review, shortlist and decision lands in your notifications.
           </p>
-          <Link href="/welcome" className="btn-primary mt-6 self-start">
+          <Link href="/analyze" className="btn-primary mt-6 self-start">
             Check my CV
           </Link>
         </article>
@@ -75,7 +75,7 @@ export function BothSides() {
             <span className="font-medium text-ink">{through} of {APPLICANTS.length}</span> example applicants clear it.
             People who apply themselves always reach you, ranked best match first.
           </p>
-          <Link href="/welcome" className="btn-glass glass mt-6 self-start">
+          <Link href="/employers/jobs/new" className="btn-glass glass mt-6 self-start">
             Post a job free
           </Link>
         </article>
