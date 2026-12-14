@@ -1,0 +1,4 @@
+{
+  "_about": "Hand corrections to the O*NET skill lists, per career slug, for when the automatic 'how specific is this skill' check gets a career wrong. 'essential' forces a skill (by skill slug) to be essential; 'drop' removes a skill from scoring for that career. Add entries as recruiters or users point out mistakes.",
+  "careers": {}
+}

@@ -459,12 +459,12 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 z-50 flex justify-center px-4 print:hidden md:hidden"
+      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 print:hidden md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
     >
       <div
         ref={barRef}
-        className="glass liquid-bar relative flex w-full max-w-sm items-stretch gap-1 rounded-full p-1.5"
+        className="glass liquid-bar pointer-events-auto relative flex w-full max-w-sm items-stretch gap-1 rounded-full p-1.5"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => release(e, false)}

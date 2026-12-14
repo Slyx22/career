@@ -13,7 +13,7 @@ const BAR = 60;
 const LANES = 5;
 // A fixed, varied sequence so the story always reads the same way.
 const PEOPLE: [string, number][] = [
-  ["Pearl M.", 72], ["Sipho N.", 41], ["Lerato K.", 66], ["Thabo D.", 52], ["Naledi S.", 81],
+  ["Pearl .M", 72], ["Sipho N.", 41], ["Lerato K.", 66], ["Thabo D.", 52], ["Naledi S.", 81],
   ["Kagiso M.", 38], ["Ayanda Z.", 63], ["Lindiwe P.", 47], ["Musa B.", 77], ["Zanele R.", 55],
   ["Tumi L.", 69], ["Bongani H.", 44],
 ];

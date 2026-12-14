@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { destinationFor } from "@/lib/roleDestination";
 
 type Role = "seeker" | "employer" | "cv_only";
 
@@ -30,7 +31,7 @@ export function RolePicker({ next, changing, userId }: { next: string | null; ch
   const router = useRouter();
   const [picked, setPicked] = useState<Role | null>(null);
 
-  const destFor = (role: Role) => (next && !changing ? next : role === "employer" ? "/employers" : "/analyze");
+  const destFor = (role: Role) => destinationFor(role, changing ? null : next);
 
   // Get both possible next pages ready, so the move is instant.
   useEffect(() => {

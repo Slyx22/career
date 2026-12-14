@@ -4,12 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { STATUS_LABEL, type Application, type ApplicationStatus } from "@/lib/jobs";
 
-function bandColour(score: number) {
-  if (score >= 70) return "bg-emerald-600";
-  if (score >= 50) return "bg-brass";
-  return "bg-rose-500";
-}
-
 export function Applicants({ initial }: { initial: Application[] }) {
   const [apps, setApps] = useState(initial);
   const [openId, setOpenId] = useState<string | null>(initial[0]?.id ?? null);
@@ -83,10 +77,10 @@ export function Applicants({ initial }: { initial: Application[] }) {
                     <li key={s.slug}>
                       <div className="mb-1 flex justify-between text-sm">
                         <span>{s.name}</span>
-                        <span className="text-slate">{s.present ? `${s.score_percent}%` : "not on CV"}</span>
+                        <span className="text-slate">{s.present ? "on CV" : "not on CV"}</span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
-                        <div className={`h-full rounded-full ${bandColour(s.score_percent)}`} style={{ width: `${s.present ? s.score_percent : 0}%` }} />
+                        <div className="h-full rounded-full bg-emerald-600" style={{ width: s.present ? "100%" : "0%" }} />
                       </div>
                     </li>
                   ))}

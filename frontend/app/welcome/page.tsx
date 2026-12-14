@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { isClerkConfigured } from "@/lib/clerk";
-import { getProfile, homeFor, resolveRole, verifiedUserId } from "@/lib/jobsServer";
+import { destinationFor, getProfile, resolveRole, verifiedUserId } from "@/lib/jobsServer";
 import { RolePicker } from "./RolePicker";
 
 export const metadata = { title: "Welcome · Sirius" };
@@ -20,7 +20,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: { ne
 
   if (userId) {
     const role = await resolveRole(userId, await getProfile(userId));
-    if (role && !searchParams.change) redirect(next || homeFor(role));
+    if (role && !searchParams.change) redirect(destinationFor(role, next));
   }
 
   return (
