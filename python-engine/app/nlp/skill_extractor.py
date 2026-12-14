@@ -61,6 +61,9 @@ class SkillEvidence:
     evidence_score: float = 0.0   # 0-1: how strongly demonstrated
     depth_score: float = 0.0      # 0-1: applied vs merely mentioned
     recency_score: float = 0.0    # 0-1: how recent
+    # True when every mention is in the Skills list, with nothing in
+    # experience, education or projects to back it up (keyword stuffing).
+    listed_only: bool = False
     snippets: List[str] = field(default_factory=list)
 
 
@@ -220,6 +223,7 @@ def extract_skill_evidence(cv: ExtractedCV) -> Dict[str, SkillEvidence]:
         evidence.mentions = len(matches)
 
         best_combined = 0.0
+        outside_skills_list = False
         depth_values = []
         explicit_level_values = []
         recency_values = []
@@ -244,11 +248,15 @@ def extract_skill_evidence(cv: ExtractedCV) -> Dict[str, SkillEvidence]:
 
             # Determine which section this match likely belongs to.
             section_weight = 0.55
+            section_found = None
             probe = context[:60].strip()
             for section_name, section_text in section_spans:
                 if section_text and probe and probe in section_text:
                     section_weight = SECTION_WEIGHT.get(section_name, 0.55)
+                    section_found = section_name
                     break
+            if section_found != "skills":
+                outside_skills_list = True
 
             combined = (0.5 * depth_for_mention + 0.5 * section_weight)
             if combined > best_combined:
@@ -260,6 +268,7 @@ def extract_skill_evidence(cv: ExtractedCV) -> Dict[str, SkillEvidence]:
             max(depth_values) if depth_values else 0.5
         )
         evidence.recency_score = max(recency_values) if recency_values else 0.6
+        evidence.listed_only = not outside_skills_list
 
         # Evidence score blends: presence baseline + mention frequency +
         # depth + best contextual weight, capped at 1.0.

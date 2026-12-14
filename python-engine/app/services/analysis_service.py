@@ -117,12 +117,20 @@ def run_analysis(
 
     # Next steps: all things to add or change on the CV, most useful first.
     first_steps = []
-    missing_required = [r for r in sa_requirements if not r["found_in_cv"] and r.get("kind") == "required"]
-    if missing_required:
-        labels = " and ".join(r["label"] for r in missing_required[:2])
+    missing_legal = result.missing_registrations
+    missing_professional = [r["label"] for r in sa_requirements
+                            if not r["found_in_cv"] and r.get("kind") == "required" and not r.get("legal", True)]
+    if missing_legal:
+        labels = " and ".join(missing_legal[:2])
         first_steps.append(
-            f"South African employers check for {labels} for this job. If you have it, "
-            "state it clearly on your CV, with your registration or licence number if you have one."
+            f"The law requires {labels} for this job, so your score is held at 69 until your CV shows it. "
+            "If you have it, add it with your registration or licence number."
+        )
+    elif missing_professional:
+        labels = " and ".join(missing_professional[:2])
+        first_steps.append(
+            f"Many employers ask for {labels} for this job. If you're a member or busy with it, "
+            "say so on your CV, with your membership number if you have one."
         )
     first_steps += cv_steps(cv)
     link_step = work_link_step(soc_code, cv)
@@ -141,6 +149,7 @@ def run_analysis(
         "career_name": display_name,
         "onet_career_name": career_model.name,
         "sa_requirements": sa_requirements,
+        "missing_registrations": result.missing_registrations,
         "strengths": result.strengths,
         "gaps": result.gaps,
         "skill_breakdown": [b.model_dump() for b in breakdown],
@@ -178,6 +187,7 @@ def run_analysis(
         benchmark_disclaimer=GENERIC_BENCHMARK_DISCLAIMER,
         onet_source=onet_source,
         sa_requirements=sa_requirements,
+        missing_registrations=result.missing_registrations,
         privacy_warnings=[PrivacyWarning(**w) for w in warnings],
         privacy_advice=PRIVACY_ADVICE if warnings else None,
         cv_basics=[CvBasic(**b) for b in basics],
@@ -207,6 +217,7 @@ def get_analysis_response(*, store: Repository, analysis_id: str) -> AnalysisRes
         benchmark_disclaimer=GENERIC_BENCHMARK_DISCLAIMER,
         onet_source=OnetSourceInfo(**onet_source_raw) if onet_source_raw else None,
         sa_requirements=payload.get("sa_requirements", []),
+        missing_registrations=payload.get("missing_registrations", []),
         privacy_warnings=[PrivacyWarning(**w) for w in payload.get("privacy_warnings", [])],
         privacy_advice=PRIVACY_ADVICE if payload.get("privacy_warnings") else None,
         cv_basics=[CvBasic(**b) for b in payload.get("cv_basics", [])],

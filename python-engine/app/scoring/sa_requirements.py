@@ -27,6 +27,10 @@ class Requirement:
     soc_prefixes: Tuple[str, ...]
     keywords: Tuple[str, ...]
     kind: str = "required"  # "required" (law or registration) | "usual" (employers usually ask)
+    # True when the law requires it to do the job (SANC, PSIRA, PrDP...).
+    # Without it on the CV the readiness score stops at 69. False for
+    # professional bodies that many entry roles don't need (SAICA, ECSA).
+    legal: bool = True
 
 
 REQUIREMENTS: Sequence[Requirement] = (
@@ -50,14 +54,16 @@ REQUIREMENTS: Sequence[Requirement] = (
                 "(for example Candidate or Professional Engineer, Technologist or Technician).",
                 ("17-2", "17-3"),
                 ("ecsa", "engineering council", "pr eng", "pr.eng", "pr tech", "pr.tech", "candidate engineer",
-                 "candidate technologist", "candidate technician")),
+                 "candidate technologist", "candidate technician"),
+                legal=False),
     Requirement("accounting_body", "Professional accounting body",
                 "Accountant and auditor roles usually ask for membership or articles with a recognised body, "
                 "such as SAICA (CA(SA)), SAIPA, CIMA or ACCA. Registered auditors must also be registered with IRBA.",
                 ("13-2011",),
                 ("saica", "ca(sa)", "ca (sa)", "saipa", "cima", "acca", "irba", "articles of clerkship", "serving articles",
                  "articled clerk", "trainee accountant", "training contract",
-                 "chartered accountant", "professional accountant")),
+                 "chartered accountant", "professional accountant"),
+                legal=False),
     Requirement("tax_practitioner", "Registered tax practitioner",
                 "Paid tax work requires registration with SARS through a recognised controlling body (for example SAIT or SAIPA).",
                 ("13-2082", "13-2081"),
@@ -91,7 +97,7 @@ REQUIREMENTS: Sequence[Requirement] = (
                 ("47-2011", "47-2021", "47-2031", "47-2044", "47-2051", "47-2061", "47-2081", "47-2141", "47-2181",
                  "47-2211", "49-3023", "49-3031", "49-3041", "49-3042", "49-9041", "49-9044", "49-9021",
                  "51-4041", "51-4111", "51-4121", "51-2041"),
-                TRADE_TEST),
+                TRADE_TEST, legal=False),
     Requirement("driver", "Correct driver's licence and PrDP",
                 "Driving jobs need the right licence code (for example Code 10/C1 or Code 14/EC) and, for passengers or "
                 "dangerous goods, a Professional Driving Permit (PrDP).",
@@ -145,13 +151,13 @@ USUAL_ASKS: Sequence[Requirement] = (
                 _MATRIC_JOBS,
                 ("matric", "grade 12", "national senior certificate", "nsc", "senior certificate", "n3",
                  "national certificate (vocational)", "ncv", "nc(v)"),
-                "usual"),
+                "usual", legal=False),
     Requirement("accounting_software", "Accounting software",
                 "Bookkeeping and accounts jobs usually ask for experience with software such as Sage Pastel, Xero, "
                 "QuickBooks, SAP or Syspro. If you've used one, name it under Skills.",
                 ("43-3031", "43-3021", "43-3011", "43-3051", "13-2011", "13-2082"),
                 ("pastel", "sage", "xero", "quickbooks", "quick books", "sap", "syspro", "caseware", "accpac"),
-                "usual"),
+                "usual", legal=False),
     Requirement("computer_literacy", "Computer literacy (MS Office)",
                 "Office and admin jobs usually ask for computer literacy, especially Word, Excel and Outlook. "
                 "List the programs you can use under Skills.",
@@ -159,34 +165,34 @@ USUAL_ASKS: Sequence[Requirement] = (
                 ("ms office", "microsoft office", "excel", "ms word", "microsoft word", "outlook", "office 365",
                  "microsoft 365", "computer literacy", "computer literate", "icdl", "google workspace",
                  "google sheets"),
-                "usual"),
+                "usual", legal=False),
     Requirement("food_safety", "Food safety training",
                 "Kitchens and food businesses usually ask for food handler or food safety training "
                 "(R638 or HACCP). If you have it, list it under Certifications.",
                 ("35-1", "35-2", "51-3"),
                 ("food safety", "food handler", "food handling", "haccp", "r638", "r 638", "food hygiene",
                  "hygiene certificate"),
-                "usual"),
+                "usual", legal=False),
     Requirement("first_aid", "First aid certificate",
                 "Jobs caring for children, patients or the public usually ask for a first aid certificate. "
                 "If you have one, list it under Certifications with its level and year.",
                 ("39-9011", "25-2011", "39-9031", "39-9032", "31-1", "39-9041", "33-9", "53-3052", "29-2042"),
                 ("first aid", "level 1 first aid", "level 2 first aid", "level 3 first aid", "cpr", "bls",
                  "basic life support"),
-                "usual"),
+                "usual", legal=False),
     Requirement("drivers_licence", "Driver's licence",
                 "Jobs that involve travelling to clients or sites usually ask for a valid driver's licence. "
                 "If you have one, list it with its code (e.g. Code 08 / B).",
                 ("41-4", "41-3", "49-20", "49-90", "47-21", "47-2152", "11-9021", "13-1031", "43-5021"),
                 ("driver's licence", "drivers licence", "driver's license", "drivers license", "driving licence",
                  "code 08", "code 8", "code 10", "code 14", "code b", "code eb", "code c1", "own transport"),
-                "usual"),
+                "usual", legal=False),
     Requirement("sabpp", "SABPP registration (often preferred)",
                 "HR roles often prefer registration with the South African Board for People Practices. "
                 "If you're registered, add it under Certifications.",
                 ("13-1071", "13-1141", "13-1151", "11-3121", "11-3111", "43-4161"),
                 ("sabpp", "board for people practices", "hr practitioner", "chartered hr"),
-                "usual"),
+                "usual", legal=False),
 )
 
 
@@ -211,5 +217,12 @@ def sa_requirements_for(soc_code: Optional[str], cv_text: str) -> List[dict]:
                 "detail": req.detail,
                 "found_in_cv": _mentions(text, req.keywords),
                 "kind": req.kind,
+                "legal": req.legal,
             })
     return out
+
+
+def missing_legal_registrations(soc_code: Optional[str], cv_text: str) -> List[str]:
+    """Labels of legally required registrations that the CV doesn't mention."""
+    return [r["label"] for r in sa_requirements_for(soc_code, cv_text)
+            if r["kind"] == "required" and r["legal"] and not r["found_in_cv"]]

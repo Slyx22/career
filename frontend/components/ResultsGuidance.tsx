@@ -22,6 +22,11 @@ function ReqList({ items }: { items: SaRequirement[] }) {
         <li key={r.key} className="rounded-2xl bg-white/[0.08] p-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <strong className="text-sm">{r.label}</strong>
+            {(r.kind ?? "required") === "required" && (
+              <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-[11px] text-slate">
+                {r.legal === false ? "Professional body" : "Required by law"}
+              </span>
+            )}
             <Status ok={r.found_in_cv} yes="Mentioned in your CV" no="Not found in your CV" />
           </div>
           <p className="mt-1 text-xs leading-relaxed text-slate">{r.detail}</p>
@@ -41,8 +46,9 @@ export function SaChecklist({ reqs }: { reqs: SaRequirement[] }) {
         <section className={card}>
           <h2 className={h2}>Required in South Africa</h2>
           <p className="mt-1 text-sm text-slate">
-            Registrations or licences this job needs here. They don&apos;t change your score, but if you have them,
-            make sure your CV says so clearly.
+            Registrations or licences this job needs here. If one is required by law and your CV doesn&apos;t show
+            it, your score stops at 69, because employers can&apos;t hire for this job without it. Professional bodies
+            don&apos;t hold your score back, but employers notice them.
           </p>
           <ReqList items={required} />
         </section>

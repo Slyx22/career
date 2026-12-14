@@ -27,7 +27,7 @@ to the overall score (5-15 points) to reward formal education attainment.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from app.nlp.skill_extractor import SkillEvidence
@@ -35,6 +35,7 @@ from app.nlp.taxonomy import SKILL_BY_SLUG
 from app.scoring.career_model import CareerModel
 from app.nlp.education_detector import detect_education_level, calculate_education_boost, EducationInfo
 from app.scoring.specificity import override_for, specificity
+from app.scoring.sa_requirements import missing_legal_registrations
 
 # O*NET rates broad abilities such as active listening or speaking as
 # important for almost every occupation, but CVs rarely name them and
@@ -57,6 +58,36 @@ SPECIFICITY_FLOOR = 0.3  # weight multiplier for a completely generic skill
 # skill's credit (and a full bar in the UI); clear evidence (results,
 # depth, recent use) earns the rest.
 PRESENT_CREDIT = 0.8
+# A skill that appears ONLY in the Skills list, with nothing in the work
+# history, studies or projects to back it up, earns less. Stops a CV from
+# scoring high by pasting in a block of the career's keywords. Still shows
+# as found (full bar); tools are exempt, since tools are normally just listed.
+LISTED_ONLY_CREDIT = 0.25
+
+# South African legal registrations (SANC, PSIRA, trade test, PrDP, SACE...).
+# Without one on the CV the score stops just below the "ready" line, because
+# an employer legally can't hire the person for that job without it.
+# Professional bodies such as SAICA don't cap the score (junior and trainee
+# roles don't need them); they show as a badge instead.
+REGISTRATION_CAP = 69
+
+# How much each label counts. A recruiter screens on the essentials first;
+# "useful" skills are a bonus, not something to be marked down for.
+LEVEL_WEIGHT = {"essential": 1.0, "important": 0.6, "useful": 0.25}
+
+# General skills (communication, teamwork, problem solving, listening...)
+# count as one group, like tools: showing any GENERAL_EXPECTED of them is
+# full credit. O*NET lists up to 17 for a career and no real CV names them
+# all, so scoring each separately punished strong CVs for missing words
+# like "active learning".
+GENERAL_EXPECTED = 5
+GENERAL_GATE = 0.5
+
+# O*NET lists Microsoft Office, Excel and SAP as tools for almost every
+# job, electricians and truck drivers included. Those generic office tools
+# count for little; job-specific tools (AutoCAD, Pastel, Python...) count fully.
+GENERIC_OFFICE_TOOLS = {"microsoft_office", "microsoft_excel", "sap"}
+GENERIC_OFFICE_TOOL_WEIGHT = 0.25
 
 # O*NET lists many software tools per occupation; nobody uses all of them.
 # The tools count as one group: having any TOOLS_EXPECTED of the listed
@@ -96,6 +127,8 @@ class ScoringResult:
     gap_details: List["SkillScoreDetail"] = None  # gaps, most valuable to close first
     tools_found: int = 0
     tools_listed: int = 0
+    missing_registrations: List[str] = field(default_factory=list)  # legal ones only
+    capped_by_registration: bool = False  # score would have been 70+ without the cap
 
 
 def score_career_readiness(
@@ -106,6 +139,7 @@ def score_career_readiness(
     weight_total = 0.0
     override = override_for(career_model.slug)
     forced_essential = set(override.get("essential", []))
+    forced_useful = set(override.get("useful", []))
     dropped = set(override.get("drop", []))
 
     for weight in career_model.skills:
@@ -122,7 +156,12 @@ def score_career_readiness(
         # Per-skill normalized contribution (0-1). Having the skill earns most
         # of the credit; how well the CV shows it earns the rest.
         quality = 0.45 * evidence_score + 0.35 * depth_score + 0.20 * recency_score
-        skill_final = coverage * (PRESENT_CREDIT + (1 - PRESENT_CREDIT) * quality)
+        is_tool = weight.source == TOOL_SOURCE
+        listed_only = bool(ev and ev.present and getattr(ev, "listed_only", False) and not is_tool)
+        if listed_only:
+            skill_final = coverage * LISTED_ONLY_CREDIT  # no evidence bonus for a bare list entry
+        else:
+            skill_final = coverage * (PRESENT_CREDIT + (1 - PRESENT_CREDIT) * quality)
 
         # Skills the person doesn't have at all contribute 0, which is
         # correct - the market_importance still determines how much that
@@ -130,10 +169,11 @@ def score_career_readiness(
         importance_weight = weight.market_importance
         frequency_weight = weight.market_frequency
         combined_weight = (0.6 * importance_weight) + (0.4 * frequency_weight)
-        is_tool = weight.source == TOOL_SOURCE
         spec = specificity(weight.skill_slug, importance_weight)
         if not is_tool:
             combined_weight *= SPECIFICITY_FLOOR + (1 - SPECIFICITY_FLOOR) * spec
+        elif weight.skill_slug in GENERIC_OFFICE_TOOLS:
+            combined_weight *= GENERIC_OFFICE_TOOL_WEIGHT
 
         # Irrelevant skills (low market importance) contribute 0 — prevents
         # unrelated skills (e.g., Python in non-ML career) from inflating score.
@@ -141,7 +181,9 @@ def score_career_readiness(
             skill_final = 0.0
 
         general = skill.category in GENERAL_SKILL_CATEGORIES
-        if weight.skill_slug in forced_essential or (
+        if weight.skill_slug in forced_useful:
+            level = "useful"
+        elif weight.skill_slug in forced_essential or (
             not general and importance_weight >= ESSENTIAL_MIN_IMPORTANCE and spec >= ESSENTIAL_MIN_SPECIFICITY
         ):
             level = "essential"
@@ -173,11 +215,36 @@ def score_career_readiness(
             )
         )
 
-    # Skills and knowledge: each counts with its own weight.
+    # Job-specific skills and knowledge: each counts with its own weight,
+    # scaled by its label (essential counts most).
     for d in details:
         if not d.is_tool:
-            weighted_sum += d.final_score * d.effective_weight
-            weight_total += d.effective_weight
+            d.effective_weight *= LEVEL_WEIGHT[d.importance_level]
+
+    specific_sum = specific_total = 0.0
+    for d in details:
+        if not d.is_tool and d.category not in GENERAL_SKILL_CATEGORIES:
+            specific_sum += d.final_score * d.effective_weight
+            specific_total += d.effective_weight
+    weighted_sum += specific_sum
+    weight_total += specific_total
+    specific_fraction = specific_sum / specific_total if specific_total else 1.0
+
+    # General skills: one group; the best GENERAL_EXPECTED count. They only
+    # count in proportion to the job-specific skills shown (full credit from
+    # GENERAL_GATE onwards): good customer service at a petrol station
+    # doesn't make someone a chef.
+    general_skills = [d for d in details if not d.is_tool and d.category in GENERAL_SKILL_CATEGORIES]
+    if general_skills:
+        slots = min(GENERAL_EXPECTED, len(general_skills))
+        top_w = sorted((d.effective_weight for d in general_skills), reverse=True)[:slots]
+        slot_w = sum(top_w) / slots
+        best = sorted((d.final_score for d in general_skills), reverse=True)[:slots]
+        gate = min(1.0, specific_fraction / GENERAL_GATE)
+        weighted_sum += sum(best) * slot_w * gate
+        weight_total += slots * slot_w
+        for d in general_skills:
+            d.effective_weight = slot_w * slots / len(general_skills)
 
     # Tools: one group. The best TOOLS_EXPECTED tool scores count, at the
     # average tool weight, so knowing any 3 of the listed tools is full credit.
@@ -187,7 +254,8 @@ def score_career_readiness(
         slots = min(TOOLS_EXPECTED, len(tools))
         avg_w = sum(d.effective_weight for d in tools) / len(tools)
         best = sorted((d.final_score for d in tools), reverse=True)[:slots]
-        weighted_sum += sum(best) * avg_w
+        # Same rule as general skills: tools count once the job itself shows.
+        weighted_sum += sum(best) * avg_w * min(1.0, specific_fraction / GENERAL_GATE)
         weight_total += slots * avg_w
         for d in tools:
             d.effective_weight = avg_w * slots / len(tools)
@@ -204,6 +272,12 @@ def score_career_readiness(
 
     # Apply education boost (capped at 100)
     overall_score = round(min(100, base_score + education_boost))
+
+    soc_code = career_model.onet.soc_code if getattr(career_model, "onet", None) else None
+    missing_registrations = missing_legal_registrations(soc_code, cv_text or "")
+    capped_by_registration = bool(missing_registrations) and overall_score > REGISTRATION_CAP
+    if missing_registrations:
+        overall_score = min(overall_score, REGISTRATION_CAP)
 
     # Strengths: present skills, essential and job-specific ones first.
     rank = {"essential": 2, "important": 1}
@@ -233,6 +307,8 @@ def score_career_readiness(
 
     return ScoringResult(
         overall_score=overall_score,
+        missing_registrations=missing_registrations,
+        capped_by_registration=capped_by_registration,
         skill_details=details,
         strengths=strengths,
         gaps=gaps,
