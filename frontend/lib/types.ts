@@ -18,6 +18,8 @@ export interface SaRequirement {
   found_in_cv: boolean;
   /** "required" by law or registration; "usual" = employers usually ask. Older results have none (required). */
   kind?: "required" | "usual";
+  /** Required by law (score stops at 69 without it). false = professional body such as SAICA. */
+  legal?: boolean;
 }
 
 export interface PrivacyWarning {
@@ -57,6 +59,8 @@ export interface AnalysisResult {
   recommendations: string[];
   benchmark_disclaimer: string;
   sa_requirements?: SaRequirement[];
+  /** Legal registrations missing from the CV; while any are missing the score stops at 69. */
+  missing_registrations?: string[];
   privacy_warnings?: PrivacyWarning[];
   privacy_advice?: string | null;
   cv_basics?: CvBasic[];

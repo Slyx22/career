@@ -52,9 +52,22 @@ export default function TermsPage() {
             skills on that date.
           </li>
           <li>
+            For jobs that South African law only allows registered people to
+            do (for example nurses, security officers, electricians, teachers
+            and professional drivers), the score stops at 69 until your CV
+            mentions the required registration or licence. We don&apos;t check
+            the registration itself; employers do.
+          </li>
+          <li>
             It is <strong>not</strong> a qualification, a SAQA-registered
             credential, a professional accreditation, a job offer, or a
             guarantee of interviews or employment.
+          </li>
+          <li>
+            A score of 70 or more means the skills on your CV match the career.
+            It doesn&apos;t measure years of experience, and many jobs ask for
+            experience as well. A high score can only be reached when your CV
+            shows most of the career&apos;s essential skills.
           </li>
           <li>
             We do not check whether what your CV says is true, and we do not

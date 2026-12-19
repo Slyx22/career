@@ -23,7 +23,7 @@ prove it twice.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, List, Tuple
 
 
@@ -316,6 +316,127 @@ ONET_ELEMENTS: List[OnetElement] = [
                  "code 10", "code 14", "code 8", "pdp", "fleet", "shipping", "freight", "delivery"),
                 "Add your driver's licence code (and PrDP if you have one) and any logistics or delivery work under Experience."),
 ]
+
+
+# Everyday wording from real South African CVs. The aliases above lean on
+# office and graduate phrasing ("strategic planning", "requirements
+# analysis"), so a security officer who "patrolled the premises and
+# monitored CCTV", a driver who "drove interlink trucks" or a nurse who did
+# "wound care" barely registered. These phrases describe the work itself.
+# Keep them specific enough that they don't fire on unrelated CVs.
+EVERYDAY_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "public_safety": ("security", "access control", "patrol", "patrolled", "patrolling", "patrols", "cctv",
+                      "alarms", "incident report", "incident reports", "evacuation", "evacuations", "emergencies",
+                      "saps", "safety regulations", "sans 10142", "infection control", "safety record"),
+    "customer_service": ("customers", "customer calls", "customer queries", "served customers", "helped customers",
+                         "visitors", "shoppers", "guests", "client queries", "billing queries", "complaints"),
+    "telecommunications": ("two-way radio", "radio contact", "control room"),
+    "computers_electronics": ("cctv", "crm", "computer", "software", "microsoft word", "pastel", "sap",
+                              "caseware", "circuits", "electronic"),
+    "english_language": ("report writing", "incident reports", "statements", "english home language",
+                         "english first additional language"),
+    "business_management": ("managed", "manager", "manage", "running the", "ran the", "operations",
+                            "internal controls", "advised directors"),
+    "education_training": ("taught", "trained", "mentored", "training", "learners", "lessons", "tutored",
+                           "educated", "caps curriculum", "student teachers", "extra classes", "lecturing"),
+    "administration": ("logged", "logbook", "logbooks", "occurrence book", "paperwork", "delivery notes", "care plans",
+                       "kept records", "filed", "office diary", "proof-of-delivery", "documents",
+                       "management accounts", "general ledger", "journals"),
+    "building_construction": ("buildings", "building plans", "building sites", "renovations", "electrical wiring",
+                              "distribution boards", "houses"),
+    "quality_control": ("inspected", "inspecting", "inspections", "quality checks", "certificate of compliance",
+                        "certificates of compliance", "coc", "haccp", "sans 10142", "zero errors", "checked"),
+    "transportation": ("drove", "driving", "routes", "truck", "trucks", "interlink", "deliveries", "delivered parcels",
+                       "load securing", "secured loads", "vehicles", "long-distance", "prdp", "bakkie"),
+    "mechanical": ("vehicle inspections", "vehicle inspection", "tyres", "brakes", "motors", "engines"),
+    "food_production": ("cooked", "cooking", "cook", "food preparation", "prepared food", "menus", "menu", "kitchen",
+                        "chef", "plated", "food safety", "food costing", "dishes", "grill"),
+    "medicine": ("medication", "wound care", "vital signs", "patients", "ward", "blood pressure", "nursing care",
+                 "sanc", "bls"),
+    "psychology": ("counselled", "counseled", "emotional support"),
+    "therapy_counseling": ("counselled patients", "counselled families", "rehabilitation"),
+    "economics_accounting": ("ifrs", "financial reporting", "vat", "vat201", "general ledger", "journals",
+                             "creditors", "debtors", "management accounts", "audits", "audit", "caseware",
+                             "annual financial statements", "ca(sa)", "saica", "saipa", "cta"),
+    "operations_monitoring": ("monitored cctv", "alarms", "monitored", "control room"),
+    "operation_and_control": ("drove", "operated", "driving", "forklift"),
+    "equipment_maintenance": ("pre-trip", "maintained", "reported defects"),
+    "programming": ("react", "typescript", "apis", "rest apis", "rest api", "html", "css", "docker", "unit tests"),
+    "systems_analysis": ("analysed requirements", "analyzed requirements", "database schemas", "requirements"),
+    "instructing": ("taught", "mentored", "trained", "educated", "extra classes"),
+    "learning_strategies": ("lesson plans", "planned lessons", "extra classes", "caps curriculum", "learner progress"),
+    "sales_marketing": ("sold", "selling", "upgrades", "sales target", "new contracts"),
+    "people_management": ("managed a team", "team of", "supervised", "roster", "weekly roster", "trainee accountants"),
+    "human_resources": ("roster", "rostering", "staff training"),
+    "monitoring": ("learner progress", "tracked", "checked blood pressure", "monitored vital signs", "inspected",
+                   "checked", "stock control", "pre-trip", "monitored"),
+    "physics": ("physical sciences",),
+    "writing": ("incident reports", "statements", "care plans", "nursing care plans"),
+    "troubleshooting": ("fault finding", "troubleshot", "faults"),
+    "installation": ("installed", "electrical installation", "install"),
+    "repairing": ("repaired", "fixed bugs"),
+    "financial_management": ("food cost", "cash flow", "budgets", "costed"),
+    "mathematics": ("food cost", "costed", "measurements", "calculations", "pass rate"),
+    "material_management": ("ordered stock", "stock control", "stock counts", "suppliers", "packed stock"),
+    "time_management": ("on time", "rest stops", "deadlines"),
+    "judgment_decision_making": ("responded to", "handled emergencies", "escalated", "signed off", "issued",
+                                 "planned", "decided"),
+    "coordination": ("in a team", "with business analysts", "met parents", "roster", "team of", "control room",
+                     "supervisors", "planned routes", "worked with", "with suppliers"),
+    # General skills, as CVs actually show them.
+    "critical_thinking": ("fault finding", "diagnosed", "assessed", "assessed patients", "reviewed", "evaluated"),
+    "complex_problem_solving": ("troubleshot", "resolved", "faults", "fixed"),
+    "reading_comprehension": ("read building plans", "building plans", "wiring diagrams", "read plans",
+                              "procedures", "regulations", "caps curriculum", "delivery documentation",
+                              "delivery notes"),
+    "speaking": ("explained", "met parents", "radio contact", "calls", "educated", "counselled", "taught",
+                 "briefed", "advised"),
+    "active_listening": ("customer calls", "queries", "counselled", "patients and families", "took orders"),
+    "social_perceptiveness": ("counselled", "patients and families", "mentored", "families"),
+    "service_orientation": ("served", "guests", "covers", "patients", "customers", "visitors", "shoppers"),
+    "active_learning": ("course", "trade test", "board exams", "completed", "qualified"),
+}
+
+
+# Single everyday words that appear in almost every CV ("managed", "trained",
+# "customers", "planned"...) made unrelated careers score high for anyone
+# (the 18 Dec big test: a lawyer's CV ranked fitness trainer first). They
+# only count inside a fuller phrase, e.g. "managed a team", "served customers".
+TOO_COMMON_ALONE = frozenset(['advised', 'assessed', 'audit', 'audits', 'briefed', 'budgets', 'buildings', 'calculations', 'calls', 'checked', 'circuits', 'complaints', 'completed', 'computer', 'course', 'covers', 'customers', 'deadlines', 'decided', 'documents', 'driving', 'educated', 'electronic', 'evaluated', 'explained', 'families', 'faults', 'filed', 'fixed', 'guests', 'houses', 'install', 'issued', 'journals', 'learners', 'lessons', 'logged', 'maintained', 'manage', 'managed', 'manager', 'mentored', 'menu', 'menus', 'monitored', 'operated', 'operations', 'paperwork', 'planned', 'procedures', 'qualified', 'queries', 'react', 'regulations', 'requirements', 'resolved', 'reviewed', 'routes', 'security', 'served', 'shoppers', 'software', 'statements', 'supervised', 'supervisors', 'suppliers', 'taught', 'tracked', 'trained', 'training', 'vehicles', 'visitors'])
+PHRASES_INSTEAD: Dict[str, Tuple[str, ...]] = {
+    "business_management": ("managed a team", "managed the", "branch manager", "store manager", "operations manager"),
+    "people_management": ("managed a team", "supervised a team", "supervised staff", "managed staff"),
+    "customer_service": ("served customers", "helped customers", "customer complaints", "handled complaints"),
+    "service_orientation": ("served customers", "served guests"),
+    "education_training": ("taught grade", "taught learners", "trained staff", "trained new staff", "training sessions"),
+    "instructing": ("trained staff", "trained new staff", "trained a team", "mentored staff", "mentored student"),
+    "food_production": ("planned menus", "menu planning"),
+    "transportation": ("delivery routes", "driving routes", "truck driving", "driving licence", "driver's licence"),
+    "public_safety": ("security officer", "security guard", "security services"),
+    "programming": ("react.js", "reactjs", "react native"),
+    "monitoring": ("monitored progress", "monitored performance"),
+    "economics_accounting": ("internal audit", "external audit", "audit files"),
+    "administration": ("logged calls", "logged every call", "call logs", "logged on the crm", "captured invoices"),
+    "production_processing": ("food production", "covers a night", "a la carte", "à la carte", "mise en place",
+                              "batch cooking", "plated"),
+    "time_management": ("weekly roster", "set the roster", "shift roster", "on schedule"),
+    "customer_service": ("searched vehicles and visitors", "visitors and", "handled visitors", "inbound calls",
+                         "customer calls", "billing queries", "account queries"),
+    "speaking": ("customer calls", "inbound calls", "radio contact"),
+    "coordination": ("escalated complaints to supervisors", "with supervisors", "reported to the supervisor"),
+}
+
+
+def _with_everyday(el: OnetElement) -> OnetElement:
+    extra = tuple(a for a in EVERYDAY_ALIASES.get(el.slug, ()) if a not in TOO_COMMON_ALONE)
+    extra += PHRASES_INSTEAD.get(el.slug, ())
+    if not extra:
+        return el
+    merged = tuple(dict.fromkeys(el.aliases + tuple(a for a in extra if a not in el.aliases)))
+    return replace(el, aliases=merged)
+
+
+ONET_ELEMENTS = [_with_everyday(el) for el in ONET_ELEMENTS]
 
 ELEMENT_BY_ID: Dict[str, OnetElement] = {}
 ELEMENT_BY_NAME: Dict[str, OnetElement] = {}

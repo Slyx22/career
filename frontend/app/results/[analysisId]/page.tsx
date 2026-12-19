@@ -110,6 +110,18 @@ export default async function ResultsPage({
                   the closest match to this South African job title.
                 </p>
               )}
+              {(analysis.missing_registrations ?? []).length > 0 && (
+                <p className="mt-3 rounded-2xl bg-brass/10 px-3 py-2 text-sm text-brass-dark">
+                  Held at 69 until your CV shows your {analysis.missing_registrations!.join(" and ")}. The law requires
+                  it for this job. If you have it, add it with your number.
+                </p>
+              )}
+              {analysis.score >= 70 && (
+                <p className="mt-3 rounded-2xl bg-ink/[0.04] px-3 py-2 text-sm text-slate">
+                  70+ means your skills match this career. Some jobs also ask for years of experience, so check what
+                  each job asks for before you apply.
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-6 border-t border-ink/[0.07] pt-6">
