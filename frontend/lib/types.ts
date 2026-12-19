@@ -61,6 +61,8 @@ export interface AnalysisResult {
   sa_requirements?: SaRequirement[];
   /** Legal registrations missing from the CV; while any are missing the score stops at 69. */
   missing_registrations?: string[];
+  /** Scoring method that produced this result; missing on results from before 20 Dec 2026. */
+  method_version?: string | null;
   privacy_warnings?: PrivacyWarning[];
   privacy_advice?: string | null;
   cv_basics?: CvBasic[];

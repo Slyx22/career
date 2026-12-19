@@ -116,6 +116,17 @@ export default async function ResultsPage({
                   it for this job. If you have it, add it with your number.
                 </p>
               )}
+              {!analysis.method_version && (
+                <p className="mt-3 rounded-2xl bg-brass/10 px-3 py-2 text-sm text-brass-dark">
+                  We&apos;ve changed how scores are worked out since this check. This result uses the old method, so
+                  your score today may be different, often lower: high scores now need your CV to clearly show the
+                  career&apos;s main skills.{" "}
+                  <Link href="/analyze" className="font-medium underline">
+                    Check your CV again
+                  </Link>{" "}
+                  to see your up-to-date score.
+                </p>
+              )}
               {analysis.score >= 70 && (
                 <p className="mt-3 rounded-2xl bg-ink/[0.04] px-3 py-2 text-sm text-slate">
                   70+ means your skills match this career. Some jobs also ask for years of experience, so check what

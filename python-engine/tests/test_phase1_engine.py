@@ -137,3 +137,79 @@ def test_professional_body_does_not_cap_score(career):
     result = score(career, apply_edits(BENCH[career][STRONG], WITHOUT_PROFESSIONAL_BODY[career]))
     assert result.overall_score > REGISTRATION_CAP
     assert not result.missing_registrations
+
+
+# 8. Long CVs aren't favoured: padding a CV doesn't raise its score
+FILLER = "\nHOBBIES AND INTERESTS\nI enjoy reading, soccer, music and time with my family.\nREFERENCES\nAvailable on request.\n"
+
+
+@pytest.mark.parametrize("career", CAREERS)
+def test_padding_does_not_raise_score(career):
+    text = BENCH[career][STRONG]
+    assert score(career, text + "\n" + text).overall_score <= SCORES[career][STRONG] + 2
+    assert score(career, text + FILLER).overall_score <= SCORES[career][STRONG] + 2
+
+
+def test_short_cv_gets_advice_on_what_to_add():
+    from app.services.analysis_service import short_cv_step
+    text = ("Jabu .N\nPSIRA Grade B security officer.\nEXPERIENCE\nSecurity Officer, G4S, 2019 - 2025\n"
+            "- Access control, patrols, CCTV monitoring\nEDUCATION\nPSIRA Grade B, 2019. Matric, 2018\n")
+    result = score("security-guards", text)
+    step = short_cv_step(extract_from_text(text), result)
+    assert step and "short" in step
+
+
+# 9. CVs we can't read get a clear message, never a silent 0
+def _scan_pdf(text):
+    src = fitz.open("pdf", _as_pdf(text))
+    pdf = fitz.open()
+    page = pdf.new_page()
+    page.insert_image(fitz.Rect(0, 0, 595, 842), pixmap=src[0].get_pixmap(dpi=80))
+    page.insert_text((50, 830), "Curriculum Vitae - page 1", fontsize=8)
+    return pdf.tobytes()
+
+
+def _short_pdf_with_photo(text):
+    pdf = fitz.open()
+    page = pdf.new_page()
+    photo = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 120, 150), 0)
+    photo.clear_with(180)
+    page.insert_image(fitz.Rect(450, 40, 550, 165), pixmap=photo)
+    page.insert_textbox(fitz.Rect(50, 50, 440, 800), text, fontsize=9)
+    return pdf.tobytes()
+
+
+@pytest.mark.parametrize("name,filename,data", [
+    ("scanned PDF with a typed footer", "cv.pdf", _scan_pdf(BENCH["registered-nurses"][STRONG])),
+    ("garbled text", "cv.txt", ("Ɛ̷ʟ̷ɐ̷ʀ̷ ̷ɑ̷ " * 60).encode()),
+    ("only the references page", "cv.txt", b"REFERENCES\nMrs T Mokoena, 011 000 0000\nMr J Smith, 082 000 0000\nHOBBIES\nReading"),
+    ("empty template", "cv.txt", b"CURRICULUM VITAE\nPERSONAL DETAILS\nName:\nEDUCATION\nEXPERIENCE\nSKILLS\nREFERENCES"),
+])
+def test_unreadable_cv_gets_a_clear_message(name, filename, data):
+    from app.extractors.cv_extractor import CVExtractionError
+    with pytest.raises(CVExtractionError):
+        extract_cv(filename, data)
+
+
+def test_short_cv_with_profile_photo_is_still_scored():
+    cv = extract_cv("cv.pdf", _short_pdf_with_photo(BENCH["registered-nurses"][MEDIUM]))
+    assert score_cv("registered-nurses", cv).overall_score > 0
+
+
+@pytest.mark.parametrize("career", CAREERS)
+def test_every_practice_cv_is_readable(career):
+    from app.extractors.cv_extractor import check_readable
+    for level in (STRONG, MEDIUM, WEAK):
+        check_readable(extract_from_text(BENCH[career][level]))
+
+
+# 10. New results say which scoring method made them (older ones show a notice)
+def test_new_results_record_the_scoring_method(tmp_path):
+    from app.db.local_store import LocalStore
+    from app.services.analysis_service import get_analysis_response, run_analysis
+    from app.services.certificate_service import METHOD_VERSION
+    store = LocalStore(db_path=str(tmp_path / "a.db"))
+    result = run_analysis(store=store, filename="cv.docx", file_bytes=_as_docx(BENCH["electricians"][STRONG]),
+                          first_name="Naledi", surname="S", career_slug="electricians")
+    assert result.method_version == METHOD_VERSION
+    assert get_analysis_response(store=store, analysis_id=result.analysis_id).method_version == METHOD_VERSION

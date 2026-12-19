@@ -114,6 +114,7 @@ def extract_from_pdf(file_bytes: bytes) -> ExtractedCV:
             raise CVExtractionError("This PDF is password-protected. Please upload a copy without a password.")
         text_parts = [page.get_text("text") for page in doc]
         raw_text = "\n".join(text_parts)
+        has_pictures = any(_picture_share(page) > 0.5 for page in doc)
     finally:
         doc.close()
 
@@ -123,7 +124,21 @@ def extract_from_pdf(file_bytes: bytes) -> ExtractedCV:
             "Please upload the Word file you typed it in, or a PDF saved from Word or Google Docs."
         )
 
+    if has_pictures and len(real_words(raw_text)) < MIN_WORDS_SCANNED:
+        raise CVExtractionError(
+            "Most of this PDF is a picture, so we could only read a few words. It's probably a scan or "
+            "a photo of your CV. Please upload the Word file you typed it in, or a PDF saved from Word "
+            "or Google Docs."
+        )
+
     return ExtractedCV(raw_text=raw_text, sections=_detect_sections(raw_text.splitlines()))
+
+
+def _picture_share(page) -> float:
+    """Share of the page covered by pictures (a scan ~1.0; a profile photo ~0.05)."""
+    page_area = abs(page.rect) or 1.0
+    covered = sum(abs(fitz.Rect(info["bbox"]) & page.rect) for info in page.get_image_info())
+    return min(1.0, covered / page_area)
 
 
 # ----------------------------------------------------- zip-based formats
@@ -418,7 +433,57 @@ def detect_format(filename: str, file_bytes: bytes) -> Optional[str]:
     return None
 
 
+# Readability check (Phase 1, 20 Dec 2026). Before it, a scanned PDF with a
+# typed footer, garbled text, a lone second page or an empty template got a
+# score of 0 or 1 without any explanation. Now the person is told why.
+MIN_WORDS = 8             # fewer real words than this: an empty template
+SHORT_CV_WORDS = 120      # under this, results suggest what to add (see analysis_service)
+MIN_WORDS_SCANNED = 80    # a PDF with pictures and fewer words is a scan
+MIN_REAL_WORD_SHARE = 0.5  # below this the text came out garbled
+_WORD = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
+_ANY_TOKEN = re.compile(r"\S+")
+_BACK_PAGE = re.compile(r"\b(references?|referees?|hobbies|interests|declaration)\b", re.IGNORECASE)
+_HEADINGS_ONLY = re.compile(r"^[A-Za-z /&]{2,40}:?$")
+
+
+def real_words(text: str) -> List[str]:
+    return _WORD.findall(text)
+
+
+def check_readable(cv: ExtractedCV) -> ExtractedCV:
+    """Raise CVExtractionError with a clear message if the CV can't be scored fairly."""
+    text = cv.raw_text
+    tokens = _ANY_TOKEN.findall(text)
+    words = real_words(text)
+    if tokens and len(words) / len(tokens) < MIN_REAL_WORD_SHARE:
+        raise CVExtractionError(
+            "The text in this file came out scrambled, so we can't read it properly. This happens with "
+            "some PDF designs. Please save your CV again as a PDF from Word or Google Docs, or upload the "
+            "Word file."
+        )
+    content_lines = [l for l in text.splitlines() if l.strip() and not _HEADINGS_ONLY.match(l.strip())]
+    content_words = sum(len(real_words(l)) for l in content_lines)
+    if content_words < MIN_WORDS:
+        raise CVExtractionError(
+            "We could only find a few words in this CV, so we can't give it a fair score. If it's an "
+            "empty template or only one page of your CV, please upload the full CV with your work "
+            "experience, studies and skills filled in."
+        )
+    if not (cv.sections.get("experience") or cv.sections.get("education") or cv.sections.get("skills")
+            or YEAR_PATTERN.search(text)) and _BACK_PAGE.search(text):
+        if content_words < 120:
+            raise CVExtractionError(
+                "We couldn't find any work experience, studies or skills in this file. It may be only part "
+                "of your CV (like the references page). Please upload the full CV."
+            )
+    return cv
+
+
 def extract_cv(filename: str, file_bytes: bytes) -> ExtractedCV:
+    return check_readable(_extract_cv(filename, file_bytes))
+
+
+def _extract_cv(filename: str, file_bytes: bytes) -> ExtractedCV:
     """Dispatch extraction based on the file's actual content."""
     fmt = detect_format(filename or "", file_bytes)
     if fmt == "pdf":
