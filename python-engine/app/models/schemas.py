@@ -34,6 +34,7 @@ class SaRequirement(BaseModel):
     detail: str
     found_in_cv: bool
     kind: str = "required"  # "required" by law/registration, or "usual" employer ask
+    legal: bool = True  # required by law: without it the score stops at 69
 
 
 class PrivacyWarning(BaseModel):
@@ -63,6 +64,13 @@ class AnalysisResponse(BaseModel):
     benchmark_disclaimer: str
     onet_source: Optional[OnetSourceInfo] = None
     sa_requirements: List[SaRequirement] = []
+    # Legal registrations missing from the CV. While any are missing the
+    # score stops at 69, just below "ready".
+    missing_registrations: List[str] = []
+    # Scoring method that produced this result ("3.0" from 20 Dec 2026).
+    # Older results have none; the results page then explains that scoring
+    # has changed since.
+    method_version: Optional[str] = None
     privacy_warnings: List[PrivacyWarning] = []
     privacy_advice: Optional[str] = None
     cv_basics: List[CvBasic] = []

@@ -1,4 +1,84 @@
 {
-  "_about": "Hand corrections to the O*NET skill lists, per career slug, for when the automatic 'how specific is this skill' check gets a career wrong. 'essential' forces a skill (by skill slug) to be essential; 'drop' removes a skill from scoring for that career. Add entries as recruiters or users point out mistakes.",
-  "careers": {}
+  "_about": "Hand corrections to the O*NET skill lists, per career slug, for when the automatic 'how specific is this skill' check gets a career wrong. 'essential' forces a skill (by skill slug) to be essential; 'useful' demotes a skill to useful (a bonus, never something to be marked down for); 'drop' removes a skill from scoring. Add entries as recruiters or users point out mistakes.",
+  "careers": {
+    "elementary-school-teachers-except-special-education": {
+      "useful": [
+        "english_language",
+        "history",
+        "sociology",
+        "geography",
+        "physics",
+        "chemistry",
+        "biology",
+        "fine_arts",
+        "other_languages",
+        "philosophy_theology",
+        "mathematics",
+        "economics_accounting",
+        "law_government"
+      ],
+      "_why": "O*NET's school-teacher model averages every subject together, so a Maths teacher was marked down for not knowing History. Subject knowledge depends on the teacher's subject, so it's a bonus here, not a requirement."
+    },
+    "middle-school-teachers-except-special-and-careertechnical-education": {
+      "useful": [
+        "english_language",
+        "history",
+        "sociology",
+        "geography",
+        "physics",
+        "chemistry",
+        "biology",
+        "fine_arts",
+        "other_languages",
+        "philosophy_theology",
+        "mathematics",
+        "economics_accounting",
+        "law_government"
+      ],
+      "_why": "O*NET's school-teacher model averages every subject together, so a Maths teacher was marked down for not knowing History. Subject knowledge depends on the teacher's subject, so it's a bonus here, not a requirement."
+    },
+    "secondary-school-teachers-except-special-and-careertechnical-education": {
+      "useful": [
+        "english_language",
+        "history",
+        "sociology",
+        "geography",
+        "physics",
+        "chemistry",
+        "biology",
+        "fine_arts",
+        "other_languages",
+        "philosophy_theology",
+        "mathematics",
+        "economics_accounting",
+        "law_government"
+      ],
+      "_why": "O*NET's school-teacher model averages every subject together, so a Maths teacher was marked down for not knowing History. Subject knowledge depends on the teacher's subject, so it's a bonus here, not a requirement."
+    },
+    "kindergarten-teachers-except-special-education": {
+      "useful": [
+        "english_language",
+        "history",
+        "sociology",
+        "geography",
+        "physics",
+        "chemistry",
+        "biology",
+        "fine_arts",
+        "other_languages",
+        "philosophy_theology",
+        "mathematics",
+        "economics_accounting",
+        "law_government"
+      ],
+      "_why": "O*NET's school-teacher model averages every subject together, so a Maths teacher was marked down for not knowing History. Subject knowledge depends on the teacher's subject, so it's a bonus here, not a requirement."
+    },
+    "security-guards": {
+      "useful": [
+        "business_management",
+        "education_training"
+      ],
+      "_why": "O*NET rates management and training knowledge highly for US guards; SA guard adverts screen on PSIRA grade, access control, patrols and report writing."
+    }
+  }
 }

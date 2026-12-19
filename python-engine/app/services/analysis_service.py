@@ -4,13 +4,14 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from app.extractors.cv_extractor import CVExtractionError, ExtractedCV, extract_cv
+from app.extractors.cv_extractor import SHORT_CV_WORDS, CVExtractionError, ExtractedCV, real_words, extract_cv
 from app.models.schemas import AnalysisResponse, CvBasic, OnetSourceInfo, PrivacyWarning, SkillBreakdownItem
 from app.nlp.skill_extractor import extract_skill_evidence
 from app.recommendations.cv_checks import PRIVACY_ADVICE, cv_basics, cv_steps, privacy_warnings, work_link_step
 from app.recommendations.engine import action_for, generate_recommendations
 from app.scoring.career_model import CareerModel, get_career_model
 from app.scoring.scorer import ScoringResult, score_career_readiness
+from app.services.certificate_service import METHOD_VERSION
 from app.scoring.sa_requirements import sa_requirements_for
 from app.scoring.sa_titles import resolve_sa_title
 from app.db.interface import Repository
@@ -66,6 +67,23 @@ def _build_breakdown(result: ScoringResult) -> list:
     ]
 
 
+def short_cv_step(cv: ExtractedCV, result) -> Optional[str]:
+    """Advice for short CVs. Sirius only scores what's written, and short CVs
+    often leave out real skills (20 Dec 2026: the same security officer
+    scored 82 with a full CV and 38 with a 30-word one)."""
+    words = len(real_words(cv.raw_text))
+    if words >= SHORT_CV_WORDS or result.overall_score >= 70:
+        return None
+    missing = [d.name for d in result.skill_details
+               if not d.present and not d.is_tool and d.importance_level == "essential"][:3]
+    tail = f" For this career, say where you've used: {', '.join(missing)}." if missing else ""
+    return (
+        f"Your CV is short (about {words} words). We can only score what's written, so skills you have but "
+        "didn't mention don't count yet. Under each job, add a line for every main duty, in your own words."
+        + tail
+    )
+
+
 def run_analysis(
     *,
     store: Repository,
@@ -117,14 +135,25 @@ def run_analysis(
 
     # Next steps: all things to add or change on the CV, most useful first.
     first_steps = []
-    missing_required = [r for r in sa_requirements if not r["found_in_cv"] and r.get("kind") == "required"]
-    if missing_required:
-        labels = " and ".join(r["label"] for r in missing_required[:2])
+    missing_legal = result.missing_registrations
+    missing_professional = [r["label"] for r in sa_requirements
+                            if not r["found_in_cv"] and r.get("kind") == "required" and not r.get("legal", True)]
+    if missing_legal:
+        labels = " and ".join(missing_legal[:2])
         first_steps.append(
-            f"South African employers check for {labels} for this job. If you have it, "
-            "state it clearly on your CV, with your registration or licence number if you have one."
+            f"The law requires {labels} for this job, so your score is held at 69 until your CV shows it. "
+            "If you have it, add it with your registration or licence number."
+        )
+    elif missing_professional:
+        labels = " and ".join(missing_professional[:2])
+        first_steps.append(
+            f"Many employers ask for {labels} for this job. If you're a member or busy with it, "
+            "say so on your CV, with your membership number if you have one."
         )
     first_steps += cv_steps(cv)
+    short = short_cv_step(cv, result)
+    if short:
+        first_steps.insert(0, short)
     link_step = work_link_step(soc_code, cv)
     recommendations = generate_recommendations(gap_details, limit=4 if link_step else 5, first_steps=first_steps)
     if link_step:
@@ -141,6 +170,8 @@ def run_analysis(
         "career_name": display_name,
         "onet_career_name": career_model.name,
         "sa_requirements": sa_requirements,
+        "missing_registrations": result.missing_registrations,
+        "method_version": METHOD_VERSION,
         "strengths": result.strengths,
         "gaps": result.gaps,
         "skill_breakdown": [b.model_dump() for b in breakdown],
@@ -178,6 +209,8 @@ def run_analysis(
         benchmark_disclaimer=GENERIC_BENCHMARK_DISCLAIMER,
         onet_source=onet_source,
         sa_requirements=sa_requirements,
+        missing_registrations=result.missing_registrations,
+        method_version=METHOD_VERSION,
         privacy_warnings=[PrivacyWarning(**w) for w in warnings],
         privacy_advice=PRIVACY_ADVICE if warnings else None,
         cv_basics=[CvBasic(**b) for b in basics],
@@ -207,6 +240,8 @@ def get_analysis_response(*, store: Repository, analysis_id: str) -> AnalysisRes
         benchmark_disclaimer=GENERIC_BENCHMARK_DISCLAIMER,
         onet_source=OnetSourceInfo(**onet_source_raw) if onet_source_raw else None,
         sa_requirements=payload.get("sa_requirements", []),
+        missing_registrations=payload.get("missing_registrations", []),
+        method_version=payload.get("method_version"),
         privacy_warnings=[PrivacyWarning(**w) for w in payload.get("privacy_warnings", [])],
         privacy_advice=PRIVACY_ADVICE if payload.get("privacy_warnings") else None,
         cv_basics=[CvBasic(**b) for b in payload.get("cv_basics", [])],
