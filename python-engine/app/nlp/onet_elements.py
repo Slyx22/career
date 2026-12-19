@@ -398,8 +398,38 @@ EVERYDAY_ALIASES: Dict[str, Tuple[str, ...]] = {
 }
 
 
+# Single everyday words that appear in almost every CV ("managed", "trained",
+# "customers", "planned"...) made unrelated careers score high for anyone
+# (the 18 Dec big test: a lawyer's CV ranked fitness trainer first). They
+# only count inside a fuller phrase, e.g. "managed a team", "served customers".
+TOO_COMMON_ALONE = frozenset(['advised', 'assessed', 'audit', 'audits', 'briefed', 'budgets', 'buildings', 'calculations', 'calls', 'checked', 'circuits', 'complaints', 'completed', 'computer', 'course', 'covers', 'customers', 'deadlines', 'decided', 'documents', 'driving', 'educated', 'electronic', 'evaluated', 'explained', 'families', 'faults', 'filed', 'fixed', 'guests', 'houses', 'install', 'issued', 'journals', 'learners', 'lessons', 'logged', 'maintained', 'manage', 'managed', 'manager', 'mentored', 'menu', 'menus', 'monitored', 'operated', 'operations', 'paperwork', 'planned', 'procedures', 'qualified', 'queries', 'react', 'regulations', 'requirements', 'resolved', 'reviewed', 'routes', 'security', 'served', 'shoppers', 'software', 'statements', 'supervised', 'supervisors', 'suppliers', 'taught', 'tracked', 'trained', 'training', 'vehicles', 'visitors'])
+PHRASES_INSTEAD: Dict[str, Tuple[str, ...]] = {
+    "business_management": ("managed a team", "managed the", "branch manager", "store manager", "operations manager"),
+    "people_management": ("managed a team", "supervised a team", "supervised staff", "managed staff"),
+    "customer_service": ("served customers", "helped customers", "customer complaints", "handled complaints"),
+    "service_orientation": ("served customers", "served guests"),
+    "education_training": ("taught grade", "taught learners", "trained staff", "trained new staff", "training sessions"),
+    "instructing": ("trained staff", "trained new staff", "trained a team", "mentored staff", "mentored student"),
+    "food_production": ("planned menus", "menu planning"),
+    "transportation": ("delivery routes", "driving routes", "truck driving", "driving licence", "driver's licence"),
+    "public_safety": ("security officer", "security guard", "security services"),
+    "programming": ("react.js", "reactjs", "react native"),
+    "monitoring": ("monitored progress", "monitored performance"),
+    "economics_accounting": ("internal audit", "external audit", "audit files"),
+    "administration": ("logged calls", "logged every call", "call logs", "logged on the crm", "captured invoices"),
+    "production_processing": ("food production", "covers a night", "a la carte", "à la carte", "mise en place",
+                              "batch cooking", "plated"),
+    "time_management": ("weekly roster", "set the roster", "shift roster", "on schedule"),
+    "customer_service": ("searched vehicles and visitors", "visitors and", "handled visitors", "inbound calls",
+                         "customer calls", "billing queries", "account queries"),
+    "speaking": ("customer calls", "inbound calls", "radio contact"),
+    "coordination": ("escalated complaints to supervisors", "with supervisors", "reported to the supervisor"),
+}
+
+
 def _with_everyday(el: OnetElement) -> OnetElement:
-    extra = EVERYDAY_ALIASES.get(el.slug, ())
+    extra = tuple(a for a in EVERYDAY_ALIASES.get(el.slug, ()) if a not in TOO_COMMON_ALONE)
+    extra += PHRASES_INSTEAD.get(el.slug, ())
     if not extra:
         return el
     merged = tuple(dict.fromkeys(el.aliases + tuple(a for a in extra if a not in el.aliases)))

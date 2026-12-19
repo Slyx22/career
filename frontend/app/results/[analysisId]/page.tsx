@@ -116,6 +116,12 @@ export default async function ResultsPage({
                   it for this job. If you have it, add it with your number.
                 </p>
               )}
+              {analysis.score >= 70 && (
+                <p className="mt-3 rounded-2xl bg-ink/[0.04] px-3 py-2 text-sm text-slate">
+                  70+ means your skills match this career. Some jobs also ask for years of experience, so check what
+                  each job asks for before you apply.
+                </p>
+              )}
             </div>
           </div>
           <div className="mt-6 border-t border-ink/[0.07] pt-6">

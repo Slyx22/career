@@ -64,6 +64,12 @@ export default function TermsPage() {
             guarantee of interviews or employment.
           </li>
           <li>
+            A score of 70 or more means the skills on your CV match the career.
+            It doesn&apos;t measure years of experience, and many jobs ask for
+            experience as well. A high score can only be reached when your CV
+            shows most of the career&apos;s essential skills.
+          </li>
+          <li>
             We do not check whether what your CV says is true, and we do not
             verify your identity. The name on a certificate is the name you
             typed in.

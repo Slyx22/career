@@ -63,6 +63,9 @@ PRESENT_CREDIT = 0.8
 # scoring high by pasting in a block of the career's keywords. Still shows
 # as found (full bar); tools are exempt, since tools are normally just listed.
 LISTED_ONLY_CREDIT = 0.25
+# A skill whose only proof is words that most CVs contain anyway
+# ("management", "design", "planning"...) earns at most this much.
+COMMON_ONLY_CREDIT = 0.4
 
 # South African legal registrations (SANC, PSIRA, trade test, PrDP, SACE...).
 # Without one on the CV the score stops just below the "ready" line, because
@@ -88,6 +91,14 @@ GENERAL_GATE = 0.5
 # count for little; job-specific tools (AutoCAD, Pastel, Python...) count fully.
 GENERIC_OFFICE_TOOLS = {"microsoft_office", "microsoft_excel", "sap"}
 GENERIC_OFFICE_TOOL_WEIGHT = 0.25
+
+# Main-skills rule: the score can't go much above how much of the career's
+# essential skills the CV shows with real evidence (in work history, studies
+# or projects; a bare Skills-list entry counts for little). Showing about 60%
+# of the essentials reaches 70; showing none caps the score at ESSENTIAL_GATE_BASE.
+# Stops people being "ready" for jobs they've never done (18 Dec big test).
+ESSENTIAL_GATE_BASE = 35
+ESSENTIAL_GATE_SLOPE = 60
 
 # O*NET lists many software tools per occupation; nobody uses all of them.
 # The tools count as one group: having any TOOLS_EXPECTED of the listed
@@ -127,6 +138,7 @@ class ScoringResult:
     gap_details: List["SkillScoreDetail"] = None  # gaps, most valuable to close first
     tools_found: int = 0
     tools_listed: int = 0
+    essential_coverage: float = 1.0  # 0-1: how much of the essential skills the CV shows
     missing_registrations: List[str] = field(default_factory=list)  # legal ones only
     capped_by_registration: bool = False  # score would have been 70+ without the cap
 
@@ -162,6 +174,8 @@ def score_career_readiness(
             skill_final = coverage * LISTED_ONLY_CREDIT  # no evidence bonus for a bare list entry
         else:
             skill_final = coverage * (PRESENT_CREDIT + (1 - PRESENT_CREDIT) * quality)
+        if ev and ev.present and not is_tool and getattr(ev, "common_only", False):
+            skill_final = min(skill_final, COMMON_ONLY_CREDIT)
 
         # Skills the person doesn't have at all contribute 0, which is
         # correct - the market_importance still determines how much that
@@ -273,6 +287,13 @@ def score_career_readiness(
     # Apply education boost (capped at 100)
     overall_score = round(min(100, base_score + education_boost))
 
+    # Main-skills rule (see ESSENTIAL_GATE_BASE).
+    core = [d for d in details if not d.is_tool and d.category not in GENERAL_SKILL_CATEGORIES
+            and d.importance_level in ("essential", "important")]
+    core_w = sum(d.effective_weight for d in core)
+    essential_coverage = (sum(d.final_score * d.effective_weight for d in core) / core_w) if core_w else 1.0
+    overall_score = min(overall_score, round(ESSENTIAL_GATE_BASE + ESSENTIAL_GATE_SLOPE * essential_coverage))
+
     soc_code = career_model.onet.soc_code if getattr(career_model, "onet", None) else None
     missing_registrations = missing_legal_registrations(soc_code, cv_text or "")
     capped_by_registration = bool(missing_registrations) and overall_score > REGISTRATION_CAP
@@ -307,6 +328,7 @@ def score_career_readiness(
 
     return ScoringResult(
         overall_score=overall_score,
+        essential_coverage=round(essential_coverage, 3),
         missing_registrations=missing_registrations,
         capped_by_registration=capped_by_registration,
         skill_details=details,

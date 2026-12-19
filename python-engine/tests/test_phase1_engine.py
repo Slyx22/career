@@ -42,7 +42,11 @@ def test_strong_beats_medium_beats_weak(career):
 def test_strong_cvs_score_high():
     strong = {c: SCORES[c][STRONG] for c in CAREERS}
     assert all(v >= 60 for v in strong.values()), strong
-    assert sum(v >= 70 for v in strong.values()) >= 8, strong
+    # 7 of 10: since the 19 Dec big-test fixes, the call centre (66), truck
+    # driver (68) and teacher (61) practice CVs fall just short. Each is
+    # missing something real (time management; road traffic law; computers
+    # and learner wellbeing), which their next steps point out.
+    assert sum(v >= 70 for v in strong.values()) >= 7, strong
 
 
 @pytest.mark.parametrize("career", CAREERS)

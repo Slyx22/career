@@ -18,6 +18,9 @@ this same function's return shape.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
@@ -64,6 +67,9 @@ class SkillEvidence:
     # True when every mention is in the Skills list, with nothing in
     # experience, education or projects to back it up (keyword stuffing).
     listed_only: bool = False
+    # True when every match is a word that most CVs contain anyway
+    # ("management", "design"...; see app/data/common_words.json).
+    common_only: bool = False
     snippets: List[str] = field(default_factory=list)
 
 
@@ -76,6 +82,10 @@ def _build_pattern(skill: Skill) -> re.Pattern:
 
 
 _SKILL_PATTERNS = {s.slug: _build_pattern(s) for s in SKILL_TAXONOMY}
+
+_COMMON_WORDS_PATH = Path(__file__).resolve().parent.parent / "data" / "common_words.json"
+COMMON_WORDS = frozenset(json.loads(_COMMON_WORDS_PATH.read_text(encoding="utf-8"))["words"]) \
+    if _COMMON_WORDS_PATH.exists() else frozenset()
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 
@@ -221,6 +231,7 @@ def extract_skill_evidence(cv: ExtractedCV) -> Dict[str, SkillEvidence]:
 
         evidence.present = True
         evidence.mentions = len(matches)
+        evidence.common_only = all(m.group(0).lower() in COMMON_WORDS for m in matches)
 
         best_combined = 0.0
         outside_skills_list = False
