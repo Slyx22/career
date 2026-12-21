@@ -117,6 +117,10 @@ def compare(slugs):
     from app.nlp.taxonomy import SKILL_BY_SLUG
     from app.scoring.career_model import get_career_model
     from app.scoring.scorer import GENERAL_SKILL_CATEGORIES, score_career_readiness
+    from pathlib import Path
+    import app.scoring.specificity as sp
+    sp.REVIEWED_PATH = Path("/nonexistent")  # always compare against the original O*NET essentials
+    sp.clear_cache()
     with open(PROFILES, encoding="utf-8") as f:
         profiles = json.load(f)["profiles"]
     mean = collections.Counter()

@@ -80,8 +80,10 @@ export default function TermsPage() {
           </li>
           <li>
             Career skills data comes from the O*NET Database (see section 10),
-            which describes occupations in the United States. Local job
-            requirements in South Africa or elsewhere may differ.
+            which describes occupations in the United States, checked against
+            the European Commission&apos;s ESCO classification (see section
+            10). Local job requirements in South Africa or elsewhere may
+            differ.
           </li>
           <li>
             South African job titles come from the Organising Framework for
@@ -276,7 +278,7 @@ export default function TermsPage() {
           you share.
         </p>
 
-        <h2 className={h2}>10. O*NET data</h2>
+        <h2 className={h2}>10. O*NET and ESCO data</h2>
         <p className="mt-2">
           This site uses information from the{" "}
           <a
@@ -300,6 +302,23 @@ export default function TermsPage() {
           . We have modified the data for use in this service. USDOL/ETA has
           not approved, endorsed, or tested these modifications. O*NET&reg; is
           a trademark of USDOL/ETA.
+        </p>
+        <p className="mt-2">
+          This service uses the{" "}
+          <a
+            href="https://esco.ec.europa.eu"
+            className="underline hover:text-ink"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            ESCO classification
+          </a>{" "}
+          of the European Commission. We use it to check which skills are
+          essential for each career. Our version is adapted: we link ESCO skills
+          to our own skill areas and leave out requirements that apply only in
+          Europe (such as EU laws or a second European language). The European
+          Commission doesn&apos;t guarantee that ESCO is accurate, up to date or
+          complete.
         </p>
 
         <h2 className={h2}>11. Availability</h2>

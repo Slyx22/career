@@ -27,7 +27,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List
+from typing import Optional, Dict, List
 
 from app.scoring.career_model import DATA_DIR
 
@@ -94,6 +94,24 @@ def override_for(career_slug: str) -> Dict[str, List[str]]:
     return _overrides().get(career_slug, {})
 
 
+REVIEWED_PATH = Path(__file__).resolve().parent.parent / "data" / "reviewed_essentials.json"
+
+
+@lru_cache(maxsize=1)
+def _reviewed() -> Dict[str, List[str]]:
+    if not REVIEWED_PATH.exists():
+        return {}
+    with open(REVIEWED_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    return {k: v["essential"] for k, v in raw.get("careers", {}).items()}
+
+
+def reviewed_essentials_for(career_slug: str) -> Optional[List[str]]:
+    """Essential skills checked against ESCO (Phase 2), or None if not reviewed yet."""
+    return _reviewed().get(career_slug)
+
+
 def clear_cache() -> None:
     _stats.cache_clear()
     _overrides.cache_clear()
+    _reviewed.cache_clear()

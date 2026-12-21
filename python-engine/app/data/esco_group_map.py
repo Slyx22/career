@@ -130,7 +130,7 @@ GROUP_TO_AREAS = {
     "S4.3.3": ("material_management",),
     "S4.4.0": ("administration",), "S4.4.2": ("economics_accounting",), "S4.4.3": ("administration",),
     "S4.5.0": ("people_management",), "S4.6.0": ("people_management",), "S4.7.0": ("human_resources",),
-    "S4.8.1": ("people_management",), "S4.8.2": ("people_management",), "S4.8.3": ("people_management",),
+    "S4.8.1": ("people_management",), "S4.8.2": ("people_management",), "S4.8.3": ("monitoring",),  # assessing students, patients, staff: not managing people
     "S4.9.0": ("judgment_decision_making",),
 
     # ---- S5 working with computers -------------------------------------

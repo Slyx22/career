@@ -17,7 +17,16 @@ export function Footer() {
             >
               O*NET Database
             </a>{" "}
-            (USDOL/ETA), used under CC BY 4.0 and modified by us.
+            (USDOL/ETA), used under CC BY 4.0 and modified by us. This service uses the{" "}
+            <a
+              href="https://esco.ec.europa.eu"
+              className="underline decoration-ink/20 underline-offset-2 hover:text-ink"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              ESCO classification
+            </a>{" "}
+            of the European Commission, adapted by us.
           </p>
         </div>
         <nav className="flex flex-wrap gap-1" aria-label="Legal and help">
