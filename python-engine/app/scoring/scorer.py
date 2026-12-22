@@ -34,7 +34,8 @@ from app.nlp.skill_extractor import SkillEvidence
 from app.nlp.taxonomy import SKILL_BY_SLUG
 from app.scoring.career_model import CareerModel
 from app.nlp.education_detector import detect_education_level, calculate_education_boost, EducationInfo
-from app.scoring.specificity import override_for, specificity
+from app.scoring.career_model import CareerSkillWeight
+from app.scoring.specificity import override_for, reviewed_essentials_for, specificity
 from app.scoring.sa_requirements import missing_legal_registrations
 
 # O*NET rates broad abilities such as active listening or speaking as
@@ -97,6 +98,8 @@ GENERIC_OFFICE_TOOL_WEIGHT = 0.25
 # or projects; a bare Skills-list entry counts for little). Showing about 60%
 # of the essentials reaches 70; showing none caps the score at ESSENTIAL_GATE_BASE.
 # Stops people being "ready" for jobs they've never done (18 Dec big test).
+REVIEWED_ADDED_IMPORTANCE = 0.6   # areas added by the ESCO review (Phase 2)
+REVIEWED_ADDED_FREQUENCY = 0.5
 ESSENTIAL_GATE_BASE = 35
 ESSENTIAL_GATE_SLOPE = 60
 
@@ -153,8 +156,19 @@ def score_career_readiness(
     forced_essential = set(override.get("essential", []))
     forced_useful = set(override.get("useful", []))
     dropped = set(override.get("drop", []))
+    # Phase 2: essentials checked against ESCO. A reviewed career's essentials
+    # are exactly this list; former essentials not on it become "important".
+    # Areas ESCO added that the O*NET model lacks join at medium importance.
+    reviewed = reviewed_essentials_for(career_model.slug)
+    reviewed_set = set(reviewed or [])
+    skills = list(career_model.skills)
+    if reviewed:
+        have = {w.skill_slug for w in skills}
+        skills += [CareerSkillWeight(skill_slug=a, market_frequency=REVIEWED_ADDED_FREQUENCY,
+                                     market_importance=REVIEWED_ADDED_IMPORTANCE, source="esco_review")
+                   for a in reviewed if a not in have]
 
-    for weight in career_model.skills:
+    for weight in skills:
         skill = SKILL_BY_SLUG.get(weight.skill_slug)
         if skill is None or weight.skill_slug in dropped:
             continue
@@ -207,6 +221,11 @@ def score_career_readiness(
             level = "important"
         else:
             level = "useful"
+        if reviewed is not None and not is_tool and weight.skill_slug not in forced_useful | forced_essential:
+            if weight.skill_slug in reviewed_set:
+                level = "essential"
+            elif level == "essential":
+                level = "important"
 
         details.append(
             SkillScoreDetail(

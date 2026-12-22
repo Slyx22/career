@@ -405,7 +405,8 @@ EVERYDAY_ALIASES: Dict[str, Tuple[str, ...]] = {
 TOO_COMMON_ALONE = frozenset(['advised', 'assessed', 'audit', 'audits', 'briefed', 'budgets', 'buildings', 'calculations', 'calls', 'checked', 'circuits', 'complaints', 'completed', 'computer', 'course', 'covers', 'customers', 'deadlines', 'decided', 'documents', 'driving', 'educated', 'electronic', 'evaluated', 'explained', 'families', 'faults', 'filed', 'fixed', 'guests', 'houses', 'install', 'issued', 'journals', 'learners', 'lessons', 'logged', 'maintained', 'manage', 'managed', 'manager', 'mentored', 'menu', 'menus', 'monitored', 'operated', 'operations', 'paperwork', 'planned', 'procedures', 'qualified', 'queries', 'react', 'regulations', 'requirements', 'resolved', 'reviewed', 'routes', 'security', 'served', 'shoppers', 'software', 'statements', 'supervised', 'supervisors', 'suppliers', 'taught', 'tracked', 'trained', 'training', 'vehicles', 'visitors'])
 PHRASES_INSTEAD: Dict[str, Tuple[str, ...]] = {
     "business_management": ("managed a team", "managed the", "branch manager", "store manager", "operations manager"),
-    "people_management": ("managed a team", "supervised a team", "supervised staff", "managed staff"),
+    "people_management": ("managed a team", "supervised a team", "supervised staff", "managed staff",
+                          "classroom management", "classroom discipline", "managed classroom", "learner discipline"),
     "customer_service": ("served customers", "helped customers", "customer complaints", "handled complaints"),
     "service_orientation": ("served customers", "served guests"),
     "education_training": ("taught grade", "taught learners", "trained staff", "trained new staff", "training sessions"),
