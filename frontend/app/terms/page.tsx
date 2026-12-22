@@ -56,7 +56,11 @@ export default function TermsPage() {
             do (for example nurses, security officers, electricians, teachers
             and professional drivers), the score stops at 69 until your CV
             mentions the required registration or licence. We don&apos;t check
-            the registration itself; employers do.
+            the registration itself; employers do. Our list of these jobs is
+            our best reading of South African law, not legal advice, and it may
+            be incomplete. Where a professional body is usual but not required
+            by law (for example SAICA, ECSA or SACQSP), we show it as a
+            checklist item and it does not limit the score.
           </li>
           <li>
             It is <strong>not</strong> a qualification, a SAQA-registered

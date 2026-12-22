@@ -31,20 +31,23 @@ class Requirement:
     # Without it on the CV the readiness score stops at 69. False for
     # professional bodies that many entry roles don't need (SAICA, ECSA).
     legal: bool = True
+    # Careers inside soc_prefixes that this does NOT apply to (full codes allowed, e.g. "29-1299.01").
+    exclude: Tuple[str, ...] = ()
 
 
 REQUIREMENTS: Sequence[Requirement] = (
     Requirement("sanc", "SANC registration",
                 "Nurses and midwives must be registered with the South African Nursing Council (SANC).",
-                ("29-1141", "29-1151", "29-1161", "29-1171", "29-2061"),
+                ("29-1141", "29-1151", "29-1161", "29-1171", "29-2061", "29-9099.01"),
                 ("sanc", "south african nursing council", "nursing council")),
     Requirement("hpcsa", "HPCSA registration",
                 "Doctors, dentists, psychologists, therapists, radiographers, dietitians, optometrists and "
                 "emergency care practitioners must be registered with the Health Professions Council of South Africa.",
                 ("29-12", "29-1021", "29-1022", "29-1023", "29-1024", "29-1029", "19-303", "29-1122", "29-1123",
                  "29-1127", "29-1031", "29-1041", "29-2034", "29-2035", "29-2041", "29-2042", "29-2043",
-                 "29-1292", "29-1129"),
-                ("hpcsa", "health professions council")),
+                 "29-1292", "29-1129", "31-9091", "29-2011", "29-2012", "29-2081", "29-1128"),
+                ("hpcsa", "health professions council"),
+                exclude=("29-1291", "29-1299.01")),
     Requirement("sapc", "SAPC registration",
                 "Pharmacists and pharmacy support staff must be registered with the South African Pharmacy Council.",
                 ("29-1051", "29-2052", "31-9095"),
@@ -70,7 +73,7 @@ REQUIREMENTS: Sequence[Requirement] = (
                 ("tax practitioner", "sait", "sars registered", "registered with sars")),
     Requirement("sace", "SACE registration",
                 "Teachers must be registered with the South African Council for Educators.",
-                ("25-1", "25-2", "25-3"),
+                ("25-2", "25-3031"),
                 ("sace", "council for educators")),
     Requirement("lpc", "Admission and LPC enrolment",
                 "Attorneys and advocates must be admitted by the High Court and enrolled with the Legal Practice Council.",
@@ -136,6 +139,81 @@ REQUIREMENTS: Sequence[Requirement] = (
                 "Pilots need a licence from the South African Civil Aviation Authority (for example CPL or ATPL).",
                 ("53-2011", "53-2012"),
                 ("sacaa", "atpl", "cpl", "commercial pilot licence", "commercial pilot license")),
+
+    # ---- Added 22 Dec 2026 (Phase 2 check #5: every SA job that legally needs a registration) ----
+    Requirement("sacpvp", "SACPVP registration",
+                "Property valuers must be registered with the South African Council for the Property Valuers "
+                "Profession (Property Valuers Profession Act, 2000).",
+                ("13-2023",),
+                ("sacpvp", "property valuers profession", "candidate valuer", "professional valuer", "pr val",
+                 "pr.val", "single residential property assessor")),
+    Requirement("sacplan", "SACPLAN registration",
+                "Town and regional planners must be registered with the South African Council for Planners "
+                "(Planning Profession Act, 2002).",
+                ("19-3051",),
+                ("sacplan", "council for planners", "candidate planner", "professional planner", "pr pln",
+                 "technical planner")),
+    Requirement("saclap", "SACLAP registration",
+                "Landscape architects register with the South African Council for the Landscape Architectural "
+                "Profession.",
+                ("17-1012",),
+                ("saclap", "landscape architectural profession", "pr lark", "candidate landscape")),
+    Requirement("ncr_debt", "NCR registration (debt counsellor)",
+                "Anyone offering debt counselling must be registered with the National Credit Regulator "
+                "(National Credit Act, section 44).",
+                ("13-2071",),
+                ("ncr", "national credit regulator", "ncrdc", "registered debt counsellor")),
+    Requirement("sadtc", "SADTC registration",
+                "Dental technicians, technologists and laboratory assistants must be registered with the "
+                "South African Dental Technicians Council.",
+                ("51-9081",),
+                ("sadtc", "dental technicians council")),
+    Requirement("ahpcsa", "AHPCSA registration",
+                "Chiropractors, acupuncturists, naturopaths and other allied health practitioners must be registered with "
+                "the Allied Health Professions Council of South Africa.",
+                ("29-1011", "29-1291", "29-1299.01"),
+                ("ahpcsa", "allied health professions council")),
+    Requirement("samsa", "SAMSA seafarer certificate",
+                "Ship crew need the right SAMSA certificate of competency or STCW training certificates.",
+                ("53-5011", "53-5021", "53-5022", "53-5031"),
+                ("samsa", "certificate of competency", "stcw", "master mariner", "deck officer", "marine engineer officer")),
+    Requirement("blasting", "Blasting certificate",
+                "Blasters need a blasting certificate under the Mine Health and Safety Act or the Explosives Act.",
+                ("47-5032",),
+                ("blasting certificate", "blaster's certificate", "blasting ticket", "explosives licence")),
+    # Usually asked, but not a legal bar for every role (juniors can work under supervision):
+    Requirement("pest_control", "Pest control operator registration",
+                "Pest control operators register under Act 36 of 1947. Juniors may work under a registered "
+                "operator's direct supervision.",
+                ("37-2021",),
+                ("pest control operator", "act 36 of 1947", "pco registration", "registered pco"),
+                legal=False),
+    Requirement("sacpcmp", "SACPCMP registration",
+                "Construction project managers and construction health and safety agents and officers usually "
+                "register with the SA Council for the Project and Construction Management Professions.",
+                ("11-9021", "19-5011", "19-5012"),
+                ("sacpcmp", "pr cpm", "pr.cpm", "construction health and safety agent", "chso", "chsa", "pr cm"),
+                legal=False),
+    Requirement("sacqsp", "SACQSP registration",
+                "Quantity surveyors usually register with the SA Council for the Quantity Surveying Profession.",
+                ("13-1051",),
+                ("sacqsp", "quantity surveying profession", "pr qs", "pr.qs", "candidate quantity surveyor"),
+                legal=False),
+    Requirement("sanc_auxiliary", "SANC enrolment (nursing auxiliary)",
+                "Enrolled nursing auxiliary posts need SANC enrolment; caregiver posts usually don't.",
+                ("31-1131",),
+                ("sanc", "nursing council", "enrolled nursing auxiliary", "ena"),
+                legal=False),
+    Requirement("sacssp_auxiliary", "SACSSP registration (social auxiliary worker)",
+                "Social auxiliary workers register with the SA Council for Social Service Professions.",
+                ("21-1093",),
+                ("sacssp", "social service professions", "social auxiliary worker"),
+                legal=False),
+    Requirement("ame", "SACAA aircraft maintenance licence",
+                "Certifying aircraft maintenance work needs a SACAA AME licence; apprentices work under supervision.",
+                ("49-3011",),
+                ("sacaa", "ame licence", "aircraft maintenance engineer", "amel"),
+                legal=False),
 )
 
 
@@ -204,13 +282,13 @@ def _mentions(text: str, keywords: Sequence[str]) -> bool:
 
 
 def sa_requirements_for(soc_code: Optional[str], cv_text: str) -> List[dict]:
-    soc = (soc_code or "")[:7]
+    soc = (soc_code or "").strip()
     if not soc:
         return []
     text = (cv_text or "").lower()
     out = []
     for req in tuple(REQUIREMENTS) + tuple(USUAL_ASKS):
-        if any(soc.startswith(p) for p in req.soc_prefixes):
+        if any(soc.startswith(p) for p in req.soc_prefixes) and not any(soc.startswith(x) for x in req.exclude):
             out.append({
                 "key": req.key,
                 "label": req.label,
