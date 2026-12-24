@@ -33,6 +33,14 @@ def test_reviewed_career_has_2_to_7_essentials(career):
     ("registered-nurses", {"medicine"}, {"psychology"}),
     ("electricians", {"troubleshooting", "installation"}, set()),
     ("chefs-and-head-cooks", {"food_production", "people_management"}, set()),
+    # batch 2
+    ("farmworkers-farm-ranch-and-aquacultural-animals", {"food_production", "biology"}, set()),
+    ("couriers-and-messengers", {"transportation", "geography"}, set()),
+    ("laundry-and-dry-cleaning-workers", {"operation_and_control"}, {"sales_marketing"}),
+    ("postal-service-mail-carriers", {"transportation"}, {"law_government"}),
+    ("fallers", {"public_safety"}, {"food_production"}),
+    ("nannies", {"education_training", "public_safety"}, set()),
+    ("bill-and-account-collectors", {"customer_service"}, set()),
 ])
 def test_essentials_make_sense(career, must_have, must_not_have):
     ess = set(essentials(career))

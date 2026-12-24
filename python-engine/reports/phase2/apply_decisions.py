@@ -2,6 +2,10 @@
 import csv, sys, collections, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from decisions import ADD, WHY_NOT
+try:
+    from decisions import FIX, SKIP, ACCEPT_BROAD
+except ImportError:
+    FIX, SKIP, ACCEPT_BROAD = {}, {}, set()
 path = sys.argv[1]
 R = list(csv.DictReader(open(path)))
 L = lambda s: [x.strip() for x in s.split(",") if x.strip()]
@@ -14,8 +18,13 @@ for r in R:
         elif not a.startswith("("):
             notes.append(f"not {a}: {WHY_NOT.get(a, 'kept as important')}")
     prop = prop[:7]
-    status = ("no ESCO match" if r["esco match"] == "none" else
-              "check later (only a broad ESCO match)" if r["esco match"] == "broadMatch" else
+    if r["career"] in FIX:
+        prop, why = FIX[r["career"]]; notes = [f"Claude's list: {why}"]
+    if r["career"] in SKIP:
+        prop = L(r["current essentials"]); notes = [f"left as it was: {SKIP[r['career']]}"]
+    status = ("check later (" + SKIP[r["career"]][:40] + ")" if r["career"] in SKIP else
+              "no ESCO match" if r["esco match"] == "none" else
+              "check later (only a broad ESCO match)" if r["esco match"] == "broadMatch" and r["career"] not in ACCEPT_BROAD else
               "agree" if set(prop) == set(L(r["current essentials"])) else "changed")
     out.append({**r, "final essentials": ", ".join(prop), "claude's calls": "; ".join(notes), "final status": status})
 w = csv.DictWriter(open(path, "w", newline=""), fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)

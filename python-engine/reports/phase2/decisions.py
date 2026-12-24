@@ -42,3 +42,70 @@ WHY_NOT = {
     "food_production": "Kept as important",
     "financial_management": "Kept as important",
 }
+
+# ---- Batch 2 (24 Dec 2026) ----
+ADD.update({
+    ("agricultural-inspectors", "food_production"): "They inspect farm produce and food",
+    ("farmworkers-farm-ranch-and-aquacultural-animals", "medicine"): "Treating sick animals is daily work",
+    ("couriers-and-messengers", "geography"): "Finding addresses and routes is the job",
+    ("health-information-technologists-and-medical-registrars", "medicine"): "Medical terms and coding are the job",
+    ("chemical-technicians", "quality_control"): "Lab testing is quality control",
+    ("environmental-science-and-protection-technicians-including-health", "quality_control"): "Sampling and testing is the job",
+    ("graders-and-sorters-agricultural-products", "food_production"): "They grade fruit, veg and grain",
+    ("electrical-power-line-installers-and-repairers", "installation"): "Installing lines is the job",
+    ("wind-turbine-service-technicians", "installation"): "They install turbine parts",
+    ("teaching-assistants-preschool-elementary-middle-and-secondary-school-except-special-education", "people_management"): "Managing a class of children",
+    ("nannies", "food_production"): "Preparing children's meals",
+    ("aviation-inspectors", "law_government"): "Checking against aviation regulations is the job",
+})
+
+# Careers where the automatic proposal didn't fit the real job: Claude chose the list.
+FIX = {
+    "laundry-and-dry-cleaning-workers": (["operation_and_control", "quality_control"],
+        "Running washing machines and checking items; 'sales' and 'stock' were wrong"),
+    "postal-service-mail-carriers": (["transportation", "geography", "customer_service"],
+        "Delivering on a route; 'law' was wrong"),
+    "fallers": (["operation_and_control", "mechanical", "public_safety"],
+        "Chainsaws and machines, dangerous work; 'food' was wrong"),
+    "gambling-and-sports-book-writers-and-runners": (["economics_accounting", "customer_service"],
+        "Taking bets and paying out"),
+    "gambling-dealers": (["economics_accounting", "customer_service", "mathematics"],
+        "Handling chips and payouts quickly"),
+    "exercise-trainers-and-group-fitness-instructors": (["education_training", "medicine", "customer_service"],
+        "Teaching exercise safely; 'psychology' and 'sales' were wrong"),
+    "pressers-textile-garment-and-related-materials": (["operation_and_control", "production_processing"],
+        "Running pressing machines"),
+    "geological-technicians-except-hydrologic-technicians": (["geography", "chemistry", "computers_electronics"],
+        "Rock and soil samples, lab tests, mapping software"),
+    "forest-and-conservation-workers": (["biology", "food_production", "public_safety"],
+        "Planting and caring for trees, fire safety; 'law' was wrong"),
+    "meter-readers-utilities": (["administration", "customer_service"],
+        "Recording readings accurately and dealing with residents"),
+    "hazardous-materials-removal-workers": (["public_safety", "chemistry", "building_construction"],
+        "Asbestos and chemical removal; 'customer service' was wrong"),
+    "lighting-technicians": (["operation_and_control", "design", "public_safety"],
+        "Rigging and running lights for shows"),
+    "animal-trainers": (["biology", "psychology"],
+        "Animal behaviour; 'medicine' was wrong"),
+    "cleaners-of-vehicles-and-equipment": (["equipment_maintenance", "public_safety"],
+        "Cleaning equipment and using chemicals safely"),
+    "bill-and-account-collectors": (["customer_service", "economics_accounting", "administration"],
+        "Phoning people about debts and keeping records"),
+}
+# Left as they were (logged as "check later"): no fitting non-general area.
+SKIP = {
+    "umpires-referees-and-other-sports-officials": "Their core skills (judgement, watching play) are general skills; no specific area fits",
+}
+# Only a broad ESCO match, but Claude checked the list by hand and it fits the job, and the
+# career had 0 or 1 essentials (or too many) before, so leaving it would keep it broken.
+ACCEPT_BROAD = {
+    "door-to-door-sales-workers-news-and-street-vendors-and-related-workers",
+    "farmworkers-farm-ranch-and-aquacultural-animals",
+    "forging-machine-setters-operators-and-tenders-metal-and-plastic",
+    "chemical-plant-and-system-operators",
+    "couriers-and-messengers",
+    "machinists",
+    "music-directors-and-composers",
+    "plasterers-and-stucco-masons",
+    "interpreters-and-translators",
+}
