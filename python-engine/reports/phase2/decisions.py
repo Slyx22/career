@@ -109,3 +109,50 @@ ACCEPT_BROAD = {
     "plasterers-and-stucco-masons",
     "interpreters-and-translators",
 }
+
+# ---- Batch 3 (24 Dec 2026) ----
+ADD.update({
+    ("massage-therapists", "therapy_counseling"): "Massage is a hands-on therapy",
+    ("web-and-digital-interface-designers", "design"): "Designing screens is the job",
+    ("animal-breeders", "medicine"): "Animal health and breeding care",
+    ("engine-and-other-machine-assemblers", "installation"): "Fitting parts into engines",
+    ("roustabouts-oil-and-gas", "public_safety"): "Rig work is dangerous; safety is core",
+    ("electromechanical-equipment-assemblers", "installation"): "Fitting and wiring parts",
+})
+FIX.update({
+    "economists": (["economics_accounting", "computers_electronics"], "Economics plus modelling software; 'law' was wrong"),
+    "financial-risk-specialists": (["economics_accounting", "financial_management"], "Measuring financial risk"),
+    "mathematicians": (["computers_electronics", "programming"], "Maths is a general skill in Sirius; their specific tools are software and code"),
+    "statisticians": (["computers_electronics", "programming"], "Statistics software and code (R, Python); 'English' was wrong"),
+    "biostatisticians": (["programming", "computers_electronics", "biology"], "Statistics code on health and biology data"),
+    "credit-analysts": (["economics_accounting", "financial_management"], "Judging whether people can repay; 'English' was wrong"),
+    "manicurists-and-pedicurists": (["customer_service", "public_safety"], "Clients and hygiene"),
+    "locker-room-coatroom-and-dressing-room-attendants": (["customer_service", "material_management"], "Looking after people's belongings"),
+    "shampooers": (["customer_service", "public_safety"], "Clients and safe use of products; 'sales' was wrong"),
+    "calibration-technologists-and-technicians": (["engineering_technology", "quality_control", "computers_electronics"], "Testing instruments against standards"),
+    "helpers--production-workers": (["operation_and_control", "material_management", "public_safety"], "Feeding machines and moving stock safely; 'chemistry' was wrong"),
+    "recycling-and-reclamation-workers": (["production_processing", "material_management", "public_safety"], "Sorting and handling waste safely; 'law' was wrong"),
+    "teaching-assistants-postsecondary": (["education_training", "administration"], "Tutoring and marking"),
+    "gambling-cage-workers": (["customer_service", "economics_accounting", "administration"], "Cashiers for a casino"),
+    "residential-advisors": (["public_safety", "customer_service", "psychology"], "Looking after residents' safety and wellbeing"),
+    "educational-guidance-and-career-counselors-and-advisors": (["education_training", "therapy_counseling", "psychology"], "Counselling learners"),
+    "models": (["fine_arts", "sales_marketing"], "Showing clothes and products for brands"),
+    # No ESCO match at all: Claude's list from what the job is
+    "dining-room-and-cafeteria-attendants-and-bartender-helpers": (["food_production", "customer_service"], "Serving and clearing food and drinks"),
+    "endoscopy-technicians": (["medicine", "public_safety", "equipment_maintenance"], "Preparing patients and cleaning scopes safely"),
+    "first-line-supervisors-of-personal-service-workers": (["people_management", "customer_service", "business_management", "time_management"], "Running a team that serves clients; 8 was too many"),
+    "layout-workers-metal-and-plastic": (["design", "mechanical", "quality_control"], "Marking out parts from drawings"),
+    "tapers": (["building_construction", "quality_control"], "Taping and finishing drywall"),
+})
+SKIP.update({
+    "dancers": "Only one specific area (performing arts) fits; the rest are general skills",
+    "musicians-and-singers": "Only one specific area (performing arts) fits; the rest are general skills",
+    "mathematical-science-teachers-postsecondary": "Only one specific area (teaching) fits; maths is a general skill",
+})
+ACCEPT_BROAD |= {
+    "baggage-porters-and-bellhops", "furnace-kiln-oven-drier-and-kettle-operators-and-tenders",
+    "lifeguards-ski-patrol-and-other-recreational-protective-service-workers",
+    "shoe-machine-operators-and-tenders", "ushers-lobby-attendants-and-ticket-takers",
+    "locker-room-coatroom-and-dressing-room-attendants", "models",
+    "educational-guidance-and-career-counselors-and-advisors",
+}
