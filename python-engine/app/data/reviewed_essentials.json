@@ -1631,6 +1631,848 @@
     "systems_analysis"
    ],
    "batch": 2
+  },
+  "compensation-benefits-and-job-analysis-specialists": {
+   "essential": [
+    "human_resources",
+    "law_government",
+    "business_management"
+   ],
+   "batch": 3
+  },
+  "construction-managers": {
+   "essential": [
+    "building_construction",
+    "business_management",
+    "people_management",
+    "time_management",
+    "engineering_technology",
+    "economics_accounting",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "data-scientist": {
+   "essential": [
+    "computers_electronics",
+    "python",
+    "statistics",
+    "sql",
+    "machine_learning",
+    "pandas",
+    "data_preprocessing"
+   ],
+   "batch": 3
+  },
+  "economists": {
+   "essential": [
+    "economics_accounting",
+    "computers_electronics"
+   ],
+   "batch": 3
+  },
+  "financial-risk-specialists": {
+   "essential": [
+    "economics_accounting",
+    "financial_management"
+   ],
+   "batch": 3
+  },
+  "lodging-managers": {
+   "essential": [
+    "business_management",
+    "customer_service",
+    "sales_marketing",
+    "economics_accounting",
+    "administration",
+    "people_management"
+   ],
+   "batch": 3
+  },
+  "manicurists-and-pedicurists": {
+   "essential": [
+    "customer_service",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "massage-therapists": {
+   "essential": [
+    "medicine",
+    "public_safety",
+    "therapy_counseling"
+   ],
+   "batch": 3
+  },
+  "mathematicians": {
+   "essential": [
+    "computers_electronics",
+    "programming"
+   ],
+   "batch": 3
+  },
+  "pipelayers": {
+   "essential": [
+    "building_construction",
+    "public_safety",
+    "quality_control",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "solar-thermal-installers-and-technicians": {
+   "essential": [
+    "installation",
+    "engineering_technology",
+    "public_safety",
+    "quality_control",
+    "mechanical",
+    "building_construction"
+   ],
+   "batch": 3
+  },
+  "statisticians": {
+   "essential": [
+    "computers_electronics",
+    "programming"
+   ],
+   "batch": 3
+  },
+  "web-and-digital-interface-designers": {
+   "essential": [
+    "computers_electronics",
+    "programming",
+    "design"
+   ],
+   "batch": 3
+  },
+  "baggage-porters-and-bellhops": {
+   "essential": [
+    "customer_service",
+    "public_safety",
+    "material_management"
+   ],
+   "batch": 3
+  },
+  "furnace-kiln-oven-drier-and-kettle-operators-and-tenders": {
+   "essential": [
+    "operation_and_control",
+    "production_processing",
+    "quality_control",
+    "operations_monitoring"
+   ],
+   "batch": 3
+  },
+  "lifeguards-ski-patrol-and-other-recreational-protective-service-workers": {
+   "essential": [
+    "public_safety",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "locker-room-coatroom-and-dressing-room-attendants": {
+   "essential": [
+    "customer_service",
+    "material_management"
+   ],
+   "batch": 3
+  },
+  "models": {
+   "essential": [
+    "fine_arts",
+    "sales_marketing"
+   ],
+   "batch": 3
+  },
+  "prosthodontists": {
+   "essential": [
+    "medicine",
+    "production_processing"
+   ],
+   "batch": 3
+  },
+  "shoe-machine-operators-and-tenders": {
+   "essential": [
+    "production_processing",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "ushers-lobby-attendants-and-ticket-takers": {
+   "essential": [
+    "customer_service",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "adult-basic-education-adult-secondary-education-and-english-as-a-second-language-instructors": {
+   "essential": [
+    "education_training",
+    "english_language"
+   ],
+   "batch": 3
+  },
+  "aircraft-cargo-handling-supervisors": {
+   "essential": [
+    "public_safety",
+    "transportation",
+    "people_management",
+    "administration",
+    "time_management"
+   ],
+   "batch": 3
+  },
+  "appraisers-of-personal-and-business-property": {
+   "essential": [
+    "business_management",
+    "economics_accounting"
+   ],
+   "batch": 3
+  },
+  "automotive-engineers": {
+   "essential": [
+    "engineering_technology",
+    "mechanical",
+    "computers_electronics",
+    "design",
+    "transportation",
+    "operations_analysis",
+    "systems_analysis"
+   ],
+   "batch": 3
+  },
+  "automotive-glass-installers-and-repairers": {
+   "essential": [
+    "mechanical",
+    "production_processing"
+   ],
+   "batch": 3
+  },
+  "barbers": {
+   "essential": [
+    "customer_service",
+    "sales_marketing"
+   ],
+   "batch": 3
+  },
+  "biomass-power-plant-managers": {
+   "essential": [
+    "engineering_technology",
+    "business_management",
+    "production_processing",
+    "people_management",
+    "time_management"
+   ],
+   "batch": 3
+  },
+  "biostatisticians": {
+   "essential": [
+    "programming",
+    "computers_electronics",
+    "biology"
+   ],
+   "batch": 3
+  },
+  "business-intelligence-analysts": {
+   "essential": [
+    "computers_electronics",
+    "business_management"
+   ],
+   "batch": 3
+  },
+  "cabinetmakers-and-bench-carpenters": {
+   "essential": [
+    "building_construction",
+    "production_processing",
+    "quality_control"
+   ],
+   "batch": 3
+  },
+  "calibration-technologists-and-technicians": {
+   "essential": [
+    "engineering_technology",
+    "quality_control",
+    "computers_electronics"
+   ],
+   "batch": 3
+  },
+  "carpet-installers": {
+   "essential": [
+    "building_construction",
+    "quality_control",
+    "production_processing"
+   ],
+   "batch": 3
+  },
+  "credit-analysts": {
+   "essential": [
+    "economics_accounting",
+    "financial_management"
+   ],
+   "batch": 3
+  },
+  "electromechanical-equipment-assemblers": {
+   "essential": [
+    "computers_electronics",
+    "mechanical",
+    "quality_control",
+    "installation"
+   ],
+   "batch": 3
+  },
+  "elevator-and-escalator-installers-and-repairers": {
+   "essential": [
+    "mechanical",
+    "building_construction",
+    "installation",
+    "public_safety",
+    "equipment_maintenance",
+    "troubleshooting",
+    "repairing"
+   ],
+   "batch": 3
+  },
+  "english-teacher": {
+   "essential": [
+    "lesson_planning",
+    "classroom_management",
+    "literacy_instruction",
+    "grammar_composition",
+    "assessment_design",
+    "curriculum_development",
+    "public_speaking"
+   ],
+   "batch": 3
+  },
+  "financial-examiners": {
+   "essential": [
+    "economics_accounting",
+    "law_government"
+   ],
+   "batch": 3
+  },
+  "fire-prevention-and-protection-engineers": {
+   "essential": [
+    "engineering_technology",
+    "design",
+    "public_safety",
+    "building_construction",
+    "systems_analysis",
+    "systems_evaluation",
+    "operations_analysis"
+   ],
+   "batch": 3
+  },
+  "funeral-attendants": {
+   "essential": [
+    "customer_service",
+    "material_management"
+   ],
+   "batch": 3
+  },
+  "gambling-cage-workers": {
+   "essential": [
+    "customer_service",
+    "economics_accounting",
+    "administration"
+   ],
+   "batch": 3
+  },
+  "helpers--production-workers": {
+   "essential": [
+    "operation_and_control",
+    "material_management",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "hosts-and-hostesses-restaurant-lounge-and-coffee-shop": {
+   "essential": [
+    "customer_service",
+    "sales_marketing"
+   ],
+   "batch": 3
+  },
+  "hydroelectric-plant-technicians": {
+   "essential": [
+    "engineering_technology",
+    "mechanical",
+    "public_safety",
+    "design",
+    "operations_monitoring",
+    "equipment_maintenance",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "insurance-underwriters": {
+   "essential": [
+    "economics_accounting",
+    "law_government"
+   ],
+   "batch": 3
+  },
+  "log-graders-and-scalers": {
+   "essential": [
+    "production_processing",
+    "quality_control"
+   ],
+   "batch": 3
+  },
+  "logistics-engineers": {
+   "essential": [
+    "engineering_technology",
+    "business_management",
+    "systems_analysis",
+    "systems_evaluation",
+    "transportation",
+    "production_processing",
+    "time_management"
+   ],
+   "batch": 3
+  },
+  "medical-transcriptionists": {
+   "essential": [
+    "administration",
+    "computers_electronics",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "ml-engineer": {
+   "essential": [
+    "python",
+    "machine_learning",
+    "model_deployment",
+    "docker",
+    "data_preprocessing",
+    "pytorch",
+    "deep_learning"
+   ],
+   "batch": 3
+  },
+  "nuclear-monitoring-technicians": {
+   "essential": [
+    "public_safety",
+    "operations_monitoring"
+   ],
+   "batch": 3
+  },
+  "ophthalmic-laboratory-technicians": {
+   "essential": [
+    "production_processing",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "paperhangers": {
+   "essential": [
+    "building_construction",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "parking-attendants": {
+   "essential": [
+    "transportation",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "pharmacy-aides": {
+   "essential": [
+    "administration",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "phlebotomists": {
+   "essential": [
+    "public_safety",
+    "medicine",
+    "administration"
+   ],
+   "batch": 3
+  },
+  "recreation-workers": {
+   "essential": [
+    "public_safety",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "robotics-engineers": {
+   "essential": [
+    "engineering_technology",
+    "design",
+    "computers_electronics",
+    "mechanical",
+    "systems_analysis",
+    "operations_monitoring",
+    "troubleshooting"
+   ],
+   "batch": 3
+  },
+  "robotics-technicians": {
+   "essential": [
+    "computers_electronics",
+    "engineering_technology",
+    "equipment_maintenance",
+    "operation_and_control",
+    "troubleshooting",
+    "repairing",
+    "operations_monitoring"
+   ],
+   "batch": 3
+  },
+  "rock-splitters-quarry": {
+   "essential": [
+    "operation_and_control",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "roustabouts-oil-and-gas": {
+   "essential": [
+    "operation_and_control",
+    "mechanical",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "school-bus-monitors": {
+   "essential": [
+    "public_safety",
+    "transportation",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "shampooers": {
+   "essential": [
+    "customer_service",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "sociology-teachers-postsecondary": {
+   "essential": [
+    "education_training",
+    "sociology",
+    "philosophy_theology",
+    "time_management"
+   ],
+   "batch": 3
+  },
+  "spa-managers": {
+   "essential": [
+    "business_management",
+    "time_management",
+    "customer_service",
+    "sales_marketing",
+    "people_management",
+    "human_resources"
+   ],
+   "batch": 3
+  },
+  "surgical-technologists": {
+   "essential": [
+    "medicine",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "teaching-assistants-postsecondary": {
+   "essential": [
+    "education_training",
+    "administration"
+   ],
+   "batch": 3
+  },
+  "teaching-assistants-special-education": {
+   "essential": [
+    "education_training",
+    "people_management"
+   ],
+   "batch": 3
+  },
+  "tire-builders": {
+   "essential": [
+    "production_processing",
+    "mechanical",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "tire-repairers-and-changers": {
+   "essential": [
+    "production_processing",
+    "mechanical"
+   ],
+   "batch": 3
+  },
+  "transportation-engineers": {
+   "essential": [
+    "engineering_technology",
+    "design",
+    "building_construction",
+    "transportation",
+    "time_management",
+    "systems_analysis",
+    "systems_evaluation"
+   ],
+   "batch": 3
+  },
+  "welding-soldering-and-brazing-machine-setters-operators-and-tenders": {
+   "essential": [
+    "production_processing",
+    "operation_and_control",
+    "mechanical"
+   ],
+   "batch": 3
+  },
+  "animal-breeders": {
+   "essential": [
+    "biology",
+    "food_production",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "anthropology-and-archeology-teachers-postsecondary": {
+   "essential": [
+    "history",
+    "education_training",
+    "time_management",
+    "communications_media"
+   ],
+   "batch": 3
+  },
+  "coil-winders-tapers-and-finishers": {
+   "essential": [
+    "production_processing",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "cooks-short-order": {
+   "essential": [
+    "food_production",
+    "material_management"
+   ],
+   "batch": 3
+  },
+  "credit-authorizers-checkers-and-clerks": {
+   "essential": [
+    "economics_accounting",
+    "financial_management"
+   ],
+   "batch": 3
+  },
+  "cytogenetic-technologists": {
+   "essential": [
+    "biology",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "educational-guidance-and-career-counselors-and-advisors": {
+   "essential": [
+    "education_training",
+    "therapy_counseling",
+    "psychology"
+   ],
+   "batch": 3
+  },
+  "electrical-and-electronics-repairers-powerhouse-substation-and-relay": {
+   "essential": [
+    "engineering_technology",
+    "public_safety",
+    "mechanical",
+    "equipment_maintenance",
+    "repairing",
+    "troubleshooting",
+    "quality_control"
+   ],
+   "batch": 3
+  },
+  "engine-and-other-machine-assemblers": {
+   "essential": [
+    "mechanical",
+    "public_safety",
+    "installation"
+   ],
+   "batch": 3
+  },
+  "financial-quantitative-analysts": {
+   "essential": [
+    "economics_accounting",
+    "financial_management"
+   ],
+   "batch": 3
+  },
+  "floor-layers-except-carpet-wood-and-hard-tiles": {
+   "essential": [
+    "building_construction",
+    "production_processing"
+   ],
+   "batch": 3
+  },
+  "geothermal-production-managers": {
+   "essential": [
+    "business_management",
+    "engineering_technology",
+    "time_management",
+    "people_management"
+   ],
+   "batch": 3
+  },
+  "helpers--brickmasons-blockmasons-stonemasons-and-tile-and-marble-setters": {
+   "essential": [
+    "building_construction",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "helpers--painters-paperhangers-plasterers-and-stucco-masons": {
+   "essential": [
+    "building_construction",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "library-assistants-clerical": {
+   "essential": [
+    "administration",
+    "computers_electronics"
+   ],
+   "batch": 3
+  },
+  "loading-and-moving-machine-operators-underground-mining": {
+   "essential": [
+    "operation_and_control",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "loan-interviewers-and-clerks": {
+   "essential": [
+    "economics_accounting",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "medical-records-specialists": {
+   "essential": [
+    "administration",
+    "computers_electronics",
+    "medicine"
+   ],
+   "batch": 3
+  },
+  "ophthalmic-medical-technicians": {
+   "essential": [
+    "medicine",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "patternmakers-wood": {
+   "essential": [
+    "production_processing",
+    "quality_control",
+    "mechanical"
+   ],
+   "batch": 3
+  },
+  "physical-therapist-aides": {
+   "essential": [
+    "time_management",
+    "medicine",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "recycling-and-reclamation-workers": {
+   "essential": [
+    "production_processing",
+    "material_management",
+    "public_safety"
+   ],
+   "batch": 3
+  },
+  "refractory-materials-repairers-except-brickmasons": {
+   "essential": [
+    "public_safety",
+    "production_processing"
+   ],
+   "batch": 3
+  },
+  "residential-advisors": {
+   "essential": [
+    "public_safety",
+    "customer_service",
+    "psychology"
+   ],
+   "batch": 3
+  },
+  "sewers-hand": {
+   "essential": [
+    "production_processing",
+    "operation_and_control"
+   ],
+   "batch": 3
+  },
+  "signal-and-track-switch-repairers": {
+   "essential": [
+    "transportation",
+    "operation_and_control",
+    "troubleshooting",
+    "equipment_maintenance",
+    "repairing",
+    "quality_control",
+    "operations_monitoring"
+   ],
+   "batch": 3
+  },
+  "dining-room-and-cafeteria-attendants-and-bartender-helpers": {
+   "essential": [
+    "food_production",
+    "customer_service"
+   ],
+   "batch": 3
+  },
+  "endoscopy-technicians": {
+   "essential": [
+    "medicine",
+    "public_safety",
+    "equipment_maintenance"
+   ],
+   "batch": 3
+  },
+  "first-line-supervisors-of-personal-service-workers": {
+   "essential": [
+    "people_management",
+    "customer_service",
+    "business_management",
+    "time_management"
+   ],
+   "batch": 3
+  },
+  "layout-workers-metal-and-plastic": {
+   "essential": [
+    "design",
+    "mechanical",
+    "quality_control"
+   ],
+   "batch": 3
+  },
+  "tapers": {
+   "essential": [
+    "building_construction",
+    "quality_control"
+   ],
+   "batch": 3
   }
  }
 }

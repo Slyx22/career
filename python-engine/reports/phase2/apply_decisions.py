@@ -23,6 +23,7 @@ for r in R:
     if r["career"] in SKIP:
         prop = L(r["current essentials"]); notes = [f"left as it was: {SKIP[r['career']]}"]
     status = ("check later (" + SKIP[r["career"]][:40] + ")" if r["career"] in SKIP else
+              "changed" if r["career"] in FIX and set(prop) != set(L(r["current essentials"])) else
               "no ESCO match" if r["esco match"] == "none" else
               "check later (only a broad ESCO match)" if r["esco match"] == "broadMatch" and r["career"] not in ACCEPT_BROAD else
               "agree" if set(prop) == set(L(r["current essentials"])) else "changed")
